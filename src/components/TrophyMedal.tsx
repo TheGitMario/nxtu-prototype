@@ -1,0 +1,3 @@
+export function TrophyMedal({ value, earned = false }: { value: string; earned?: boolean }) {
+ return <span aria-hidden="true" className={`trophy-medal ${earned ? 'earned' : ''}`}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{value === 'servant_heart' ? <path d="M12 20S3 14 3 8a5 5 0 0 1 9-2 5 5 0 0 1 9 2c0 6-9 12-9 12Z"/> : value === 'kmf' ? <path d="M5 21V3h13l-3 5 3 5H5"/> : value === 'was_there' ? <><path d="M8 3h8l-2 5 3 5H7l3-5-2-5ZM12 13v8M9 21h6"/></> : <path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>}</svg></span>
+}

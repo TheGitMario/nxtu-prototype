@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+.DS_Store
+*.local
+*.log
+.firebase/
+coverage/
+.taste-skill/
+/docs/reference/
+/docs/verification/

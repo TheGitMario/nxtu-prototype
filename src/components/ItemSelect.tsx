@@ -1,0 +1,9 @@
+import { useId, useRef, useState } from 'react'
+/** Search only selects stable IDs from the current configurable registry. */
+export default function ItemSelect({ label, items, value, onChange }: { label: string; items: { id: string; name: string }[]; value: string; onChange(value: string): void }) {
+  const trigger=useRef<HTMLButtonElement>(null)
+  const id=useId(), [query,setQuery]=useState(''),[open,setOpen]=useState(false)
+  const selected=items.find(i=>i.id===value)
+  const options=items.filter(i=>i.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+  return <div className="relative text-xs text-muted"><label htmlFor={id}>{label}</label><button id={id} ref={trigger} type="button" aria-expanded={open} aria-controls={`${id}-options`} className="mt-1 flex min-h-11 w-full items-center justify-between rounded-xl border border-line bg-card px-3 text-left text-sm text-ink" onClick={()=>{setOpen(!open);setQuery('')}}>{selected?.name??'Choose an item'}<span aria-hidden="true">⌄</span></button>{open&&<div className="mt-1 rounded-xl border border-line bg-card p-2"><input id={`${id}-search`} type="search" autoFocus aria-label={`Search ${label.toLowerCase()}`} placeholder="Search items" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setOpen(false);trigger.current?.focus()}}} className="min-h-11 w-full rounded-lg border border-line bg-page px-3 text-sm text-ink"/><ul id={`${id}-options`} aria-label={label} className="mt-1 max-h-40 overflow-y-auto">{options.map(i=><li key={i.id}><button type="button" aria-pressed={value===i.id} onClick={()=>{onChange(i.id);setOpen(false);trigger.current?.focus()}} className="min-h-11 w-full px-3 text-left text-sm text-ink hover:bg-line-soft">{i.name}{value===i.id?' ✓':''}</button></li>)}{!options.length&&<li className="p-3 text-sm">No matching items.</li>}</ul></div>}</div>
+}

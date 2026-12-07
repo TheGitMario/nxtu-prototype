@@ -1,0 +1,8 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Read-only foundation fixture. No balances, role grants or private data writes.
+    match /demo/bootstrap { allow read: if request.auth != null; allow write: if false; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

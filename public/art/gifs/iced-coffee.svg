@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+<rect width="240" height="160" fill="#5f365e"/>
+<circle cx="120" cy="80" r="57" fill="#f3bbe3" opacity=".16"/>
+<circle cx="120" cy="80" r="66" fill="none" stroke="#f3bbe3" opacity=".35" stroke-width="2" stroke-dasharray="3 7"/>
+<g fill="none" stroke="#f3bbe3" stroke-width="3" stroke-linecap="round" opacity=".7"><animate attributeName="opacity" values=".45;1;.45" dur="1.15s" repeatCount="indefinite"/><path d="M40 41v14m-7-7h14m148-9v16m-8-8h16m-12 70v14m-7-7h14m-154-9v12m-6-6h12"/></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -11;0 0" dur="1.15s" repeatCount="indefinite"/><text x="120" y="106" text-anchor="middle" font-size="72" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">🧋</text></g>
+</svg>
