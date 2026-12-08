@@ -34,6 +34,13 @@ export function applyFilter(posts: readonly Post[], filter: PostFilter): Post[] 
   }
 }
 
+/** Reveal queued posts near the top, or offer a jump when their insertion point is above the viewport. */
+export function incomingPostAction(unseenCount: number, scrollTop: number, postsAboveViewport: boolean): 'none' | 'reveal' | 'show-pill' {
+  if (unseenCount === 0) return 'none'
+  if (scrollTop <= 120) return 'reveal'
+  return scrollTop > 240 && postsAboveViewport ? 'show-pill' : 'none'
+}
+
 /** Splits an already sorted feed at the "caught up" line: the last 3 days, then older posts. */
 export function splitCaughtUp(posts: readonly Post[], now = DEMO_NOW): { fresh: Post[]; older: Post[] } {
   const cutoff = now - CAUGHT_UP_DAYS * DAY

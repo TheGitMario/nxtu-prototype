@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mockData } from '../src/mock/mockData.ts'
-import { applyFilter, extraReactionKeys, heldAmount, lockState, pollPercentages, reactionCount, splitCaughtUp, splitMentions, thanksSummary, toggleKey, visiblePosts } from '../src/services/feedLogic.ts'
+import { applyFilter, extraReactionKeys, heldAmount, incomingPostAction, lockState, pollPercentages, reactionCount, splitCaughtUp, splitMentions, thanksSummary, toggleKey, visiblePosts } from '../src/services/feedLogic.ts'
 
 const { posts, groups, startingBalances } = mockData
 const postById = (id: string) => posts.find(post => post.id === id)!
@@ -14,6 +14,16 @@ test('feed is newest first, always, and every filter keeps that order', () => {
     const filtered = applyFilter(feed, filter).map(post => Date.parse(post.publishedAt))
     assert.deepEqual(filtered, [...filtered].sort((a, b) => b - a))
   }
+})
+
+test('new-post pill requires unseen posts above the viewport and dismisses near the top', () => {
+  assert.equal(incomingPostAction(0, 800, true), 'none')
+  assert.equal(incomingPostAction(1, 0, false), 'reveal')
+  assert.equal(incomingPostAction(1, 120, false), 'reveal')
+  assert.equal(incomingPostAction(1, 121, true), 'none')
+  assert.equal(incomingPostAction(1, 240, true), 'none')
+  assert.equal(incomingPostAction(1, 300, false), 'none')
+  assert.equal(incomingPostAction(1, 300, true), 'show-pill')
 })
 
 test('type filters show only their type, Groups shows only group posts', () => {

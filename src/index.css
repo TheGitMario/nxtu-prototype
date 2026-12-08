@@ -1971,17 +1971,16 @@ option {background:var(--color-card);color:var(--color-ink)}
   .reaction-burst {display:none}
 }
 
-/* Clear the desktop composer and follow the measured mobile header. */
+/* Keep the notice below the visible navigation while the Feed scrolls. */
 .incoming-pill {
   --incoming-header:var(--mobile-header-height, 64px);
-  --incoming-gap:96px;
   position:fixed; z-index:24; left:50%;
-  top:calc(max(var(--incoming-header), env(safe-area-inset-top, 0px)) + var(--incoming-gap));
+  top:calc(max(var(--incoming-header), env(safe-area-inset-top, 0px)) + 12px);
   translate:-50% 0;
   animation:incoming-posts-enter 220ms ease-out both;
 }
 @container app (max-width:1023px) {
-  .incoming-pill {--incoming-header:var(--mobile-visible-header, 59px);--incoming-gap:12px}
+  .incoming-pill {--incoming-header:var(--mobile-visible-header, 59px)}
 }
 .app-shell .incoming-posts-key.key {
   display:flex; gap:5px; height:36px; padding:0 8px; border:0;

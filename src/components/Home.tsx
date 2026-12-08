@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { Balance, Banner, Person, Post, PostFilter } from '../types.ts'
 import type { DemoData } from '../mock/mockData.ts'
-import { applyFilter, POST_FILTERS, splitCaughtUp, visiblePosts } from '../services/feedLogic.ts'
+import { applyFilter, incomingPostAction, POST_FILTERS, splitCaughtUp, visiblePosts } from '../services/feedLogic.ts'
 import { postSocial, type SocialState, type SocialWorld } from '../services/socialState.ts'
 import Avatar from './Avatar'
 import IncomingPostsNotice from './IncomingPostsNotice'
@@ -26,13 +26,17 @@ interface HomeProps {
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
 export default function Home(props: HomeProps) {
   const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, newcomerOpen, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, onToggleNewcomer, banners, postedTick, onCompose } = props
+  const active = props.active !== false
   const heading = useRef<HTMLHeadingElement>(null)
+  const feed = useRef<HTMLDivElement>(null)
+  const postList = useRef<HTMLUListElement>(null)
   const [filter, setFilter] = useState<PostFilter>('All')
   const [notice, setNotice] = useState('')
-  const [pillReady, setPillReady] = useState(false)
+  const [arrivalsReady, setArrivalsReady] = useState(false)
+  const [showIncomingPill, setShowIncomingPill] = useState(false)
 
   // A "new posts" pill instead of the feed jumping: two queued posts arrive about 10 seconds after Home opens.
-  useEffect(() => { const timer = setTimeout(() => setPillReady(true), 10_000); return () => clearTimeout(timer) }, [])
+  useEffect(() => { const timer = setTimeout(() => setArrivalsReady(true), 10_000); return () => clearTimeout(timer) }, [])
   // After you post, show the whole feed so your post is not hidden by a filter.
   const [seenTick, setSeenTick] = useState(postedTick)
   if (seenTick !== postedTick) { setSeenTick(postedTick); setFilter('All') }
@@ -42,13 +46,42 @@ export default function Home(props: HomeProps) {
   const visible = visiblePosts(everything, data.groups, viewer.uid, hidden)
   const shown = applyFilter(visible, filter)
   const { fresh, older } = splitCaughtUp(shown)
-  const incoming = !incomingShown && pillReady ? visiblePosts(data.incomingPosts, data.groups, viewer.uid, hidden) : []
+  const incoming = !incomingShown && arrivalsReady
+    ? visiblePosts(data.incomingPosts, data.groups, viewer.uid, hidden).filter(post => !everything.some(row => row.id === post.id))
+    : []
+  const unseenCount = incoming.length
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current
+    const list = postList.current
+    const home = feed.current
+    if (!active || !unseenCount || !scroller || !list || !home) {
+      setShowIncomingPill(false)
+      return
+    }
+
+    const sync = () => {
+      const postsAboveViewport = list.getBoundingClientRect().top < scroller.getBoundingClientRect().top
+      const action = incomingPostAction(unseenCount, scroller.scrollTop, postsAboveViewport)
+      setShowIncomingPill(action === 'show-pill')
+      if (action === 'reveal') onShowIncoming()
+    }
+    const observer = new ResizeObserver(sync)
+    observer.observe(scroller)
+    observer.observe(home)
+    scroller.addEventListener('scroll', sync, { passive: true })
+    sync()
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener('scroll', sync)
+    }
+  }, [active, unseenCount, scrollRef, onShowIncoming])
+
   const jumpToIncoming = () => {
     setFilter('All')
     onShowIncoming()
     heading.current?.focus({ preventScroll: true })
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    scrollRef.current?.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })
+    scrollRef.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
   const buddy = data.people.find(person => person.uid === data.newcomer.buddyUid)
   const showNewcomer = viewer.newcomer && viewer.uid === data.newcomer.uid
@@ -60,9 +93,9 @@ export default function Home(props: HomeProps) {
       onReaction={onReaction} onVote={onVote} onHide={onHide} onNotice={setNotice}
       onOpenThread={onOpenThread} onSayThanks={onSayThanks} onTakeChallenge={onTakeChallenge} onAutoAction={onAutoAction} /></li>
   }
-  return <div className="home-feed flex flex-col gap-4">
-    {props.active !== false && <h1 ref={heading} tabIndex={-1} className="sr-only">Feed</h1>}
-    {props.active !== false && incoming.length > 0 && <IncomingPostsNotice posts={incoming} people={data.people} onJump={jumpToIncoming} />}
+  return <div ref={feed} className="home-feed flex flex-col gap-4">
+    {active && <h1 ref={heading} tabIndex={-1} className="sr-only">Feed</h1>}
+    {active && showIncomingPill && unseenCount > 0 && <IncomingPostsNotice posts={incoming} people={data.people} onJump={jumpToIncoming} />}
     <section aria-label="Create a post" className="home-composer border border-line bg-card">
       <Avatar uid={viewer.uid} name={viewer.displayName} />
       <button type="button" aria-label="Write a post" onClick={event => onCompose(event.currentTarget)} className="composer-prompt min-w-0 flex-1 bg-page px-3 py-3 text-left text-sm text-muted">What’s on your mind?</button>
@@ -77,7 +110,7 @@ export default function Home(props: HomeProps) {
     </div>
     <p className={`feed-filter-summary ${filter==='All'?'is-empty':''}`} aria-hidden={filter==='All'} aria-live="polite">{filter === 'Prompts' ? 'Polls' : filter}, newest first · {shown.length}</p></div>
     {shown.length === 0 && <p className="border border-line bg-card p-6 text-sm text-muted">Nothing here yet. Try another filter.</p>}
-    <ul className="flex flex-col gap-4" aria-label="Feed">
+    <ul ref={postList} className="flex flex-col gap-4" aria-label="Feed">
       {fresh.map(post => card(post.id))}
       {fresh.length > 0 && older.length > 0 && <li role="separator" className="caught-up-divider"><p><span aria-hidden="true">✓ </span>You're all caught up</p><p>That's everything from the last 3 days. Older posts keep coming below.</p></li>}
       {older.map(post => card(post.id))}
