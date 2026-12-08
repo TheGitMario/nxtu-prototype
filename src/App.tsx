@@ -42,6 +42,7 @@ import Ledger from './components/Ledger'
 import { ProfileNavigation } from './components/profileNavigation'
 import type { Post, ShippingDetails, SpaceSubmission, InboxItem, PreviewRole, Preferences, PreferenceKey, Theme } from './types'
 import DevBar from './components/DevBar'
+import usePreviewViewport from './components/usePreviewViewport'
 import ChallengeSheet from './components/ChallengeSheet'
 import Composer, { type ComposerDraft } from './components/Composer'
 import Home from './components/Home'
@@ -58,7 +59,7 @@ const initialPreviewState = () => ({ ...emptySocial(), scheduled: [{post:schedul
 interface SearchReturn { anchor: string; overlay: boolean; screen: Screen; depth: number; scroll: number; opener: HTMLElement | null; query: string; kind: SearchKind; previous: SearchReturn | null }
 
 export default function App() {
-  const [previewView,setPreviewView]=useState<'desktop'|'mobile'>('desktop')
+  const [previewView, setPreviewView] = usePreviewViewport()
   const [seedData, setData] = useState<DemoData>(mockData)
   const [community, setCommunity] = useState(emptyCommunity)
   const communityRef = useRef(community)
@@ -443,7 +444,7 @@ export default function App() {
     toggle: id => setBannerLikes(previous => ({ ...previous, [id]: toggleKey(previous[id] ?? [], uid) })),
   }}><div className="preview-workspace"><div className={`app-viewport ${previewView==='mobile'?'phone-frame':''}`}><div ref={shellRef} className="app-shell flex flex-col bg-page text-ink" data-ui data-search-overlay={screen === 'search' && searchOverlay && !profilePage && !ordersOpen}>
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-action focus:px-3 focus:py-2 focus:text-on-action">Skip to content</a>
-    <div ref={headerRef} className="shell-header-slot" hidden={!!activeSpace && barsOff}><TopBar draftCount={draftsFor(social,uid).length} onDrafts={opener=>setScheduledOpen({opener,tab:'drafts'})} onVault={opener => enterSpace('vault', opener)} onOrders={opener => { setPanel(null); setOrdersOpen({ opener }) }} query={query} onSearch={text => beginSearch(text, screen === 'search' ? searchKind : 'All', undefined, true)} onSettings={openSettings} unreadCount={unreadCount} onProfile={opener => openProfile(uid, opener)} onLedger={openLedger} person={viewer} items={items} screen={screen} panel={panel} onPanel={setPanel} onNavigate={navigate}
+    <div ref={headerRef} className="shell-header-slot" hidden={!!activeSpace && barsOff}><TopBar onSignOut={() => window.location.replace(import.meta.env.BASE_URL)} draftCount={draftsFor(social,uid).length} onDrafts={opener=>setScheduledOpen({opener,tab:'drafts'})} onVault={opener => enterSpace('vault', opener)} onOrders={opener => { setPanel(null); setOrdersOpen({ opener }) }} query={query} onSearch={text => beginSearch(text, screen === 'search' ? searchKind : 'All', undefined, true)} onSettings={openSettings} unreadCount={unreadCount} onProfile={opener => openProfile(uid, opener)} onLedger={openLedger} person={viewer} items={items} screen={screen} panel={panel} onPanel={setPanel} onNavigate={navigate}
       scheduledCount={scheduledFor(social, uid).length} onScheduled={opener => setScheduledOpen({ opener })} /></div>
     {activeSpace && !ordersOpen && <div ref={spaceChromeRef} className="space-chrome-slot">
       <div className={`space-bar ${barsOff ? 'space-bar-compact' : ''}`}>

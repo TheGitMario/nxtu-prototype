@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CalendarIcon, ChallengeIcon, CheckIcon, CloseIcon, PeopleIcon, TrophyIcon } from '../icons'
 import LandingImage from './LandingImage'
+import type { PreviewViewport } from '../usePreviewViewport'
+import ViewportSwitch from '../ViewportSwitch'
 import CandidateEmailForm from './CandidateEmailForm'
 import useLandingMotion from './useLandingMotion'
 import './landing.css'
@@ -95,10 +97,13 @@ function Lines({ lines }: { lines: string[] }) {
 function LandingHeader({ onSignIn }: { onSignIn(): void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
-    const desktop = matchMedia('(min-width: 960px)')
-    const closeOnResize = () => { if (desktop.matches && dialog.current?.open) dialog.current.close() }
-    desktop.addEventListener('change', closeOnResize)
-    return () => desktop.removeEventListener('change', closeOnResize)
+    const frame = dialog.current?.closest('.landing-preview')
+    if (!frame) return
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width >= 960 && dialog.current?.open) dialog.current.close()
+    })
+    observer.observe(frame)
+    return () => observer.disconnect()
   }, [])
 
   function jump(id: string) {
@@ -283,35 +288,45 @@ function LandingFooter() {
   </footer>
 }
 
-export default function LandingPage({ onSignIn }: { onSignIn(): void }) {
+export default function LandingPage({ onSignIn, view, onView }: {
+  onSignIn(): void
+  view: PreviewViewport
+  onView(view: PreviewViewport): void
+}) {
   const page = useRef<HTMLDivElement>(null)
   useLandingMotion(page)
 
   return <div className="lp" ref={page}>
     <a className="landing-skip" href="#signin">Skip to sign in</a>
-    <LandingHeader onSignIn={onSignIn} />
-    <main id="main" tabIndex={-1}>
-      <Hero onSignIn={onSignIn} />
-      <PhotoWall />
-      <Seasons />
-      <FeatureRows />
-      <Values />
-      <section className="wrap ways-in" aria-labelledby="ways-heading">
-        <p className="label">Keep moving forward</p>
-        <h2 id="ways-heading" data-reveal><Lines lines={['Your next chapter', 'starts here.']} /></h2>
-        <div className="doors">
-          <article className="door member-door" data-reveal>
-            <h3>I’m an X-Teamer</h3><p>Sign in to find the feed, the Vault, your trophies and your people.</p>
-            <button className="key-button white-button" type="button" onClick={onSignIn}>Sign in <Arrow /></button>
-          </article>
-          <article className="door" data-reveal>
-            <h3>I want to join</h3><p>Find your next engineering role with X-Team.</p>
-            <ExternalLink className="key-button outline-button" href={rolesUrl}>Open Roles <Arrow /></ExternalLink>
-          </article>
-          <CandidateEmailForm />
-        </div>
-      </section>
-    </main>
-    <LandingFooter />
+    <aside className="devbar landing-preview-bar" aria-label="Prototype controls">
+      <ViewportSwitch view={view} onView={onView} />
+      <span className="preview-indicator">Prototype · fictional data</span>
+    </aside>
+    <div className="landing-preview" data-view={view}>
+      <div className="landing-chrome"><LandingHeader onSignIn={onSignIn} /></div>
+      <main id="main" tabIndex={-1}>
+        <Hero onSignIn={onSignIn} />
+        <PhotoWall />
+        <Seasons />
+        <FeatureRows />
+        <Values />
+        <section className="wrap ways-in" aria-labelledby="ways-heading">
+          <p className="label">Keep moving forward</p>
+          <h2 id="ways-heading" data-reveal><Lines lines={['Your next chapter', 'starts here.']} /></h2>
+          <div className="doors">
+            <article className="door member-door" data-reveal>
+              <h3>I’m an X-Teamer</h3><p>Sign in to find the feed, the Vault, your trophies and your people.</p>
+              <button className="key-button white-button" type="button" onClick={onSignIn}>Sign in <Arrow /></button>
+            </article>
+            <article className="door" data-reveal>
+              <h3>I want to join</h3><p>Find your next engineering role with X-Team.</p>
+              <ExternalLink className="key-button outline-button" href={rolesUrl}>Open Roles <Arrow /></ExternalLink>
+            </article>
+            <CandidateEmailForm />
+          </div>
+        </section>
+      </main>
+      <LandingFooter />
+    </div>
   </div>
 }

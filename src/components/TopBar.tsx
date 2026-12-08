@@ -23,12 +23,12 @@ interface TopBarProps {
   query: string; onSearch(query: string): void
   onSettings(opener: HTMLElement | null): void; unreadCount: number; onProfile(opener: HTMLElement | null): void; onLedger(opener: HTMLElement | null): void
   person: Person; items: HeldItem[]; screen: Screen; panel: PanelId | null
-  onPanel(panel: PanelId | null): void; onNavigate(screen: Screen): void
+  onPanel(panel: PanelId | null): void; onNavigate(screen: Screen): void; onSignOut(): void
   draftCount:number; onDrafts(opener:HTMLElement|null):void;
   scheduledCount: number; onScheduled(opener: HTMLElement | null): void
 }
 /** Top bar: NXTU left, wide search in the centre on desktop, items/calendar/Inbox and the profile menu on the right. Mobile posting lives in the Feed floating key. */
-export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query, onSearch, person, items, screen, panel, onPanel, onNavigate, scheduledCount, onScheduled, onProfile, onLedger, unreadCount, onSettings }: TopBarProps) {
+export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query, onSearch, person, items, screen, panel, onPanel, onNavigate, scheduledCount, onScheduled, onProfile, onLedger, unreadCount, onSettings, onSignOut }: TopBarProps) {
   const mobileMenuKey = useRef<HTMLButtonElement>(null)
   const [mobileMenu,setMobileMenu]=useState(false)
   const [drawerOpener,setDrawerOpener]=useState<HTMLElement|null>(null)
@@ -89,11 +89,11 @@ export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query,
     {mobileMenu && <ProfileDrawer opener={drawerOpener} onClose={()=>setMobileMenu(false)}><AccountMenu person={person} scheduledCount={scheduledCount} draftCount={draftCount}
       onProfile={()=>{setMobileMenu(false);onProfile(mobileMenuKey.current)}} onOrders={()=>{setMobileMenu(false);onOrders(mobileMenuKey.current)}}
       onScheduled={()=>{setMobileMenu(false);onScheduled(mobileMenuKey.current)}} onDrafts={()=>{setMobileMenu(false);onDrafts(mobileMenuKey.current)}}
-      onSettings={()=>{setMobileMenu(false);onSettings(mobileMenuKey.current)}} onAdmin={()=>{setMobileMenu(false);onNavigate('admin')}} /></ProfileDrawer>}
+      onSettings={()=>{setMobileMenu(false);onSettings(mobileMenuKey.current)}} onAdmin={()=>{setMobileMenu(false);onNavigate('admin')}} onSignOut={onSignOut} /></ProfileDrawer>}
     {panel === 'menu' && <Panel side="right" title="Your menu"><AccountMenu person={person} scheduledCount={scheduledCount} draftCount={draftCount}
       onProfile={()=>{onPanel(null);onProfile(menuKey.current)}} onOrders={()=>{onPanel(null);onOrders(menuKey.current)}}
       onScheduled={()=>{onPanel(null);onScheduled(menuKey.current)}} onDrafts={()=>{onPanel(null);onDrafts(menuKey.current)}}
-      onSettings={()=>{onPanel(null);onSettings(menuKey.current)}} onAdmin={()=>{onPanel(null);onNavigate('admin')}} /></Panel>}
+      onSettings={()=>{onPanel(null);onSettings(menuKey.current)}} onAdmin={()=>{onPanel(null);onNavigate('admin')}} onSignOut={onSignOut} /></Panel>}
 
     {panel === 'items' && <Panel side="right" title="Your items">
       <div className="items-heading"><h2>Your items</h2><span>Earned only</span></div>

@@ -6,6 +6,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     if (!root) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const viewport = root.querySelector<HTMLElement>('.landing-preview')!
     const hero = root.querySelector<HTMLElement>('.hero')!
     const tilt = root.querySelector<HTMLElement>('.hero-tilt')!
     const header = root.querySelector<HTMLElement>('.landing-header')!
@@ -15,7 +16,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
       node, depth: [42, 56, 56, 28, 28, 42][i],
     }))
     const marks = [...root.querySelectorAll<HTMLElement>('[data-drift]')]
-    let frame = 0, scrollTimer = 0, lastY = window.scrollY
+    let frame = 0, scrollTimer = 0, lastY = Math.max(0, window.scrollY)
     let x = 0, y = 0, targetX = 0, targetY = 0
     let heroVisible = true, settled = false
 
@@ -28,6 +29,8 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     }, { threshold: .15 })
     root.querySelectorAll('[data-reveal]').forEach(node => observer.observe(node))
 
+    const canTilt = () => pointer.matches && viewport.dataset.view !== 'mobile'
+
     function draw() {
       frame = 0
       if (reduced.matches) return
@@ -39,7 +42,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
           mark.style.setProperty('--drift', `${6 - progress * 12}%`)
         }
       }
-      if (!heroVisible || !settled || !pointer.matches) return
+      if (!heroVisible || !settled || !canTilt()) return
       x += (targetX - x) * .08
       y += (targetY - y) * .08
       tilt.style.transform = `rotateY(${x * 4}deg) rotateX(${-y * 3}deg)`
@@ -61,11 +64,10 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     }
 
     function onScroll() {
-      const nextY = window.scrollY
-      const pastHero = nextY > hero.offsetHeight - 80
-      header.toggleAttribute('data-past', pastHero)
-      if (!pastHero || reduced.matches) header.removeAttribute('data-away')
-      else if (Math.abs(nextY - lastY) > 3) header.toggleAttribute('data-away', nextY > lastY)
+      const nextY = Math.max(0, window.scrollY)
+      header.toggleAttribute('data-past', nextY > hero.offsetHeight - 80)
+      if (nextY === 0) header.removeAttribute('data-away')
+      else if (nextY !== lastY) header.toggleAttribute('data-away', nextY > lastY)
       lastY = nextY
       if (!reduced.matches && heroVisible) {
         speed(2)
@@ -75,8 +77,12 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
       schedule()
     }
 
+    function onHeaderFocus() {
+      header.removeAttribute('data-away')
+    }
+
     function onPointerMove(event: PointerEvent) {
-      if (!pointer.matches || reduced.matches) return
+      if (reduced.matches || !canTilt()) return
       const rect = hero.getBoundingClientRect()
       targetX = 2 * (event.clientX - rect.left) / rect.width - 1
       targetY = 2 * (event.clientY - rect.top) / rect.height - 1
@@ -90,7 +96,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     }
 
     function onPreference() {
-      if (reduced.matches || !pointer.matches) {
+      if (reduced.matches || !canTilt()) {
         tilt.style.removeProperty('transform')
         for (const { node } of cards) {
           node.style.removeProperty('--x')
@@ -114,9 +120,12 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
       if (width) track.style.setProperty('--word-duration', `${width / 60}s`)
     })
     trackSize.observe(track)
+    const viewportSize = new ResizeObserver(onPreference)
+    viewportSize.observe(viewport)
     const introTimer = window.setTimeout(() => { settled = true; schedule() }, 1500)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    header.addEventListener('focusin', onHeaderFocus)
     hero.addEventListener('pointermove', onPointerMove)
     hero.addEventListener('pointerleave', onPointerLeave)
     reduced.addEventListener('change', onPreference)
@@ -127,11 +136,13 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
       observer.disconnect()
       visibility.disconnect()
       trackSize.disconnect()
+      viewportSize.disconnect()
       window.cancelAnimationFrame(frame)
       window.clearTimeout(introTimer)
       window.clearTimeout(scrollTimer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      header.removeEventListener('focusin', onHeaderFocus)
       hero.removeEventListener('pointermove', onPointerMove)
       hero.removeEventListener('pointerleave', onPointerLeave)
       reduced.removeEventListener('change', onPreference)
