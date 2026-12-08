@@ -23,6 +23,7 @@
   --font-title: 'Anton', sans-serif; --font-label: 'Space Mono', monospace; --font-body: 'Inter', sans-serif;
 }
 :root {color-scheme:dark; --key-bg:#26262B; --key-ink:#F3F3F5; --key-line:#777782; --key-open:#F3F3F5; --key-open-ink:#0B0B0C}
+.devbar[data-theme='light'],
 :root[data-theme='light'] {
   color-scheme:light;
   --color-frame:#0B0B0C; --color-ink:#0B0B0C; --color-accent:#6D24E5; --color-page:#F6F5F1; --color-card:#FFFFFF;
@@ -45,7 +46,7 @@ h1,h2,h3 {font-family:var(--font-title);font-weight:400;text-transform:uppercase
 .no-scrollbar {scrollbar-width:none} .no-scrollbar::-webkit-scrollbar {display:none}
 
 /* Demo controls (Role Switcher + candy cane tester). Kept as built in the foundation. */
-.devbar {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:20px;padding:12px 24px;background:var(--color-card);border-top:1px solid var(--color-line);font-size:12px;flex-shrink:0}.devbar label {display:flex;align-items:center;gap:10px}.devbar input,.devbar select {height:36px;background:var(--color-page);border:1px solid var(--color-line);padding:6px 10px;border-radius:4px}.devbar input {width:72px}.devbar button {min-height:36px;border:0;background:var(--color-action);color:var(--color-on-action);padding:8px 12px;border-radius:4px}.devbar>span {color:var(--color-muted)}
+.devbar {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:20px;padding:12px 24px;background:var(--color-card);border-top:1px solid var(--color-line);font-size:12px;flex-shrink:0;color:var(--color-ink)}.devbar label {display:flex;align-items:center;gap:10px}.devbar input,.devbar select {height:36px;background:var(--color-page);border:1px solid var(--color-line);padding:6px 10px;border-radius:4px}.devbar input {width:72px}.devbar button {min-height:36px;border:0;background:var(--color-action);color:var(--color-on-action);padding:8px 12px;border-radius:4px}.devbar>span {color:var(--color-muted)}
 @container app (max-width:600px){.devbar {justify-content:flex-start;gap:8px 12px;padding:8px 12px}.devbar label {gap:6px}.devbar>span {display:none}}
 @media (prefers-reduced-motion: reduce) {* {scroll-behavior:auto!important;transition:none!important}}
 

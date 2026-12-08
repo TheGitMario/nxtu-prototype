@@ -43,6 +43,7 @@ import { ProfileNavigation } from './components/profileNavigation'
 import type { Post, ShippingDetails, SpaceSubmission, InboxItem, PreviewRole, Preferences, PreferenceKey, Theme } from './types'
 import DevBar from './components/DevBar'
 import usePreviewViewport from './components/usePreviewViewport'
+import LandingPage from './components/landing/LandingPage'
 import ChallengeSheet from './components/ChallengeSheet'
 import Composer, { type ComposerDraft } from './components/Composer'
 import Home from './components/Home'
@@ -58,7 +59,16 @@ const initialPreviewState = () => ({ ...emptySocial(), scheduled: [{post:schedul
 
 interface SearchReturn { anchor: string; overlay: boolean; screen: Screen; depth: number; scroll: number; opener: HTMLElement | null; query: string; kind: SearchKind; previous: SearchReturn | null }
 
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '')
+const atLanding = () => window.location.pathname.replace(/\/+$/, '') === base
+
 export default function App() {
+  const [landing, setLanding] = useState(atLanding)
+  useEffect(() => {
+    const restoreRoute = () => setLanding(atLanding())
+    window.addEventListener('popstate', restoreRoute)
+    return () => window.removeEventListener('popstate', restoreRoute)
+  }, [])
   const [previewView, setPreviewView] = usePreviewViewport()
   const [seedData, setData] = useState<DemoData>(mockData)
   const [community, setCommunity] = useState(emptyCommunity)
@@ -71,9 +81,12 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() => { try { return readTheme(window.localStorage) } catch { return 'dark' } })
   const [attendance, setAttendance] = useState<Attendance>({})
   const [preferenceOverrides, setPreferenceOverrides] = useState<Record<string, Preferences>>({})
+  useLayoutEffect(() => {
+    const pageTheme = landing ? 'dark' : theme
+    document.documentElement.dataset.theme = pageTheme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pageTheme === 'dark' ? '#0B0B0C' : '#F6F5F1')
+  }, [landing, theme])
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0B0B0C' : '#F6F5F1')
     try { saveTheme(theme, window.localStorage) } catch { /* Appearance still works for this session. */ }
   }, [theme])
   const [source, setSource] = useState<DataSource>('memory')
@@ -376,7 +389,7 @@ export default function App() {
     if (screen === 'group') scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [screen, groupId])
   useMobileBars({ shell:shellRef, scroller:scrollRef, header:headerRef, bottom:bottomRef, space:spaceChromeRef,
-    pageKey:`${screen}:${activeSpace?.id ?? ''}:${barsOff}:${role}:${resetKey}:${detailStack.length}:${ordersOpen !== null}:${searchOverlay}` })
+    pageKey:`${landing}:${screen}:${activeSpace?.id ?? ''}:${barsOff}:${role}:${resetKey}:${detailStack.length}:${ordersOpen !== null}:${searchOverlay}` })
   const detailActive = (index: number) => !detailSuspended && index === detailStack.length - 1 && (screen !== 'search' || index >= searchDepth)
   const detailPost = (postId: string, opener: HTMLElement) => { if (openThread(postId, opener)) setDetailSuspended(true) }
 
@@ -433,6 +446,13 @@ export default function App() {
     setVotes(previous => castPollVote(previous, post, uid, option))
   }
   const groupFeed = activeGroup && canReadGroup(activeGroup,viewer) ? posts.filter(p=>p.groupId===activeGroup.id && canSeePost(world,p,uid) && !(hidden[uid]??[]).includes(p.id)).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)) : []
+  const devBar = <DevBar source={source} theme={theme} onTheme={setTheme} view={previewView} onView={setPreviewView} role={role} items={items} onRole={next => { setToast(''); setRole(next); setQuery(''); setSearchKind('All'); if(screen === 'admin')setScreen('home'); setAdminBannerId(null); setActiveSpace(null); setBarsOff(false); setStandin(null); searchReturn.current = null; setDestination(null); closeAll() }} onBalance={(id,value)=>{const result=testItemBalance(world,socialRef.current,uid,id,value);if(result.ok)commit(result.state);else setToast(result.error.message)}} onReset={reset} />
+  if (landing) return <LandingPage view={previewView} prototypeBar={devBar} onSignIn={() => {
+    window.history.pushState(null, '', `${base}/feed`)
+    navigate('home')
+    setLanding(false)
+    window.scrollTo(0, 0)
+  }} />
   return <EmojiLibraryProvider key={resetKey} isAdmin={viewer.roles.includes('admin')}><RewardNavigation.Provider value={role==='Admin'?(postId,opener)=>{setThread(null);setSheet({kind:'reward',postId,opener})}:null}><AdminNavigation.Provider value={role === 'Admin' ? id=>{if(id){setInlineBannerId(id)}else{setInlineBannerId(null);navigate('admin');setAdminTab('Banners');setAdminBannerId(null)}} : null}><BannerNavigation.Provider value={(banner,opener)=>{
     const t=banner.target ?? (banner.eventId ? {kind:'event',value:banner.eventId} : banner.postId ? {kind:'post',value:banner.postId} : null)
     if(t?.kind==='event'){navigate('calendar');setSelectedEventId(t.value)}
@@ -532,6 +552,6 @@ export default function App() {
     {toast && <Toast key={toastState.id} message={toast} />}
     <div ref={bottomRef} className="shell-bottom-slot" hidden={(!!activeSpace && barsOff) || (screen === 'search' && searchOverlay && !profilePage && !ordersOpen)}><BottomNav unreadCount={unreadCount} screen={profilePage && detailStack[profileIndex]?.trophies ? 'hub' : screen === 'groups' || screen === 'group' || (screen === 'search' && !searchOverlay) ? 'hub' : screen} onNavigate={navigate} /></div>
   </div></div>
-    <DevBar source={source} theme={theme} onTheme={setTheme} view={previewView} onView={setPreviewView} role={role} items={items} onRole={next => { setToast(''); setRole(next); setQuery(''); setSearchKind('All'); if(screen === 'admin')setScreen('home'); setAdminBannerId(null); setActiveSpace(null); setBarsOff(false); setStandin(null); searchReturn.current = null; setDestination(null); closeAll() }} onBalance={(id,value)=>{const result=testItemBalance(world,socialRef.current,uid,id,value);if(result.ok)commit(result.state);else setToast(result.error.message)}} onReset={reset} />
+    {devBar}
   </div></BannerLikes.Provider></ProfileNavigation.Provider></GroupNavigation.Provider></EventNavigation.Provider></BannerNavigation.Provider></AdminNavigation.Provider></RewardNavigation.Provider></EmojiLibraryProvider>
 }

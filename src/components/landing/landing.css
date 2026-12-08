@@ -54,16 +54,7 @@
   & .gold-button { color: var(--lp-gold); }
   & .text-button { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-  & .landing-preview-bar {
-    position: sticky;
-    top: 0;
-    z-index: 25;
-    height: var(--lp-preview-bar-height);
-    padding: 4px 12px;
-    flex-wrap: nowrap;
-    overflow: visible;
-  }
-  & .landing-preview-bar > span { flex: 0 1 auto; min-width: 0; max-width: none; }
+  & .landing-preview-bar { position: sticky; top: 0; z-index: 25; }
   & .landing-preview {
     container: landing / inline-size;
     width: 100%;

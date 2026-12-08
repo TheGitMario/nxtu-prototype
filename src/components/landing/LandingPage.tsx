@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CalendarIcon, ChallengeIcon, CheckIcon, CloseIcon, PeopleIcon, TrophyIcon } from '../icons'
 import LandingImage from './LandingImage'
 import type { PreviewViewport } from '../usePreviewViewport'
-import ViewportSwitch from '../ViewportSwitch'
 import CandidateEmailForm from './CandidateEmailForm'
 import useLandingMotion from './useLandingMotion'
 import './landing.css'
@@ -288,20 +287,29 @@ function LandingFooter() {
   </footer>
 }
 
-export default function LandingPage({ onSignIn, view, onView }: {
+export default function LandingPage({ onSignIn, view, prototypeBar }: {
   onSignIn(): void
   view: PreviewViewport
-  onView(view: PreviewViewport): void
+  prototypeBar: ReactNode
 }) {
   const page = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
   useLandingMotion(page)
+
+  useLayoutEffect(() => {
+    const landing = page.current
+    const controls = bar.current
+    if (!landing || !controls) return
+    const measure = () => landing.style.setProperty('--lp-preview-bar-height', `${controls.getBoundingClientRect().height}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(controls)
+    return () => observer.disconnect()
+  }, [])
 
   return <div className="lp" ref={page}>
     <a className="landing-skip" href="#signin">Skip to sign in</a>
-    <aside className="devbar landing-preview-bar" aria-label="Prototype controls">
-      <ViewportSwitch view={view} onView={onView} />
-      <span className="preview-indicator">Prototype · fictional data</span>
-    </aside>
+    <div ref={bar} className="landing-preview-bar">{prototypeBar}</div>
     <div className="landing-preview" data-view={view}>
       <div className="landing-chrome"><LandingHeader onSignIn={onSignIn} /></div>
       <main id="main" tabIndex={-1}>
