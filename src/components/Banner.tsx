@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'r
 import type { CSSProperties } from 'react'
 import type { Banner, CalendarEvent, Person, Post } from '../types.ts'
 import { DEMO_NOW, formatDay } from '../services/feedLogic.ts'
-import { bannerImage } from '../services/visualAssets.ts'
+import { bannerFocal, bannerImage } from '../services/visualAssets.ts'
 import { MAX_BANNERS } from '../services/socialState'
 import { DotsIcon } from './icons.tsx'
 
@@ -80,7 +80,7 @@ export default function BannerStrip({ banners, isAdmin, people, events = [], pos
   </section>
 }
 
-/** Shared by Home and the live editor; the mobile focal point affects artwork only. */
+/** Shared by Home and the live editor; focal points affect artwork only. */
 export function BannerContent({banner,events,posts,hideArtwork=false,onOpen}:{
  banner:Banner; events:readonly CalendarEvent[]; posts:readonly Post[]; hideArtwork?:boolean; onOpen?:(event:React.MouseEvent<HTMLButtonElement>)=>void
 }) {
@@ -93,6 +93,11 @@ export function BannerContent({banner,events,posts,hideArtwork=false,onOpen}:{
  const duration = start && end && sameDay ? `${day(start)} · ${clock(start)} TO ${clock(end)} UTC` : start && end ? `${day(start)} TO ${new Date(start).getUTCMonth()===new Date(end).getUTCMonth()?new Date(end).getUTCDate():day(end)}` : start ? day(start) : end ? `UNTIL ${day(end)}` : durationLabel?.toUpperCase() ?? ''
  const live = (!start || Date.parse(start)<=DEMO_NOW) && (!end || Date.parse(end)>DEMO_NOW)
  const image = bannerImage(banner.image)
- const style={'--focal-x':`${banner.mobileFocal?.x??65}%`,'--focal-y':`${banner.mobileFocal?.y??50}%`} as CSSProperties
- return <>{!hideArtwork && <img src={publicAssetUrl(image)} alt="" style={style} className={`hero-picture ${image.endsWith('watchman-original.png')?'original':''}`} />}<div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
+ const desktop = bannerFocal(banner, 'desktopFocal'), mobile = bannerFocal(banner, 'mobileFocal')
+ const style = {
+  '--banner-image-position': `${desktop.x}% ${desktop.y}%`,
+  '--focal-x': `${mobile.x}%`,
+  '--focal-y': `${mobile.y}%`,
+ } as CSSProperties
+ return <>{!hideArtwork && <img src={publicAssetUrl(image)} alt="" style={style} className="hero-picture" />}<div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
 }

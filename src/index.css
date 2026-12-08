@@ -176,8 +176,7 @@ option {background:var(--color-card);color:var(--color-ink)}
 .welcome-progress {height:6px;border-radius:99px;overflow:hidden;background:#414147}
 .welcome-progress span {display:block;height:100%;background:#F5C542;border-radius:99px;transition:width .25s ease}
 .hero-banner {border-radius:16px;min-height:280px!important;aspect-ratio:auto!important;background:#171717;color:#fff}
-.hero-picture {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% center}
-.hero-picture.original {object-fit:cover;object-position:center 35%}
+.hero-picture {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--banner-image-position,65% 50%)}
 .hero-banner::after {content:'';position:absolute;inset:0 26% 0 0;background:linear-gradient(90deg,#000b,#0007 57%,transparent);pointer-events:none}
 .hero-copy {position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:280px;width:76%;padding:28px 32px 48px;color:#fff;background:none;border-radius:0}
 .hero-copy h2 {font-size:32px;line-height:1.1;overflow-wrap:anywhere;text-wrap:balance}
@@ -689,12 +688,8 @@ option {background:var(--color-card);color:var(--color-ink)}
 .preview-heading>div {display:flex;gap:4px}
 .preview-heading button {padding:7px 10px;font-size:11px;background:var(--color-line-soft)}
 .preview-heading button[aria-pressed=true] {background:var(--color-action);color:var(--color-on-action)}
-.banner-preview-frame {container:app / inline-size;margin-inline:auto;width:100%;position:relative}
+.banner-preview-frame {container:app / inline-size;display:grid;transform-origin:top left}
 .banner-preview-frame .hero-copy {pointer-events:none}
-.banner-preview-frame.desktop-preview .hero-banner {min-height:240px!important}
-.banner-preview-frame.desktop-preview .hero-copy {min-height:240px;padding:24px;width:76%}
-.banner-preview-frame.desktop-preview .hero-copy h2 {font-size:30px}
-.banner-preview-frame.desktop-preview .hero-picture {object-position:65% center}
 .focal-instructions {font-size:11px;line-height:1.5;color:var(--color-muted);margin:14px 0 8px}
 .focal-surface {position:relative;overflow:hidden;border-radius:10px;background:#0B0B0C;line-height:0}
 .focal-surface>img {width:100%;height:auto;display:block;max-height:260px;object-fit:contain}
@@ -706,12 +701,10 @@ option {background:var(--color-card);color:var(--color-ink)}
 .focal-values button {color:var(--color-accent)}
 @container app (min-width:1024px){.mobile-bottom-nav{display:none}}
 .focal-surface>img {max-height:none}
-@container app (max-width:600px){.datetime-row{gap:8px}.time-control{gap:3px}.time-control svg{width:14px}.banner-preview-frame.mobile-preview .hero-copy h2{font-size:24px}}
+@container app (max-width:600px){.datetime-row{gap:8px}.time-control{gap:3px}.time-control svg{width:14px}}
 .sheet-panel {max-height:calc(100% - 24px)}
 .composer-sheet [role=dialog][aria-label='Schedule post'] {max-height:min(480px,60dvh);overflow-y:auto}
 .banner-preview-sizer {position:relative;width:100%;max-width:100%;margin-inline:auto;overflow:hidden}
-.banner-preview-frame.mobile-preview {margin:0;transform-origin:top left}
-.banner-preview-frame.mobile-preview[aria-hidden=true] {position:absolute;visibility:hidden}
 /* Items popovers use the app frame rather than the surrounding desktop window. */
 .app-viewport {container-type:size}
 .items-panel {width:min(390px,calc(100cqw - 24px));max-height:calc(100cqh - 110px)}
@@ -911,8 +904,6 @@ option {background:var(--color-card);color:var(--color-ink)}
 .banner-controls>button:not(.desktop-arrow) {width:18px;height:40px}
 .banner-controls>button[aria-current=true] {width:30px}
 .banner-controls .desktop-arrow {bottom:90px}
-.banner-preview-frame.desktop-preview .hero-banner {min-height:220px!important}
-.banner-preview-frame.desktop-preview .hero-copy {min-height:220px;padding:20px 24px 16px}
 .up-next-card.wg {padding:12px}
 .up-next-card>div {gap:8px;margin-bottom:4px}
 .up-next-card h2 {font-size:20px;line-height:1.15}
@@ -925,14 +916,13 @@ option {background:var(--color-card);color:var(--color-ink)}
 .up-next-card .event-rsvp {min-height:30px;padding:0 8px;font-size:11px;gap:2px}
 @container app (min-width:1024px) {
  .app-layout {max-width:none}
- .desktop-sidebar {width:180px;margin-left:-12px}
+ .desktop-sidebar {width:var(--feed-sidebar-width);margin-left:-12px}
  .topbar-inner {grid-template-columns:168px minmax(0,1fr) 248px}
  .mobile-new-post.key {display:none!important}
  .header-actions .items-key {width:58px;min-width:58px;padding-inline:7px}
  .header-actions .items-key[data-open=true] {width:auto;max-width:220px}
 }
 @container app (min-width:1280px) {
- .desktop-sidebar {width:204px}
  .topbar-inner {grid-template-columns:192px minmax(0,1fr) 288px}
 }
 @container app (max-width:1023px) {
@@ -1408,8 +1398,15 @@ option {background:var(--color-card);color:var(--color-ink)}
 .orders-list li>div {flex:1;min-width:0;font-size:13px}
 .orders-list li p {font-size:11px;line-height:1.5;color:var(--color-muted);margin-top:4px}
 .orders-list li>button {padding:8px;font-size:11px;font-weight:800;background:var(--color-line-soft);color:var(--color-accent)}
-.banner-preview-frame.mobile-preview {display:grid;width:var(--mobile-banner-width,358px)}
-.banner-preview-frame.mobile-preview>article {grid-area:1 / 1}
+.banner-preview-frame.mobile-preview {width:var(--mobile-banner-width,358px)}
+.banner-preview-frame.desktop-preview {
+  /* Keep desktop styles when the Feed column itself is narrower than the app breakpoint. */
+  --preview-width:var(--desktop-banner-width,var(--feed-main-max));
+  width:var(--preview-width);
+  min-width:640px;
+  grid-template-columns:var(--preview-width);
+}
+.banner-preview-frame>article {grid-area:1 / 1;min-width:0}
 .banner-preview-frame.mobile-preview .hero-picture {object-position:var(--focal-x,65%) var(--focal-y,50%)}
 .banner-replace {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .banner-replace img {width:126px;height:42px;object-fit:cover;border-radius:8px}
@@ -1620,7 +1617,6 @@ option {background:var(--color-card);color:var(--color-ink)}
  :is(.quick-links-panel .hub-link,.hub-destination,.space-card,.store-card,.quick-links-panel .section-heading button,.hub-view section>div>button) {transition:none}
 }
 .desktop-sidebar .rail-label {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container app (min-width:1280px) {.desktop-sidebar {width:220px}}
 @container app (max-width:1023px) {
  .header-actions .items-key:not([data-open=true]) {width:104px;min-width:104px;max-width:104px}
  .vault-experience .vault-hero {min-height:200px;padding:16px}
@@ -1833,7 +1829,7 @@ option {background:var(--color-card);color:var(--color-ink)}
 :is(.people-directory,.groups-directory,.group-detail) button:hover {filter:brightness(.97)}
 :is(.directory-person-actions,.notification-meta,.group-detail-actions) button:active {text-decoration:underline;text-underline-offset:3px}
 .app-shell .compact-key.key {--press-y:3px;box-shadow:0 3px 0 #000!important}
-@container app (min-width:1280px) {.desktop-sidebar {flex:0 0 220px;width:220px}}
+@container app (min-width:1280px) {.desktop-sidebar {flex:0 0 var(--feed-sidebar-width)}}
 /* Keep the established left origin of the profile drawer; align its opening time only. */
 .profile-drawer.sheet-panel:not(.drawer-closing) {animation:profile-slide-in 220ms ease-out both}
 .inbox-view .inline-quick-reply>.primary-button:disabled {opacity:1;background:var(--color-line);color:var(--color-hint);border-color:var(--color-line)}
@@ -2029,12 +2025,28 @@ option {background:var(--color-card);color:var(--color-ink)}
 .desktop-sidebar .rail-nav-row {transition:transform 80ms linear,box-shadow 80ms linear}
 .desktop-sidebar .rail-nav-row[data-pressed] {transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--color-accent)}
 
+.app-shell {
+  --feed-layout-max:1320px;
+  --feed-main-max:680px;
+  --feed-sidebar-width:180px;
+  --feed-rail-width:clamp(300px,23cqw,320px);
+}
 .spaces-title,.feed-rail {display:none}
+@container app (min-width:640px) {
+  .banner-preview-sizer {--desktop-banner-width:calc(100cqw - 2rem)}
+}
+@container app (min-width:1280px) {
+  .app-shell {--feed-sidebar-width:220px}
+}
 @container app (min-width:1024px) {
-  .app-layout.feed-layout {max-width:1320px}
-  .feed-layout>main,.group-detail {max-width:680px}
-  .group-detail {margin-inline:auto}
-  .feed-rail:not([hidden]) {display:flex;width:clamp(300px,23cqw,320px);flex-direction:column;gap:24px}
+  .app-layout.feed-layout {max-width:var(--feed-layout-max)}
+  .feed-layout>main {max-width:var(--feed-main-max)}
+  .group-detail {max-width:680px;margin-inline:auto}
+  /* Subtract both rails, the layout's padding and gaps, and account for the sidebar's negative margin. */
+  .banner-preview-sizer {
+    --desktop-banner-width:min(var(--feed-main-max),calc(min(100cqw,var(--feed-layout-max)) - var(--feed-sidebar-width) - var(--feed-rail-width) - 6rem + 12px));
+  }
+  .feed-rail:not([hidden]) {display:flex;width:var(--feed-rail-width);flex-direction:column;gap:24px}
   .hub-view :is(.hub-title,.quick-links-panel,.hub-destinations) {display:none}
   .hub-view .spaces-title {display:block}
 }

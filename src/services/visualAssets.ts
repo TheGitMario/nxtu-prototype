@@ -1,3 +1,5 @@
+import type { Banner, BannerFocalPoint } from '../types.ts'
+
 // Bundled workspace artwork only. No remote photos or member data.
 export const bannerArtwork = [
   { value: '/art/xmas-door.jpg', label: 'Road to X-MAS · door artwork' },
@@ -12,4 +14,11 @@ export function validBannerImage(value: string): boolean {
 }
 export function bannerImage(value?: string): string {
   return value && value !== 'preset:pixel' && validBannerImage(value) ? value : bannerArtwork[1].value
+}
+
+export type BannerFocalField = 'mobileFocal' | 'desktopFocal'
+
+export function bannerFocal(banner: Banner, field: BannerFocalField): BannerFocalPoint {
+  return banner[field] ?? (field === 'desktopFocal' && banner.image === bannerArtwork[2].value
+    ? { x: 50, y: 35 } : { x: 65, y: 50 })
 }
