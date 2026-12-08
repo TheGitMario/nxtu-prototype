@@ -1,1 +1,13 @@
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><meta name="theme-color" content="#0B0B0C"/><script>try{document.documentElement.dataset.theme=localStorage.getItem('nxtu-appearance')==='light'?'light':'dark'}catch{document.documentElement.dataset.theme='dark'}</script><title>NXTU · Local prototype</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><meta name="theme-color" content="#0B0B0C"/><script>
+const path = window.location.pathname.replace(/\/+$/, '');
+const root = '%BASE_URL%'.replace(/\/+$/, '');
+if (path !== root) {
+  let theme = 'dark';
+  try {
+    const saved = localStorage.getItem('nxtu-appearance');
+    if (saved !== null) theme = saved === 'light' ? 'light' : 'dark';
+  } catch {}
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name=theme-color]').content = theme === 'light' ? '#F6F5F1' : '#0B0B0C';
+}
+</script><link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2"/><title>NXTU · Local prototype</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

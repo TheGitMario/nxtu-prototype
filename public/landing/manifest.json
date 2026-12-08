@@ -1,0 +1,505 @@
+[
+ {
+  "file": "hero-xtv-community-updates.jpg",
+  "section": "Hero",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "50% 40%",
+  "focal_phone": "40% 40%",
+  "alt": "XTV episode with three X-Team hosts",
+  "display_width_desktop": 320,
+  "web_files": [
+   "web/hero-xtv-community-updates@1x.webp",
+   "web/hero-xtv-community-updates@1x.avif",
+   "web/hero-xtv-community-updates@2x.webp",
+   "web/hero-xtv-community-updates@2x.avif"
+  ]
+ },
+ {
+  "file": "hero-xsummit-2022-brazil.jpg",
+  "section": "Hero",
+  "w": 1000,
+  "h": 667,
+  "focal_desktop": "55% 45%",
+  "focal_phone": "55% 40%",
+  "alt": "X-Teamers celebrating on a court at the X-Summit 2022 in Brazil",
+  "display_width_desktop": 250,
+  "web_files": [
+   "web/hero-xsummit-2022-brazil@1x.webp",
+   "web/hero-xsummit-2022-brazil@1x.avif",
+   "web/hero-xsummit-2022-brazil@2x.webp",
+   "web/hero-xsummit-2022-brazil@2x.avif"
+  ]
+ },
+ {
+  "file": "hero-trivia-dungeon.jpg",
+  "section": "Hero",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "50% 45%",
+  "focal_phone": "50% 45%",
+  "alt": "Trivia Dungeon, an X-Team online event",
+  "display_width_desktop": 260,
+  "web_files": [
+   "web/hero-trivia-dungeon@1x.webp",
+   "web/hero-trivia-dungeon@1x.avif",
+   "web/hero-trivia-dungeon@2x.webp",
+   "web/hero-trivia-dungeon@2x.avif"
+  ]
+ },
+ {
+  "file": "hero-from-anywhere.jpg",
+  "section": "Hero",
+  "w": 1000,
+  "h": 667,
+  "focal_desktop": "55% 40%",
+  "focal_phone": "58% 38%",
+  "alt": "An X-Teamer working from the X-Outpost house in Barcelona",
+  "display_width_desktop": 300,
+  "web_files": [
+   "web/hero-from-anywhere@1x.webp",
+   "web/hero-from-anywhere@1x.avif",
+   "web/hero-from-anywhere@2x.webp",
+   "web/hero-from-anywhere@2x.avif"
+  ]
+ },
+ {
+  "file": "hero-the-idol.jpg",
+  "section": "Hero",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "The Idol, an X-Team competition",
+  "display_width_desktop": 270,
+  "web_files": [
+   "web/hero-the-idol@1x.webp",
+   "web/hero-the-idol@1x.avif",
+   "web/hero-the-idol@2x.webp",
+   "web/hero-the-idol@2x.avif"
+  ]
+ },
+ {
+  "file": "hero-xoutpost-merida.jpg",
+  "section": "Hero",
+  "w": 1000,
+  "h": 619,
+  "focal_desktop": "50% 72%",
+  "focal_phone": "50% 75%",
+  "alt": "X-Teamers at Chichen Itza on the Merida X-Outpost",
+  "display_width_desktop": 250,
+  "web_files": [
+   "web/hero-xoutpost-merida@1x.webp",
+   "web/hero-xoutpost-merida@1x.avif",
+   "web/hero-xoutpost-merida@2x.webp",
+   "web/hero-xoutpost-merida@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-xsummit-2022-group.jpg",
+  "section": "Photo wall",
+  "w": 1000,
+  "h": 667,
+  "focal_desktop": "50% 55%",
+  "focal_phone": "50% 55%",
+  "alt": "The whole crew at the X-Summit 2022 in Brazil",
+  "display_width_desktop": 593,
+  "web_files": [
+   "web/wall-xsummit-2022-group@1x.webp",
+   "web/wall-xsummit-2022-group@1x.avif",
+   "web/wall-xsummit-2022-group@2x.webp",
+   "web/wall-xsummit-2022-group@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-what-the-code.jpg",
+  "section": "Photo wall",
+  "w": 1280,
+  "h": 720,
+  "focal_desktop": "50% 40%",
+  "focal_phone": "50% 35%",
+  "alt": "What The Code with Amit Sion and Attekita",
+  "display_width_desktop": 593,
+  "web_files": [
+   "web/wall-what-the-code@1x.webp",
+   "web/wall-what-the-code@1x.avif",
+   "web/wall-what-the-code@2x.webp",
+   "web/wall-what-the-code@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-sim-league.jpg",
+  "section": "Photo wall",
+  "w": 1081,
+  "h": 590,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "Nexus Nights X-Team Sim League",
+  "display_width_desktop": 290,
+  "web_files": [
+   "web/wall-sim-league@1x.webp",
+   "web/wall-sim-league@1x.avif",
+   "web/wall-sim-league@2x.webp",
+   "web/wall-sim-league@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-xsummit-2025-volleyball.jpg",
+  "section": "Photo wall",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "60% 50%",
+  "focal_phone": "60% 50%",
+  "alt": "Beach volleyball at the X-Summit 2025",
+  "display_width_desktop": 290,
+  "web_files": [
+   "web/wall-xsummit-2025-volleyball@1x.webp",
+   "web/wall-xsummit-2025-volleyball@1x.avif",
+   "web/wall-xsummit-2025-volleyball@2x.webp",
+   "web/wall-xsummit-2025-volleyball@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-xoutpost-maragogi.jpg",
+  "section": "Photo wall",
+  "w": 1000,
+  "h": 562,
+  "focal_desktop": "45% 62%",
+  "focal_phone": "45% 62%",
+  "alt": "X-Teamers on the beach at the Maragogi X-Outpost",
+  "display_width_desktop": 593,
+  "web_files": [
+   "web/wall-xoutpost-maragogi@1x.webp",
+   "web/wall-xoutpost-maragogi@1x.avif",
+   "web/wall-xoutpost-maragogi@2x.webp",
+   "web/wall-xoutpost-maragogi@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-may-the-email-be-with-you.jpg",
+  "section": "Photo wall",
+  "w": 1400,
+  "h": 792,
+  "focal_desktop": "50% 45%",
+  "focal_phone": "50% 45%",
+  "alt": "May the email be with you, an X-Team online event",
+  "display_width_desktop": 290,
+  "web_files": [
+   "web/wall-may-the-email-be-with-you@1x.webp",
+   "web/wall-may-the-email-be-with-you@1x.avif",
+   "web/wall-may-the-email-be-with-you@2x.webp",
+   "web/wall-may-the-email-be-with-you@2x.avif"
+  ]
+ },
+ {
+  "file": "wall-xsummit-2025-resort.jpg",
+  "section": "Photo wall",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "The X-Summit 2025 resort from above",
+  "display_width_desktop": 290,
+  "web_files": [
+   "web/wall-xsummit-2025-resort@1x.webp",
+   "web/wall-xsummit-2025-resort@1x.avif",
+   "web/wall-xsummit-2025-resort@2x.webp",
+   "web/wall-xsummit-2025-resort@2x.avif"
+  ]
+ },
+ {
+  "file": "season-13-key-art.jpg",
+  "section": "Seasons",
+  "w": 1921,
+  "h": 1080,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "Season 13, Everywhere Together",
+  "display_width_desktop": 620,
+  "web_files": [
+   "web/season-13-key-art@1x.webp",
+   "web/season-13-key-art@1x.avif",
+   "web/season-13-key-art@2x.webp",
+   "web/season-13-key-art@2x.avif"
+  ]
+ },
+ {
+  "file": "row-arena.jpg",
+  "section": "Every day",
+  "w": 876,
+  "h": 292,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "The Arena, X-Team battle royale",
+  "display_width_desktop": 440,
+  "web_files": [
+   "web/row-arena@1x.webp",
+   "web/row-arena@1x.avif",
+   "web/row-arena@2x.webp",
+   "web/row-arena@2x.avif"
+  ]
+ },
+ {
+  "file": "row-xhq-live.png",
+  "section": "Every day",
+  "w": 960,
+  "h": 540,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "XHQ Live",
+  "display_width_desktop": 440,
+  "web_files": [
+   "web/row-xhq-live@1x.webp",
+   "web/row-xhq-live@1x.avif",
+   "web/row-xhq-live@2x.webp",
+   "web/row-xhq-live@2x.avif"
+  ]
+ },
+ {
+  "file": "row-xsummit-2025-stage.jpg",
+  "section": "Meet up",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "50% 40%",
+  "focal_phone": "50% 40%",
+  "alt": "On stage at the X-Summit 2025",
+  "display_width_desktop": 420,
+  "web_files": [
+   "web/row-xsummit-2025-stage@1x.webp",
+   "web/row-xsummit-2025-stage@1x.avif",
+   "web/row-xsummit-2025-stage@2x.webp",
+   "web/row-xsummit-2025-stage@2x.avif"
+  ]
+ },
+ {
+  "file": "row-xoutpost-santa-marta.jpg",
+  "section": "Meet up",
+  "w": 1000,
+  "h": 667,
+  "focal_desktop": "50% 62%",
+  "focal_phone": "50% 62%",
+  "alt": "X-Teamers on the beach at the Santa Marta X-Outpost",
+  "display_width_desktop": 420,
+  "web_files": [
+   "web/row-xoutpost-santa-marta@1x.webp",
+   "web/row-xoutpost-santa-marta@1x.avif",
+   "web/row-xoutpost-santa-marta@2x.webp",
+   "web/row-xoutpost-santa-marta@2x.avif"
+  ]
+ },
+ {
+  "file": "row-wizards-huddle.jpg",
+  "section": "Wizards",
+  "w": 1000,
+  "h": 667,
+  "focal_desktop": "50% 40%",
+  "focal_phone": "50% 40%",
+  "alt": "X-Teamers in a huddle at the X-Summit",
+  "display_width_desktop": 560,
+  "web_files": [
+   "web/row-wizards-huddle@1x.webp",
+   "web/row-wizards-huddle@1x.avif",
+   "web/row-wizards-huddle@2x.webp",
+   "web/row-wizards-huddle@2x.avif"
+  ]
+ },
+ {
+  "file": "row-unleash-cliff-jump.jpg",
+  "section": "Unleash",
+  "w": 1400,
+  "h": 788,
+  "focal_desktop": "35% 45%",
+  "focal_phone": "30% 45%",
+  "alt": "X-Teamers jumping into the sea",
+  "display_width_desktop": 560,
+  "web_files": [
+   "web/row-unleash-cliff-jump@1x.webp",
+   "web/row-unleash-cliff-jump@1x.avif",
+   "web/row-unleash-cliff-jump@2x.webp",
+   "web/row-unleash-cliff-jump@2x.avif"
+  ]
+ },
+ {
+  "file": "row-apparel-xlbl.jpg",
+  "section": "Apparel",
+  "w": 1600,
+  "h": 900,
+  "focal_desktop": "30% 40%",
+  "focal_phone": "25% 40%",
+  "alt": "The XLBL apparel collection",
+  "display_width_desktop": 600,
+  "web_files": [
+   "web/row-apparel-xlbl@1x.webp",
+   "web/row-apparel-xlbl@1x.avif",
+   "web/row-apparel-xlbl@2x.webp",
+   "web/row-apparel-xlbl@2x.avif"
+  ]
+ },
+ {
+  "file": "row-welcome-kit.jpg",
+  "section": "Apparel",
+  "w": 1200,
+  "h": 650,
+  "focal_desktop": "50% 50%",
+  "focal_phone": "50% 50%",
+  "alt": "The X-Team welcome kit",
+  "display_width_desktop": 300,
+  "web_files": [
+   "web/row-welcome-kit@1x.webp",
+   "web/row-welcome-kit@1x.avif",
+   "web/row-welcome-kit@2x.webp",
+   "web/row-welcome-kit@2x.avif"
+  ]
+ },
+ {
+  "file": "house-chronos.png",
+  "section": "Houses",
+  "w": 300,
+  "h": 300,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "House Chronos",
+  "display_width_desktop": 220,
+  "web_files": [
+   "web/house-chronos@1x.webp",
+   "web/house-chronos@1x.avif",
+   "web/house-chronos@2x.webp",
+   "web/house-chronos@2x.avif"
+  ]
+ },
+ {
+  "file": "house-forge.png",
+  "section": "Houses",
+  "w": 300,
+  "h": 300,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "House Forge",
+  "display_width_desktop": 220,
+  "web_files": [
+   "web/house-forge@1x.webp",
+   "web/house-forge@1x.avif",
+   "web/house-forge@2x.webp",
+   "web/house-forge@2x.avif"
+  ]
+ },
+ {
+  "file": "house-quantum.png",
+  "section": "Houses",
+  "w": 300,
+  "h": 300,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "House Quantum",
+  "display_width_desktop": 220,
+  "web_files": [
+   "web/house-quantum@1x.webp",
+   "web/house-quantum@1x.avif",
+   "web/house-quantum@2x.webp",
+   "web/house-quantum@2x.avif"
+  ]
+ },
+ {
+  "file": "house-tachyon.png",
+  "section": "Houses",
+  "w": 300,
+  "h": 300,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "House Tachyon",
+  "display_width_desktop": 220,
+  "web_files": [
+   "web/house-tachyon@1x.webp",
+   "web/house-tachyon@1x.avif",
+   "web/house-tachyon@2x.webp",
+   "web/house-tachyon@2x.avif"
+  ]
+ },
+ {
+  "file": "value-grateful-mind.png",
+  "section": "Values",
+  "w": 128,
+  "h": 128,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "(decorative)",
+  "display_width_desktop": 64,
+  "web_files": [
+   "original/value-grateful-mind.png"
+  ]
+ },
+ {
+  "file": "value-servant-heart.png",
+  "section": "Values",
+  "w": 128,
+  "h": 128,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "(decorative)",
+  "display_width_desktop": 64,
+  "web_files": [
+   "original/value-servant-heart.png"
+  ]
+ },
+ {
+  "file": "value-keep-moving-forward.png",
+  "section": "Values",
+  "w": 128,
+  "h": 128,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "(decorative)",
+  "display_width_desktop": 64,
+  "web_files": [
+   "original/value-keep-moving-forward.png"
+  ]
+ },
+ {
+  "file": "brand-x-team-logo-white.png",
+  "section": "Nav, footer",
+  "w": 4000,
+  "h": 1401,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "X-Team",
+  "display_width_desktop": 74,
+  "web_files": [
+   "web/brand-x-team-logo-white@1x.webp",
+   "web/brand-x-team-logo-white@1x.avif",
+   "web/brand-x-team-logo-white@2x.webp",
+   "web/brand-x-team-logo-white@2x.avif"
+  ]
+ },
+ {
+  "file": "brand-xx-20-years.png",
+  "section": "Hero",
+  "w": 700,
+  "h": 700,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "XX, twenty years of X-Team",
+  "display_width_desktop": 84,
+  "web_files": [
+   "web/brand-xx-20-years@1x.webp",
+   "web/brand-xx-20-years@1x.avif",
+   "web/brand-xx-20-years@2x.webp",
+   "web/brand-xx-20-years@2x.avif"
+  ]
+ },
+ {
+  "file": "brand-x-mark-white.png",
+  "section": "Word band separator",
+  "w": 161,
+  "h": 160,
+  "focal_desktop": "center",
+  "focal_phone": "center",
+  "alt": "(decorative)",
+  "display_width_desktop": 22,
+  "web_files": [
+   "web/brand-x-mark-white@1x.webp",
+   "web/brand-x-mark-white@1x.avif",
+   "web/brand-x-mark-white@2x.webp",
+   "web/brand-x-mark-white@2x.avif"
+  ]
+ }
+]
