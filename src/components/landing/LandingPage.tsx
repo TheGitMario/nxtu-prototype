@@ -22,6 +22,13 @@ const heroImages = [
   ['hero-the-idol.jpg', 'The Idol · Competitions'],
   ['hero-xoutpost-merida.jpg', 'X-Outpost · Mérida'],
 ] as const
+const heroStrip = [
+  ['hero-xsummit-2022-brazil.jpg', 980],
+  ['hero-xtv-community-updates.jpg', 940],
+  ['hero-the-idol.jpg', 1040],
+  ['hero-trivia-dungeon.jpg', 1100],
+  ['hero-xoutpost-merida.jpg', 1160],
+] as const
 const wallImages = [
   ['wall-xsummit-2022-group.jpg', 'X-Summit 2022', 'The whole crew'],
   ['wall-what-the-code.jpg', 'Talks', 'What The Code'],
@@ -153,7 +160,7 @@ function Hero({ onSignIn }: { onSignIn(): void }) {
     <div className="hero-mark watermark" data-drift aria-hidden="true">KEEP MOVING FORWARD</div>
     <div className="hero-stage"><div className="hero-tilt">
       {heroImages.map(([file, caption], i) => <figure key={file} className={`hero-photo hero-photo-${i}`}>
-        <LandingImage file={file} priority desktopOnly={i > 3} />
+        <LandingImage file={file} priority desktopOnly />
         <span className="hero-shine" aria-hidden="true" /><figcaption>{caption}</figcaption>
       </figure>)}
     </div></div>
@@ -168,7 +175,15 @@ function Hero({ onSignIn }: { onSignIn(): void }) {
       <p className="hero-body">We write great software from anywhere, and we don’t do it alone. Online events all year, a Wizard in your corner, and every year the Summit and the Outposts.</p>
       <div className="hero-actions">
         <button className="key-button hero-sign" id="signin" type="button" onClick={onSignIn}>Sign in with X-Team <Arrow /></button>
-        <ExternalLink className="open-roles" href={rolesUrl}>Open Roles <span aria-hidden="true">↗</span></ExternalLink>
+        <ExternalLink className="open-roles" href={rolesUrl}>
+          <span className="hero-roles-desktop">Open Roles <span aria-hidden="true">↗</span></span>
+          <span className="hero-roles-phone">Not an X-Teamer yet? See open roles</span>
+        </ExternalLink>
+      </div>
+      <div className="hero-strip">
+        {heroStrip.map(([file, start]) => <div key={file} style={delay(start)}>
+          <LandingImage file={file} priority />
+        </div>)}
       </div>
     </div>
     <div className="word-band" data-paused={paused || undefined}>

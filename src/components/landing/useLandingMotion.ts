@@ -17,6 +17,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     }))
     const marks = [...root.querySelectorAll<HTMLElement>('[data-drift]')]
     let frame = 0, scrollTimer = 0, lastY = Math.max(0, window.scrollY)
+    let phone = viewport.getBoundingClientRect().width <= 767
     let x = 0, y = 0, targetX = 0, targetY = 0
     let heroVisible = true, settled = false
 
@@ -29,7 +30,7 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
     }, { threshold: .15 })
     root.querySelectorAll('[data-reveal]').forEach(node => observer.observe(node))
 
-    const canTilt = () => pointer.matches && viewport.dataset.view !== 'mobile'
+    const canTilt = () => pointer.matches && !phone && viewport.dataset.view !== 'mobile'
 
     function draw() {
       frame = 0
@@ -65,9 +66,11 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
 
     function onScroll() {
       const nextY = Math.max(0, window.scrollY)
-      header.toggleAttribute('data-past', nextY > hero.offsetHeight - 80)
-      if (nextY === 0) header.removeAttribute('data-away')
-      else if (nextY !== lastY) header.toggleAttribute('data-away', nextY > lastY)
+      const past = nextY > 0 && nextY > hero.offsetHeight - 80
+      const delta = nextY - lastY
+      header.toggleAttribute('data-past', past)
+      if (nextY === 0 || (phone && !past)) header.removeAttribute('data-away')
+      else if (Math.abs(delta) > (phone ? 4 : 0)) header.toggleAttribute('data-away', delta > 0)
       lastY = nextY
       if (!reduced.matches && heroVisible) {
         speed(2)
@@ -120,7 +123,10 @@ export default function useLandingMotion(page: RefObject<HTMLDivElement | null>)
       if (width) track.style.setProperty('--word-duration', `${width / 60}s`)
     })
     trackSize.observe(track)
-    const viewportSize = new ResizeObserver(onPreference)
+    const viewportSize = new ResizeObserver(([entry]) => {
+      phone = entry.contentRect.width <= 767
+      onPreference()
+    })
     viewportSize.observe(viewport)
     const introTimer = window.setTimeout(() => { settled = true; schedule() }, 1500)
     window.addEventListener('scroll', onScroll, { passive: true })
