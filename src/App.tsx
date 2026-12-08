@@ -5,7 +5,7 @@ import { eventInvitations } from './services/block6Presentation'
 import { inboxAttentionCount } from './services/inboxBadge'
 import { scheduledProfileExample } from './mock/audit7Data'
 import { EmojiLibraryProvider } from './components/EmojiLibrary'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { originalScrollAnchor } from './components/useScrollLock'
 import { useMotionFeedback } from './components/useMotionFeedback'
 import Toast from './components/Toast'
@@ -57,6 +57,9 @@ import UpNext from './components/UpNext'
 
 const initialPreviewState = () => ({ ...emptySocial(), scheduled: [{post:scheduledProfileExample, scheduledFor:scheduledProfileExample.publishedAt}] })
 
+type UtilityScreen = 'calendar' | 'inbox'
+const isUtilityScreen = (screen: Screen): screen is UtilityScreen => screen === 'calendar' || screen === 'inbox'
+
 interface SearchReturn { anchor: string; overlay: boolean; screen: Screen; depth: number; scroll: number; opener: HTMLElement | null; query: string; kind: SearchKind; previous: SearchReturn | null }
 
 const base = import.meta.env.BASE_URL.replace(/\/+$/, '')
@@ -95,6 +98,8 @@ export default function App() {
   const [inlineBannerId,setInlineBannerId] = useState<string|null>(null)
   const [adminBannerId,setAdminBannerId] = useState<string|null>(null)
   const [screen, setScreen] = useState<Screen>('home')
+  const [utilityOrigin, setUtilityOrigin] = useState<ReturnType<typeof captureUtilityOrigin> | null>(null)
+  const returnScroll = useRef<number | null>(null)
   const [activeSpace, setActiveSpace] = useState<{ id: string; opener: HTMLElement | null; scroll: number } | null>(null)
   const [barsOff, setBarsOff] = useState(false)
   const [barsNotice, setBarsNotice] = useState(false)
@@ -174,6 +179,7 @@ export default function App() {
   const changePreference = (key: PreferenceKey, value: boolean) => setPreferenceOverrides(previous => ({ ...previous, [uid]: { ...(previous[uid] ?? data.seededPreferences?.[uid] ?? data.defaultPreferences), [key]: value } }))
   const accessibleEvents = data.upNext.filter(e => canSeeEvent(e, data.groups, viewer) && Date.parse(e.endsAt ?? e.startsAt) > DEMO_NOW).sort((a,b) => a.startsAt.localeCompare(b.startsAt))
   const going = Object.fromEntries(accessibleEvents.map(e => [e.id, isGoing(e, attendance, uid)]))
+  const feedEvents = accessibleEvents.filter(event => event.kind === 'official' || going[event.id]).slice(0, 3)
   const eventCounts = attendanceCounts(data.upNext, attendance)
   const toggleEvent = (id: string) => {
     const event = accessibleEvents.find(e => e.id === id)
@@ -192,6 +198,7 @@ export default function App() {
 
   const beginSearch = (text = '', kind: SearchKind = 'All', opener: HTMLElement | null = document.activeElement as HTMLElement, overlay = kind !== 'People') => {
     setSearchOverlay(overlay)
+    setUtilityOrigin(null)
     setActiveSpace(null); setBarsOff(false)
     if (screen !== 'search' || detailStack.length > (searchReturn.current?.depth ?? 0)) searchReturn.current = { anchor: scrollRef.current ? originalScrollAnchor(scrollRef.current) : '', overlay: searchOverlay, screen, depth: detailStack.length, scroll: scrollRef.current?.scrollTop ?? 0, opener, query, kind: searchKind, previous: searchReturn.current }
     setSearchDepth(searchReturn.current?.depth ?? 0); setQuery(text); setSearchKind(kind); setScreen('search'); setPanel(null); setThread(null)
@@ -203,13 +210,53 @@ export default function App() {
     setScreen(previous?.screen ?? 'home'); setDetailStack(stack => stack.slice(0, previous?.depth ?? 0)); searchReturn.current = previous?.previous ?? null; setSearchDepth(previous?.previous?.depth ?? 0); setQuery(previous?.query ?? ''); setSearchKind(previous?.kind ?? 'All')
     requestAnimationFrame(() => { scroller?.scrollTo({ top: previous?.scroll ?? 0 }); previous?.opener?.focus({ preventScroll: true }); requestAnimationFrame(() => { scroller?.scrollTo({ top: previous?.scroll ?? 0 }); if (scroller) scroller.style.setProperty('overflow-anchor', previous?.anchor ?? '') }) })
   }
+  const captureUtilityOrigin = () => ({
+    screen, activeSpace, barsOff, barsNotice, ordersOpen, standin, groupId, inlineBannerId,
+    detailStack, detailSuspended, thread, searchDepth, query, searchKind, searchOverlay,
+    searchReturn: searchReturn.current, adminBannerId, selectedEventId,
+    content: pageContent, threadContent, top: scrollRef.current?.scrollTop ?? 0,
+  })
   const navigate = (next: Screen) => {
     greetingAnchor.current = null
     if(next === 'admin' && (role !== 'Admin' || !isAdmin(world,viewer)))return
+    if (isUtilityScreen(next)) {
+      // Keep the origin mounted so its tabs, filters and other local view state survive.
+      if (!isUtilityScreen(screen)) setUtilityOrigin(captureUtilityOrigin())
+    } else {
+      setUtilityOrigin(null)
+    }
     if(next !== 'admin')setAdminBannerId(null)
     setSelectedEventId(undefined); setGroupForm(null); setActiveSpace(null); setBarsOff(false); setOrdersOpen(null); setStandin(null); searchReturn.current = null; setSearchDepth(0); setDestination(null); setScreen(next); setDetailStack([]); setPanel(null); setThread(null); setSheet(null); setComposer(null); setScheduledOpen(null); scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' }); if (next === 'calendar') requestAnimationFrame(() => {
       if (!document.querySelector('.sheet-layer:not([hidden])')) document.getElementById('main')?.focus({preventScroll:true})
     }) }
+  const toggleUtility = (next: UtilityScreen) => {
+    if (screen !== next) { navigate(next); return }
+    if (!utilityOrigin) { navigate('home'); return }
+
+    const origin = utilityOrigin
+    closeAll()
+    setScreen(origin.screen)
+    setActiveSpace(origin.activeSpace)
+    setBarsOff(origin.barsOff)
+    setBarsNotice(origin.barsNotice)
+    setOrdersOpen(origin.ordersOpen)
+    setStandin(origin.standin)
+    setGroupId(origin.groupId)
+    setDetailStack(origin.detailStack)
+    setDetailSuspended(origin.detailSuspended)
+    setThread(origin.thread)
+    setSearchDepth(origin.searchDepth)
+    setQuery(origin.query)
+    setSearchKind(origin.searchKind)
+    setSearchOverlay(origin.searchOverlay)
+    searchReturn.current = origin.searchReturn
+    setAdminBannerId(origin.adminBannerId)
+    setInlineBannerId(origin.inlineBannerId)
+    setSelectedEventId(origin.selectedEventId)
+    setPanel(null)
+    returnScroll.current = origin.top
+    setUtilityOrigin(null)
+  }
   const mineFor = (postId: string) => reactions[uid]?.[postId] ?? data.seedReactions[uid]?.[postId] ?? []
   const countsFor = (item: Pick<Post,'id'|'reactionCounts'>) => sharedReactionCounts(item, data.seedReactions, reactions)
   const pollVotesFor = (id: string) => Object.values(votes).flatMap(person => person[id] === undefined ? [] : [person[id]])
@@ -227,6 +274,7 @@ export default function App() {
     return null
   }
   const reset = () => {
+    setUtilityOrigin(null)
     const clearedCrops = clearBannerCrops()
     setRestoredCrops({})
     composerDrafts.current.clear()
@@ -388,6 +436,12 @@ export default function App() {
   useLayoutEffect(() => {
     if (screen === 'group') scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [screen, groupId])
+  useLayoutEffect(() => {
+    const top = returnScroll.current
+    if (top === null) return
+    returnScroll.current = null
+    scrollRef.current?.scrollTo({ top, behavior: 'instant' })
+  }, [utilityOrigin])
   useMobileBars({ shell:shellRef, scroller:scrollRef, header:headerRef, bottom:bottomRef, space:spaceChromeRef,
     pageKey:`${landing}:${screen}:${activeSpace?.id ?? ''}:${barsOff}:${role}:${resetKey}:${detailStack.length}:${ordersOpen !== null}:${searchOverlay}` })
   const detailActive = (index: number) => !detailSuspended && index === detailStack.length - 1 && (screen !== 'search' || index >= searchDepth)
@@ -446,13 +500,49 @@ export default function App() {
     setVotes(previous => castPollVote(previous, post, uid, option))
   }
   const groupFeed = activeGroup && canReadGroup(activeGroup,viewer) ? posts.filter(p=>p.groupId===activeGroup.id && canSeePost(world,p,uid) && !(hidden[uid]??[]).includes(p.id)).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)) : []
-  const devBar = <DevBar source={source} theme={theme} onTheme={setTheme} view={previewView} onView={setPreviewView} role={role} items={items} onRole={next => { setToast(''); setRole(next); setQuery(''); setSearchKind('All'); if(screen === 'admin')setScreen('home'); setAdminBannerId(null); setActiveSpace(null); setBarsOff(false); setStandin(null); searchReturn.current = null; setDestination(null); closeAll() }} onBalance={(id,value)=>{const result=testItemBalance(world,socialRef.current,uid,id,value);if(result.ok)commit(result.state);else setToast(result.error.message)}} onReset={reset} />
+  const devBar = <DevBar source={source} theme={theme} onTheme={setTheme} view={previewView} onView={setPreviewView} role={role} items={items} onRole={next => { setUtilityOrigin(null); setToast(''); setRole(next); setQuery(''); setSearchKind('All'); if(screen === 'admin')setScreen('home'); setAdminBannerId(null); setActiveSpace(null); setBarsOff(false); setStandin(null); searchReturn.current = null; setDestination(null); closeAll() }} onBalance={(id,value)=>{const result=testItemBalance(world,socialRef.current,uid,id,value);if(result.ok)commit(result.state);else setToast(result.error.message)}} onReset={reset} />
   if (landing) return <LandingPage view={previewView} prototypeBar={devBar} onSignIn={() => {
     window.history.pushState(null, '', `${base}/feed`)
     navigate('home')
     setLanding(false)
     window.scrollTo(0, 0)
   }} />
+  const suspendedPage = isUtilityScreen(screen) && !activeSpace && !profilePage && !ordersOpen ? utilityOrigin : null
+  const threadContent = thread && threadPost && <Thread readOnly={!!threadPost.groupId && data.groups.some(g=>g.id===threadPost.groupId&&isClosed(g))} key={`${thread.postId}-${thread.n}`} post={threadPost} viewer={viewer} people={data.people}
+      replies={visibleReplies(world, social, threadPost, viewer)} replyTotal={replyCountFor(social, threadPost, viewer)}
+      participants={thanksParticipants(world, social, threadPost)} thanksTotal={thanksView(social, threadPost)?.totalCoins ?? 0}
+      initialQuoteId={thread.quoteId} prefill={thread.prefill} returnFocus={thread.opener} mineFor={mineFor} countsFor={countsFor} onReaction={toggleReaction} onClose={() => { setThread(null); setDetailSuspended(false) }} onSend={sendReply} />
+  const pageContent = <>
+    {detailStack.map((detail, index) => detail.kind === 'profile' ? <div key={`${index}-${detail.uid}`} hidden={index !== profileIndex || !!ordersOpen}><Profile sourceScroll={detail.sourceScroll} active={detailActive(index)} key={`${index}-${detail.uid}`} data={data} world={world} state={social} person={data.people.find(person => person.uid === detail.uid)!} viewer={viewer} items={items} opener={detail.opener} startTrophies={detail.trophies}
+      onClose={() => setDetailStack(stack => stack.slice(0, -1))} onSettings={openSettings} onLedger={openLedger} onPost={detailPost} onNotice={setToast} onSearch={(text, opener) => beginSearch(text, 'All', opener)}
+      onThank={(toUid, opener) => { setDetailStack(stack => screen === 'search' ? stack.slice(0, searchDepth) : []); openFreshComposer(opener, {initialThanksUid:toUid}) }} /></div> : null)}
+    {ordersOpen && <OrdersSheet key={uid} data={data} world={world} state={social} viewer={viewer} opener={ordersOpen.opener} onClose={() => setOrdersOpen(null)} onSave={saveDetails} />}
+<div hidden={profilePage || !!ordersOpen}>
+          {activeSpace && <Space key={`${activeSpace.id}-${uid}-${resetKey}`} id={activeSpace.id} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} onSave={saveDetails} onLedger={openLedger} onOrders={opener => setOrdersOpen({ opener })} onSpend={(itemId, requestId) => {
+            const result = requestSpaceSpend(world, socialRef.current, { viewer, spaceId: activeSpace.id, itemId, requestId, confirmed: true })
+            if (!result.ok) return { ok: false, message: result.error.message }
+            commit(result.state); return { ok: true, data: result.data }
+          }} />}
+          <div hidden={!!activeSpace}>
+          {screen === 'admin' && role === 'Admin' && isAdmin(world,viewer) && <Admin key={`${uid}-${resetKey}`} world={world} state={social} viewer={viewer} tab={adminTab} onTab={setAdminTab} onAction={adminAction} initialBannerId={adminBannerId} onClearBanner={()=>setAdminBannerId(null)}/>}
+          {screen === 'groups' && <GroupsDirectory groups={data.groups} viewer={viewer} onOpen={openGroup} onAction={groupAction} onStart={opener=>setGroupForm({opener})} onBack={()=>navigate('hub')} />}
+          {screen === 'group' && activeGroup && <GroupDetail key={`${groupId}-${uid}`} group={activeGroup} viewer={viewer} people={data.people} onBack={()=>navigate('groups')} onAction={(action,target)=>groupAction(activeGroup,action,target)} onEdit={opener=>setGroupForm({id:activeGroup.id,opener})} onNotice={setToast} onCompose={opener=>openFreshComposer(opener, {initialGroupId:activeGroup.id})} events={<EventList {...eventProps} events={accessibleEvents.filter(e=>e.groupId===activeGroup.id)} />}>
+            <ul className="flex flex-col gap-4" aria-label="Group feed">{groupFeed.map(post=><li key={post.id}><PostCard profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames} mine={mineFor(post.id)} counts={countsFor(post)} pollVotes={pollVotesFor(post.id)} vote={votes[uid]?.[post.id]??null} social={postSocial(world,social,post,viewer,countsFor(post))} onReaction={toggleReaction} onVote={votePost} onHide={hidePost} onNotice={setToast} onOpenThread={openThread} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction} onRemove={()=>groupAction(activeGroup,'remove_post',post.id)} /></li>)}</ul>{!groupFeed.length&&<p className="rounded-2xl border border-line bg-card p-5 text-sm text-muted">No posts yet. Start the conversation.</p>}
+          </GroupDetail>}
+          {screen === 'search' && <Search overlay={searchOverlay} onNotice={setToast} data={data} query={query} kind={searchKind} results={searchResults} recent={recent[uid] ?? []} onDismissRecent={term => setRecent(previous => ({...previous, [uid]: (previous[uid] ?? []).filter(value => value !== term)}))} onQuery={value => { setQuery(value); if (!value.trim() && searchOverlay) setSearchKind('All') }} onKind={setSearchKind} onOpen={openResult} onBack={backSearch} />}
+          <div hidden={screen !== 'home'}><Home active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
+            incomingShown={incomingShown} newcomerOpen={newcomerOpen} scrollRef={scrollRef} pollVotesFor={pollVotesFor} mineFor={mineFor} countsFor={countsFor}
+            world={world} social={social} onOpenThread={(postId, opener) => openThread(postId, opener)} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction}
+            onReaction={toggleReaction}
+            onVote={votePost}
+            onHide={postId => setHidden(previous => ({ ...previous, [uid]: [...(previous[uid] ?? []), postId] }))}
+            onShowIncoming={showIncoming} onToggleNewcomer={() => setNewcomerOpen(open => !open)}
+            banners={feedBanners} postedTick={postedTick} bannerEditor={inlineBannerId && role==='Admin' && feedBanners.some(b=>b.id===inlineBannerId) ? <BannerForm inline key={inlineBannerId} banner={feedBanners.find(b=>b.id===inlineBannerId)!} create={false} opener={null} world={world} state={social} onClose={()=>setInlineBannerId(null)} onSave={banner=>{const error=adminAction({kind:'save_banner',banner,create:false},crypto.randomUUID());if(!error)setInlineBannerId(null);return error}}/> : null} onCompose={opener => { setThread(null); setSheet(null); openFreshComposer(opener) }} /></div>
+          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onTrophies={opener => openProfile(uid, opener, true)} onNotice={setToast} onSubmit={sendSpace} /></div>
+          </div>
+        </div>
+  </>
+
   return <EmojiLibraryProvider key={resetKey} isAdmin={viewer.roles.includes('admin')}><RewardNavigation.Provider value={role==='Admin'?(postId,opener)=>{setThread(null);setSheet({kind:'reward',postId,opener})}:null}><AdminNavigation.Provider value={role === 'Admin' ? id=>{if(id){setInlineBannerId(id)}else{setInlineBannerId(null);navigate('admin');setAdminTab('Banners');setAdminBannerId(null)}} : null}><BannerNavigation.Provider value={(banner,opener)=>{
     const t=banner.target ?? (banner.eventId ? {kind:'event',value:banner.eventId} : banner.postId ? {kind:'post',value:banner.postId} : null)
     if(t?.kind==='event'){navigate('calendar');setSelectedEventId(t.value)}
@@ -464,7 +554,7 @@ export default function App() {
     toggle: id => setBannerLikes(previous => ({ ...previous, [id]: toggleKey(previous[id] ?? [], uid) })),
   }}><div className="preview-workspace"><div className={`app-viewport ${previewView==='mobile'?'phone-frame':''}`}><div ref={shellRef} className="app-shell flex flex-col bg-page text-ink" data-ui data-search-overlay={screen === 'search' && searchOverlay && !profilePage && !ordersOpen}>
     <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-action focus:px-3 focus:py-2 focus:text-on-action">Skip to content</a>
-    <div ref={headerRef} className="shell-header-slot" hidden={!!activeSpace && barsOff}><TopBar onSignOut={() => window.location.replace(import.meta.env.BASE_URL)} draftCount={draftsFor(social,uid).length} onDrafts={opener=>setScheduledOpen({opener,tab:'drafts'})} onVault={opener => enterSpace('vault', opener)} onOrders={opener => { setPanel(null); setOrdersOpen({ opener }) }} query={query} onSearch={text => beginSearch(text, screen === 'search' ? searchKind : 'All', undefined, true)} onSettings={openSettings} unreadCount={unreadCount} onProfile={opener => openProfile(uid, opener)} onLedger={openLedger} person={viewer} items={items} screen={screen} panel={panel} onPanel={setPanel} onNavigate={navigate}
+    <div ref={headerRef} className="shell-header-slot" hidden={!!activeSpace && barsOff}><TopBar onSignOut={() => window.location.replace(import.meta.env.BASE_URL)} draftCount={draftsFor(social,uid).length} onDrafts={opener=>setScheduledOpen({opener,tab:'drafts'})} onVault={opener => enterSpace('vault', opener)} onOrders={opener => { setPanel(null); setOrdersOpen({ opener }) }} query={query} onSearch={text => beginSearch(text, screen === 'search' ? searchKind : 'All', undefined, true)} onSettings={openSettings} unreadCount={unreadCount} onProfile={opener => openProfile(uid, opener)} onLedger={openLedger} person={viewer} items={items} screen={screen} panel={panel} onPanel={setPanel} onNavigate={navigate} onToggleUtility={toggleUtility}
       scheduledCount={scheduledFor(social, uid).length} onScheduled={opener => setScheduledOpen({ opener })} /></div>
     {activeSpace && !ordersOpen && <div ref={spaceChromeRef} className="space-chrome-slot">
       <div className={`space-bar ${barsOff ? 'space-bar-compact' : ''}`}>
@@ -489,43 +579,16 @@ export default function App() {
           }}
           screen={screen} onNavigate={navigate} groups={data.groups} uid={uid} quickLinks={data.quickLinks} onGroup={openGroup} />}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-    {detailStack.map((detail, index) => detail.kind === 'profile' ? <div key={`${index}-${detail.uid}`} hidden={index !== profileIndex || !!ordersOpen}><Profile sourceScroll={detail.sourceScroll} active={detailActive(index)} key={`${index}-${detail.uid}`} data={data} world={world} state={social} person={data.people.find(person => person.uid === detail.uid)!} viewer={viewer} items={items} opener={detail.opener} startTrophies={detail.trophies}
-      onClose={() => setDetailStack(stack => stack.slice(0, -1))} onSettings={openSettings} onLedger={openLedger} onPost={detailPost} onNotice={setToast} onSearch={(text, opener) => beginSearch(text, 'All', opener)}
-      onThank={(toUid, opener) => { setDetailStack(stack => screen === 'search' ? stack.slice(0, searchDepth) : []); openFreshComposer(opener, {initialThanksUid:toUid}) }} /></div> : null)}
-    {ordersOpen && <OrdersSheet key={uid} data={data} world={world} state={social} viewer={viewer} opener={ordersOpen.opener} onClose={() => setOrdersOpen(null)} onSave={saveDetails} />}
-<div hidden={profilePage || !!ordersOpen}>
-          {activeSpace && <Space key={`${activeSpace.id}-${uid}-${resetKey}`} id={activeSpace.id} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} onSave={saveDetails} onLedger={openLedger} onOrders={opener => setOrdersOpen({ opener })} onSpend={(itemId, requestId) => {
-            const result = requestSpaceSpend(world, socialRef.current, { viewer, spaceId: activeSpace.id, itemId, requestId, confirmed: true })
-            if (!result.ok) return { ok: false, message: result.error.message }
-            commit(result.state); return { ok: true, data: result.data }
-          }} />}
-          <div hidden={!!activeSpace}>
-          {screen === 'admin' && role === 'Admin' && isAdmin(world,viewer) && <Admin key={`${uid}-${resetKey}`} world={world} state={social} viewer={viewer} tab={adminTab} onTab={setAdminTab} onAction={adminAction} initialBannerId={adminBannerId} onClearBanner={()=>setAdminBannerId(null)}/>}
-          {screen === 'calendar' && <CalendarView scheduled={scheduledFor(social,uid)} onScheduled={()=>setScheduledOpen({opener:document.activeElement as HTMLElement})} key={`${uid}-${selectedEventId??'calendar'}`} initialEventId={selectedEventId} {...eventProps} preferences={preferences} onPreference={value=>changePreference('allEventsToGoogle',value)} onCreate={addEvent} />}
-          {screen === 'groups' && <GroupsDirectory groups={data.groups} viewer={viewer} onOpen={openGroup} onAction={groupAction} onStart={opener=>setGroupForm({opener})} onBack={()=>navigate('hub')} />}
-          {screen === 'group' && activeGroup && <GroupDetail key={`${groupId}-${uid}`} group={activeGroup} viewer={viewer} people={data.people} onBack={()=>navigate('groups')} onAction={(action,target)=>groupAction(activeGroup,action,target)} onEdit={opener=>setGroupForm({id:activeGroup.id,opener})} onNotice={setToast} onCompose={opener=>openFreshComposer(opener, {initialGroupId:activeGroup.id})} events={<EventList {...eventProps} events={accessibleEvents.filter(e=>e.groupId===activeGroup.id)} />}>
-            <ul className="flex flex-col gap-4" aria-label="Group feed">{groupFeed.map(post=><li key={post.id}><PostCard profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames} mine={mineFor(post.id)} counts={countsFor(post)} pollVotes={pollVotesFor(post.id)} vote={votes[uid]?.[post.id]??null} social={postSocial(world,social,post,viewer,countsFor(post))} onReaction={toggleReaction} onVote={votePost} onHide={hidePost} onNotice={setToast} onOpenThread={openThread} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction} onRemove={()=>groupAction(activeGroup,'remove_post',post.id)} /></li>)}</ul>{!groupFeed.length&&<p className="rounded-2xl border border-line bg-card p-5 text-sm text-muted">No posts yet. Start the conversation.</p>}
-          </GroupDetail>}
-          {screen === 'search' && <Search overlay={searchOverlay} onNotice={setToast} data={data} query={query} kind={searchKind} results={searchResults} recent={recent[uid] ?? []} onDismissRecent={term => setRecent(previous => ({...previous, [uid]: (previous[uid] ?? []).filter(value => value !== term)}))} onQuery={value => { setQuery(value); if (!value.trim() && searchOverlay) setSearchKind('All') }} onKind={setSearchKind} onOpen={openResult} onBack={backSearch} />}
-          <div hidden={screen !== 'home'}><Home active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
-            incomingShown={incomingShown} newcomerOpen={newcomerOpen} scrollRef={scrollRef} pollVotesFor={pollVotesFor} mineFor={mineFor} countsFor={countsFor}
-            world={world} social={social} onOpenThread={(postId, opener) => openThread(postId, opener)} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction}
-            onReaction={toggleReaction}
-            onVote={votePost}
-            onHide={postId => setHidden(previous => ({ ...previous, [uid]: [...(previous[uid] ?? []), postId] }))}
-            onShowIncoming={showIncoming} onToggleNewcomer={() => setNewcomerOpen(open => !open)}
-            banners={feedBanners} postedTick={postedTick} bannerEditor={inlineBannerId && role==='Admin' && feedBanners.some(b=>b.id===inlineBannerId) ? <BannerForm inline key={inlineBannerId} banner={feedBanners.find(b=>b.id===inlineBannerId)!} create={false} opener={null} world={world} state={social} onClose={()=>setInlineBannerId(null)} onSave={banner=>{const error=adminAction({kind:'save_banner',banner,create:false},crypto.randomUUID());if(!error)setInlineBannerId(null);return error}}/> : null} onCompose={opener => { setThread(null); setSheet(null); openFreshComposer(opener) }} /></div>
-          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onTrophies={opener => openProfile(uid, opener, true)} onNotice={setToast} onSubmit={sendSpace} /></div>
-          <div hidden={screen !== 'inbox'}><Inbox viewerUid={uid} key={`${uid}-${resetKey}`} balances={balance} eventCounts={eventCounts} eventGoing={going} rows={inboxRows} done={social.inboxDone[uid] ?? []} read={social.inboxRead[uid] ?? []} people={data.people} itemNames={itemNames} onRead={ids => commit(markInboxRead(socialRef.current, uid, ids))} onLedger={openLedger} onOpen={openInboxItem} onReply={replyInbox} onRespond={(row,wantsGoing) => { if (row.eventId && !!going[row.eventId] !== wantsGoing) toggleEvent(row.eventId); commit(markInboxDone(socialRef.current,uid,[row.id])) }} /></div>
-          </div>
-        </div></main>
-        <aside aria-label="Up next" hidden={!!(activeSpace || thread || profilePage || ordersOpen || screen !== 'home')} className="feed-rail sticky top-0 shrink-0 self-start"><UpNext timeZone={zone} events={accessibleEvents.filter(e=>e.kind==='official'||going[e.id]).slice(0,3)} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} /></aside>
+          <Activity mode={suspendedPage ? 'hidden' : 'visible'}>{suspendedPage?.content ?? pageContent}</Activity>
+          {screen === 'calendar' && !profilePage && !ordersOpen && !activeSpace && <CalendarView scheduled={scheduledFor(social,uid)} onScheduled={()=>setScheduledOpen({opener:document.activeElement as HTMLElement})} key={`${uid}-${selectedEventId??'calendar'}`} initialEventId={selectedEventId} {...eventProps} preferences={preferences} onPreference={value=>changePreference('allEventsToGoogle',value)} onCreate={addEvent} />}
+          <div hidden={screen !== 'inbox' || !!activeSpace || profilePage || !!ordersOpen}><Inbox viewerUid={uid} key={`${uid}-${resetKey}`} balances={balance} eventCounts={eventCounts} eventGoing={going} rows={inboxRows} done={social.inboxDone[uid] ?? []} read={social.inboxRead[uid] ?? []} people={data.people} itemNames={itemNames} onRead={ids => commit(markInboxRead(socialRef.current, uid, ids))} onLedger={openLedger} onOpen={openInboxItem} onReply={replyInbox} onRespond={(row,wantsGoing) => { if (row.eventId && !!going[row.eventId] !== wantsGoing) toggleEvent(row.eventId); commit(markInboxDone(socialRef.current,uid,[row.id])) }} /></div>
+        </main>
+        {feedEvents.length > 0 && <aside aria-label="Up next" hidden={!!(activeSpace || thread || profilePage || ordersOpen || screen !== 'home')} className="feed-rail sticky top-0 shrink-0 self-start"><UpNext timeZone={zone} events={feedEvents} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} /></aside>}
       </div>
     </div>
-    {thread && threadPost && <Thread readOnly={!!threadPost.groupId && data.groups.some(g=>g.id===threadPost.groupId&&isClosed(g))} key={`${thread.postId}-${thread.n}`} post={threadPost} viewer={viewer} people={data.people}
-      replies={visibleReplies(world, social, threadPost, viewer)} replyTotal={replyCountFor(social, threadPost, viewer)}
-      participants={thanksParticipants(world, social, threadPost)} thanksTotal={thanksView(social, threadPost)?.totalCoins ?? 0}
-      initialQuoteId={thread.quoteId} prefill={thread.prefill} returnFocus={thread.opener} mineFor={mineFor} countsFor={countsFor} onReaction={toggleReaction} onClose={() => { setThread(null); setDetailSuspended(false) }} onSend={sendReply} />}
+    <Activity mode={suspendedPage && !thread ? 'hidden' : 'visible'}>
+      {suspendedPage && !thread ? suspendedPage.threadContent : threadContent}
+    </Activity>
     </div>
     {sheet && sheetPost && sheet.kind === 'thanks' && <ThanksSheet viewer={viewer} post={sheetPost} people={data.people} held={balance.xcoin} returnFocus={sheet.opener} onClose={() => setSheet(null)} onSend={sendThanks} />}
     {sheet && sheetPost && sheet.kind === 'reward' && role==='Admin' && <RewardSheet post={sheetPost} items={data.itemTypes} opener={sheet.opener} onClose={()=>setSheet(null)} onSave={adminAction}/>}
@@ -550,7 +613,7 @@ export default function App() {
     {thanksMoment&&<ThanksMoment name={thanksMoment} onClose={()=>setThanksMoment(null)}/>}
     {screen==='home' && !activeSpace && !profilePage && !ordersOpen && !detailStack.length && <MobileComposeKey onCompose={opener => openFreshComposer(opener)} />}
     {toast && <Toast key={toastState.id} message={toast} />}
-    <div ref={bottomRef} className="shell-bottom-slot" hidden={(!!activeSpace && barsOff) || (screen === 'search' && searchOverlay && !profilePage && !ordersOpen)}><BottomNav unreadCount={unreadCount} screen={profilePage && detailStack[profileIndex]?.trophies ? 'hub' : screen === 'groups' || screen === 'group' || (screen === 'search' && !searchOverlay) ? 'hub' : screen} onNavigate={navigate} /></div>
+    <div ref={bottomRef} className="shell-bottom-slot" hidden={(!!activeSpace && barsOff) || (screen === 'search' && searchOverlay && !profilePage && !ordersOpen)}><BottomNav unreadCount={unreadCount} screen={profilePage && detailStack[profileIndex]?.trophies ? 'hub' : screen === 'groups' || screen === 'group' || (screen === 'search' && !searchOverlay) ? 'hub' : screen} onNavigate={next => next === 'inbox' ? toggleUtility(next) : navigate(next)} /></div>
   </div></div>
     {devBar}
   </div></BannerLikes.Provider></ProfileNavigation.Provider></GroupNavigation.Provider></EventNavigation.Provider></BannerNavigation.Provider></AdminNavigation.Provider></RewardNavigation.Provider></EmojiLibraryProvider>

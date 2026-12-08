@@ -24,11 +24,12 @@ interface TopBarProps {
   onSettings(opener: HTMLElement | null): void; unreadCount: number; onProfile(opener: HTMLElement | null): void; onLedger(opener: HTMLElement | null): void
   person: Person; items: HeldItem[]; screen: Screen; panel: PanelId | null
   onPanel(panel: PanelId | null): void; onNavigate(screen: Screen): void; onSignOut(): void
+  onToggleUtility(screen: 'calendar' | 'inbox'): void
   draftCount:number; onDrafts(opener:HTMLElement|null):void;
   scheduledCount: number; onScheduled(opener: HTMLElement | null): void
 }
 /** Top bar: NXTU left, wide search in the centre on desktop, items/calendar/Inbox and the profile menu on the right. Mobile posting lives in the Feed floating key. */
-export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query, onSearch, person, items, screen, panel, onPanel, onNavigate, scheduledCount, onScheduled, onProfile, onLedger, unreadCount, onSettings, onSignOut }: TopBarProps) {
+export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query, onSearch, person, items, screen, panel, onPanel, onNavigate, onToggleUtility, scheduledCount, onScheduled, onProfile, onLedger, unreadCount, onSettings, onSignOut }: TopBarProps) {
   const mobileMenuKey = useRef<HTMLButtonElement>(null)
   const [mobileMenu,setMobileMenu]=useState(false)
   const [drawerOpener,setDrawerOpener]=useState<HTMLElement|null>(null)
@@ -80,9 +81,9 @@ export default function TopBar({ draftCount, onDrafts, onVault, onOrders, query,
           {shown.length ? <span className="topbar-balances">{shown.map(item => <span key={item.id} aria-label={`${item.name}: ${item.held}`} title={item.name} className="topbar-held-item"><ItemIcon still icon={item.icon} size={18}/><span className="item-count font-label text-[11px] tabular-nums">{item.held.toLocaleString('en-US')}</span></span>)}</span> : <span className="text-xs">Items</span>}
         </Key>
 
-        <Key label="Calendar" open={screen === 'calendar'} onClick={() => onNavigate('calendar')}><CalendarIcon size={19} /></Key>
+        <Key label="Calendar" open={screen === 'calendar'} onClick={() => onToggleUtility('calendar')}><CalendarIcon size={19} /></Key>
         <div className="header-phone-search"><Key label="Search" open={screen === 'search'} onClick={() => onSearch('')}><SearchIcon size={19} /></Key></div>
-        <div className="header-inbox"><Key label="Inbox" open={screen === 'inbox'} onClick={() => onNavigate('inbox')} className="relative"><InboxIcon size={19} />{unreadCount > 0 && <span aria-label={`${unreadCount} unread conversations needing you`} className="unread-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}</Key></div>
+        <div className="header-inbox"><Key label="Inbox" open={screen === 'inbox'} onClick={() => onToggleUtility('inbox')} className="relative"><InboxIcon size={19} />{unreadCount > 0 && <span aria-label={`${unreadCount} unread conversations needing you`} className="unread-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}</Key></div>
         <Key label="Your menu" open={panel === 'menu'} buttonRef={menuKey} onClick={() => toggle('menu')} className="header-avatar"><Avatar uid={person.uid} name={person.displayName} size={38} /></Key>
       </div>
     </div>
