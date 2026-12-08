@@ -61,7 +61,7 @@ export default function BannerStrip({ banners, isAdmin, people, events = [], pos
       if(slides[index] && index!==active){elapsed.current=0;setProgress(0);setActiveId(slides[index].id);setMenu(false)}
     }}>
       {slides.map((banner,index) => <article key={banner.id} aria-label={`${index+1} of ${slides.length}: ${banner.title}`} aria-roledescription="slide" inert={index!==active} className={`hero-banner banner-tone-${banner.tone} relative w-full shrink-0 snap-center overflow-hidden ${tone[banner.tone]}`}>
-        <BannerContent banner={banner} durationLabel={posts.find(p=>p.id===(banner.postId??(banner.target?.kind==='post'?banner.target.value:undefined)))?.challenge?.endsLabel??undefined} event={events.find(e=>e.id===(banner.eventId??(banner.target?.kind==='event'?banner.target.value:undefined)))} onOpen={e=>onOpen(banner,e.currentTarget)} />
+        <BannerContent banner={banner} posts={posts} events={events} onOpen={e=>onOpen(banner,e.currentTarget)} />
       </article>)}
     </div>
     {isAdmin && <div className="absolute right-2 top-2 z-10">
@@ -81,13 +81,18 @@ export default function BannerStrip({ banners, isAdmin, people, events = [], pos
 }
 
 /** Shared by Home and the live editor; the mobile focal point affects artwork only. */
-export function BannerContent({banner,event,durationLabel,onOpen}:{banner:Banner;event?:CalendarEvent;durationLabel?:string;onOpen?:(event:React.MouseEvent<HTMLButtonElement>)=>void}) {
+export function BannerContent({banner,events,posts,hideArtwork=false,onOpen}:{
+ banner:Banner; events:readonly CalendarEvent[]; posts:readonly Post[]; hideArtwork?:boolean; onOpen?:(event:React.MouseEvent<HTMLButtonElement>)=>void
+}) {
+ const event = events.find(event => event.id === (banner.eventId ?? (banner.target?.kind === 'event' ? banner.target.value : undefined)))
+ const durationLabel = posts.find(post => post.id === (banner.postId ?? (banner.target?.kind === 'post' ? banner.target.value : undefined)))?.challenge?.endsLabel
  const start = banner.startsAt ?? event?.startsAt, end = banner.endsAt ?? event?.endsAt
  const day = (value:string) => new Date(value).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).toUpperCase()
  const clock = (value:string) => new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})
  const sameDay = start && end && start.slice(0,10) === end.slice(0,10)
  const duration = start && end && sameDay ? `${day(start)} · ${clock(start)} TO ${clock(end)} UTC` : start && end ? `${day(start)} TO ${new Date(start).getUTCMonth()===new Date(end).getUTCMonth()?new Date(end).getUTCDate():day(end)}` : start ? day(start) : end ? `UNTIL ${day(end)}` : durationLabel?.toUpperCase() ?? ''
  const live = (!start || Date.parse(start)<=DEMO_NOW) && (!end || Date.parse(end)>DEMO_NOW)
+ const image = bannerImage(banner.image)
  const style={'--focal-x':`${banner.mobileFocal?.x??65}%`,'--focal-y':`${banner.mobileFocal?.y??50}%`} as CSSProperties
- return <><img src={publicAssetUrl(bannerImage(banner.image))} alt="" style={style} className={`hero-picture ${banner.image?.endsWith('watchman-original.png')?'original':''}`} /><div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
+ return <>{!hideArtwork && <img src={publicAssetUrl(image)} alt="" style={style} className={`hero-picture ${image.endsWith('watchman-original.png')?'original':''}`} />}<div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
 }

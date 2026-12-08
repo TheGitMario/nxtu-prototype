@@ -192,7 +192,8 @@ option {background:var(--color-card);color:var(--color-ink)}
 .banner-carousel {container-type:inline-size}
 .banner-controls .previous {right:calc(100cqw - 56px)}
 .banner-carousel:hover .desktop-arrow,.banner-carousel:focus-within .desktop-arrow {opacity:1}
-@container app (max-width:600px){.hero-banner{min-height:320px!important}.hero-copy{width:100%;min-height:320px;padding:28px 24px 50px;justify-content:flex-end}.hero-copy h2{font-size:28px;max-width:16ch}.hero-copy p{max-width:32ch}.hero-banner::after{right:14%}.banner-controls .desktop-arrow{display:none}.banner-controls button{width:44px}}
+@container app (max-width:639px){.hero-banner{min-height:320px!important}.hero-copy{width:100%;min-height:320px;padding:28px 24px 50px;justify-content:flex-end}.hero-copy h2{font-size:28px;max-width:16ch}.hero-copy p{max-width:32ch}}
+@container app (max-width:600px){.hero-banner::after{right:14%}.banner-controls .desktop-arrow{display:none}.banner-controls button{width:44px}}
 .banner-safe-preview {position:relative;aspect-ratio:16/5;overflow:hidden;background:#171719;border-radius:12px}
 .banner-safe-preview img {width:100%;height:100%;object-fit:cover;object-position:center}
 .banner-safe-preview::after {content:'Mobile safe zone';position:absolute;inset:0 25%;border:2px dashed white;background:#0003;color:white;font-size:11px;text-align:center;padding:8px}
@@ -641,7 +642,7 @@ option {background:var(--color-card);color:var(--color-ink)}
  .home-composer {display:none}
 }
 @container app (max-width:350px) {.topbar-inner{gap:5px;padding:0 6px}.header-actions{gap:4px}.header-actions .key{min-width:32px;width:32px}.header-actions .key:has(.topbar-balances){width:36px}.header-wordmark{font-size:19px}.brand-mark,.brand-mark svg{width:18px;height:18px}.header-avatar.key{width:34px;min-width:34px}}
-@container app (max-width:600px) {
+@container app (max-width:639px) {
  .hero-banner {min-height:190px!important}
  .hero-copy {min-height:190px;width:100%;padding:18px 18px 38px;gap:8px;justify-content:center}
  .hero-copy h2 {font-size:26px;max-width:21ch;line-height:1.05}
@@ -664,7 +665,6 @@ option {background:var(--color-card);color:var(--color-ink)}
 .banner-dot {overflow:hidden;position:relative}
 .banner-dot>span {display:block;width:100%;height:100%;background:#fff;transform-origin:left;border-radius:inherit}
 [aria-current=true] .banner-dot {background:#ffffff50}
-@container app (max-width:600px){.hero-picture,.hero-picture.original{object-position:var(--focal-x,65%) var(--focal-y,50%)}}
 .datetime-field {min-width:0;position:relative;border:0;padding:0;margin:8px 0}
 .datetime-field legend {font-size:13px;font-weight:700;margin-bottom:7px}
 .datetime-zone {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;color:var(--color-muted);font-size:11px}
@@ -690,7 +690,6 @@ option {background:var(--color-card);color:var(--color-ink)}
 .preview-heading button {padding:7px 10px;font-size:11px;background:var(--color-line-soft)}
 .preview-heading button[aria-pressed=true] {background:var(--color-action);color:var(--color-on-action)}
 .banner-preview-frame {container:app / inline-size;margin-inline:auto;width:100%;position:relative}
-.banner-preview-frame.mobile-preview {max-width:390px}
 .banner-preview-frame .hero-copy {pointer-events:none}
 .banner-preview-frame.desktop-preview .hero-banner {min-height:240px!important}
 .banner-preview-frame.desktop-preview .hero-copy {min-height:240px;padding:24px;width:76%}
@@ -710,8 +709,9 @@ option {background:var(--color-card);color:var(--color-ink)}
 @container app (max-width:600px){.datetime-row{gap:8px}.time-control{gap:3px}.time-control svg{width:14px}.banner-preview-frame.mobile-preview .hero-copy h2{font-size:24px}}
 .sheet-panel {max-height:calc(100% - 24px)}
 .composer-sheet [role=dialog][aria-label='Schedule post'] {max-height:min(480px,60dvh);overflow-y:auto}
-.banner-preview-sizer {width:100%;max-width:100%;margin-inline:auto;overflow:hidden}
-.banner-preview-frame.mobile-preview {max-width:none;margin:0;transform-origin:top left}
+.banner-preview-sizer {position:relative;width:100%;max-width:100%;margin-inline:auto;overflow:hidden}
+.banner-preview-frame.mobile-preview {margin:0;transform-origin:top left}
+.banner-preview-frame.mobile-preview[aria-hidden=true] {position:absolute;visibility:hidden}
 /* Items popovers use the app frame rather than the surrounding desktop window. */
 .app-viewport {container-type:size}
 .items-panel {width:min(390px,calc(100cqw - 24px));max-height:calc(100cqh - 110px)}
@@ -950,6 +950,8 @@ option {background:var(--color-card);color:var(--color-ink)}
  .mobile-bottom-nav>button {min-height:50px;padding-top:6px;padding-bottom:5px;gap:2px;border-radius:12px!important}
 }
 @container app (max-width:639px) {
+ .banner-carousel .hero-picture {object-position:var(--focal-x,65%) var(--focal-y,50%)}
+ .banner-preview-sizer {--mobile-banner-width:calc(100cqw - 2rem)}
  .hero-banner {min-height:160px!important}
  .hero-copy {min-height:160px;padding:13px 16px 12px;gap:6px}
  .hero-copy h2 {font-size:25px}
@@ -1406,6 +1408,8 @@ option {background:var(--color-card);color:var(--color-ink)}
 .orders-list li>div {flex:1;min-width:0;font-size:13px}
 .orders-list li p {font-size:11px;line-height:1.5;color:var(--color-muted);margin-top:4px}
 .orders-list li>button {padding:8px;font-size:11px;font-weight:800;background:var(--color-line-soft);color:var(--color-accent)}
+.banner-preview-frame.mobile-preview {display:grid;width:var(--mobile-banner-width,358px)}
+.banner-preview-frame.mobile-preview>article {grid-area:1 / 1}
 .banner-preview-frame.mobile-preview .hero-picture {object-position:var(--focal-x,65%) var(--focal-y,50%)}
 .banner-replace {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .banner-replace img {width:126px;height:42px;object-fit:cover;border-radius:8px}

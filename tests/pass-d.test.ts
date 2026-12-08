@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { dateTimeIso, dateTimeParts } from '../src/services/scheduling.ts'
 import { mockData } from '../src/mock/mockData.ts'
-import { createPost, emptySocial, POST_CLOCK, reschedulePost, administer, type SocialWorld } from '../src/services/socialState.ts'
+import { createPost, emptySocial, POST_CLOCK, reschedulePost, administer, bannersFor, type SocialWorld } from '../src/services/socialState.ts'
 const world:SocialWorld={...mockData,posts:[...mockData.posts,...mockData.incomingPosts]}
 const lucia=mockData.people.find(p=>p.uid==='demo-lucia')!,ana=mockData.people.find(p=>p.uid==='demo-ana')!
 test('date/time adapters preserve UTC/local instants across date rollover and reject invalid dates',()=>{
@@ -22,9 +22,10 @@ test('rescheduling is author-only, future-only, keeps the waiting content and ne
  const changed=reschedulePost(initial,{uid:lucia.uid,postId:result.data.ref,scheduledFor:new Date(POST_CLOCK+172800000).toISOString()});assert.ok(changed.ok)
  assert.deepEqual(changed.state.scheduled[0].post,initial.scheduled[0].post);assert.deepEqual(changed.state.posts,initial.posts);assert.deepEqual(changed.state.ledger,initial.ledger);assert.notEqual(changed.state.scheduled[0].scheduledFor,initial.scheduled[0].scheduledFor)
 })
-test('banner focal point is validated and saved by the existing Admin service',()=>{
+test('Admin banner focal point is validated and returned by the Feed query',()=>{
  const banner={...mockData.banners[0],mobileFocal:{x:83,y:27}}
  const result=administer(world,emptySocial(),ana,{kind:'save_banner',banner,create:false},'pass-d-focal');assert.ok(result.ok);assert.deepEqual(result.state.bannerEdits[banner.id].mobileFocal,{x:83,y:27})
+ assert.deepEqual(bannersFor(mockData.banners,result.state,world).find(row=>row.id===banner.id)?.mobileFocal,{x:83,y:27})
  for(const x of [NaN,-1,101])assert.equal(administer(world,emptySocial(),ana,{kind:'save_banner',banner:{...banner,mobileFocal:{x,y:50}},create:false},`pass-d-${x}`).ok,false)
  assert.equal(administer(world,emptySocial(),lucia,{kind:'save_banner',banner,create:false},'pass-d-forbidden').ok,false)
 })
