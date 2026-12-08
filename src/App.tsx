@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { originalScrollAnchor } from './components/useScrollLock'
 import { useMotionFeedback } from './components/useMotionFeedback'
 import Toast from './components/Toast'
+import { clearBannerCrops, readBannerCrops, restoreBannerCrop, saveBannerCrop } from './services/bannerCropStorage'
 import RewardSheet from './components/RewardSheet'
 import ThanksMoment from './components/ThanksMoment'
 import Admin, { BannerForm, type AdminTab } from './components/Admin'
@@ -105,7 +106,8 @@ export default function App() {
   // Replies, thanks joins, challenge entries and coin moves. Memory only, shared by every persona, cleared by Reset demo.
   const [social, setSocial] = useState<SocialState>(initialPreviewState)
   const socialRef = useRef(social)
-  const data = useMemo(() => ({ ...seedData, posts:seedData.posts.map(p=>social.postEdits?.[p.id]??p), incomingPosts:seedData.incomingPosts.map(p=>social.postEdits?.[p.id]??p), itemTypes: itemsFor(seedData,social), spaces: directorySpaces(seedData,social), groups: liveGroups(seedData.groups, community), upNext: [...seedData.upNext, ...community.events] }), [seedData, community, social])
+  const [restoredCrops, setRestoredCrops] = useState(readBannerCrops)
+  const data = useMemo(() => ({ ...seedData, banners: seedData.banners.map(banner => restoreBannerCrop(banner, restoredCrops)), posts:seedData.posts.map(p=>social.postEdits?.[p.id]??p), incomingPosts:seedData.incomingPosts.map(p=>social.postEdits?.[p.id]??p), itemTypes: itemsFor(seedData,social), spaces: directorySpaces(seedData,social), groups: liveGroups(seedData.groups, community), upNext: [...seedData.upNext, ...community.events] }), [seedData, restoredCrops, community, social])
   const [thread, setThread] = useState<{ postId: string; prefill: string; quoteId?:string; opener: HTMLElement | null; n: number } | null>(null)
   const [sheet, setSheet] = useState<{ kind: 'thanks' | 'challenge' | 'reward'; postId: string; opener: HTMLElement | null } | null>(null)
   const [composer, setComposer] = useState<{ opener: HTMLElement | null; initialThanksUid?: string; initialGroupId?: string; editingId?:string; draftId?:string; draftKey?: string; draft?: ComposerDraft; rememberDraft?(draft: ComposerDraft): void } | null>(null)
@@ -203,15 +205,21 @@ export default function App() {
     if(role !== 'Admin')return 'Switch to Admin in the dev bar.'
     const result = administer(world,socialRef.current,viewer,action,key)
     if(!result.ok)return result.error.message
-    commit(result.state);return null
+    if (action.kind === 'save_banner' && !result.duplicate && !saveBannerCrop(seedData.banners, action.banner)) {
+      setToast('Crop saved for this session. Browser storage is unavailable.')
+    }
+    commit(result.state)
+    return null
   }
   const reset = () => {
+    const clearedCrops = clearBannerCrops()
+    setRestoredCrops({})
     composerDrafts.current.clear()
     setBannerLikes({})
     reactionsRef.current = {}
     saveCommunity(emptyCommunity()); setGroupId(null); setGroupForm(null); setActiveSpace(null); setBarsOff(false); setStandin(null); searchReturn.current = null; setDestination(null); setQuery(''); setSearchKind('All'); setRecent({}); setAttendance({}); setPreferenceOverrides({}); setAdminBannerId(null); setAdminTab('Items'); setRole('Member'); setScreen('home'); setPanel(null); setReactions({}); setVotes({}); setHidden({})
     gifProvider.clearMockRecents()
-    setIncomingShown(false); setNewcomerOpen(true); setResetKey(key => key + 1); commit(initialPreviewState()); closeAll(); setToast('')
+    setIncomingShown(false); setNewcomerOpen(true); setResetKey(key => key + 1); commit(initialPreviewState()); closeAll(); setToast(clearedCrops ? '' : 'Browser storage could not be cleared.')
   }
   // Works for posts and replies alike: reply ids never clash with post ids.
   const writablePost = (id: string) => { const post = allPosts(world, socialRef.current).find(p => p.id === id || visibleReplies(world, socialRef.current, p, viewer).some(r => r.id === id)); return !!post && canReadPost(world, socialRef.current, post, uid) && !world.groups.some(g => g.id === post.groupId && isClosed(g)) }

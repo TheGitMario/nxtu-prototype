@@ -1,5 +1,5 @@
 import { validGif, type GifItem } from './gifProvider.ts'
-import { validBannerImage, galleryArtwork } from './visualAssets.ts'
+import { validBannerFocal, validBannerImage, galleryArtwork } from './visualAssets.ts'
 import type { AccountRole, Balance, Banner, CalendarEvent, Group, ItemTypeId, LedgerEntry, Lock, Person, Post, Reply, ThanksJoin, InboxItem, Trophy, TrophyAward, SpaceDefinition, ShippingDetails, StoreItem, SpaceOrder, SpaceSubmission, TreePlanting, Profile, RewardConfig, Milestone } from '../types.ts'
 import { itemTypes as seedItems, santaShippingAssignment } from '../mock/mockData.ts'
 import type { ItemDefinition } from '../types.ts'
@@ -857,7 +857,7 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
     const b = action.banner, all = [...(world.banners ?? []), ...state.banners], current = bannersFor(world.banners ?? [], state, world)
     const target = b.target ?? (b.eventId ? { kind: 'event', value: b.eventId } : b.postId ? { kind: 'post', value: b.postId } : null)
     const targetOk = target && (target.kind === 'link' ? demoImageUrl(target.value) : target.kind === 'space' ? directorySpaces(world,state).some(s => s.id === target.value) : target.kind === 'post' ? allPosts(world,state).some(p => p.id === target.value && globalPostTarget(p)) : target.kind === 'event' && world.upNext?.some(e => e.id === target.value && globalEventTarget(e, world.groups)))
-    if ([b.mobileFocal, b.desktopFocal].some(focal => focal && [focal.x, focal.y].some(value => !Number.isFinite(value) || value < 0 || value > 100))) {
+    if ([b.mobileFocal, b.desktopFocal].some(focal => focal != null && !validBannerFocal(focal))) {
       return fail('validation_failed', 'Choose a focal point within the image.')
     }
     if (!b.title.trim() || b.title.length > 80 || !b.line.trim() || b.line.length > 160 || !b.buttonText.trim() || b.buttonText.length > 30 || !['white','black','purple'].includes(b.buttonColor) || !['ink','gold','light'].includes(b.tone) || !targetOk || (b.image && !validBannerImage(b.image) && !demoImageUrl(b.image)) || (b.startsAt && !Number.isFinite(Date.parse(b.startsAt))) || (b.endsAt && (!Number.isFinite(Date.parse(b.endsAt)) || Date.parse(b.endsAt) <= Date.parse(b.startsAt ?? new Date(DEMO_NOW).toISOString())))) return fail('validation_failed', 'Complete the banner, use a valid destination and fictional image link, and set the end after the start.')

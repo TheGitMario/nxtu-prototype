@@ -28,7 +28,7 @@ export default function BannerImagePicker({value,onChange,onBusy,focal}:{focal?:
   </select></label>
   <label className="space-field">Upload image · simulated local preview<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{void read(e.target.files?.[0]);e.target.value=''}} aria-describedby="banner-size-guide" /></label>
   <p id="banner-size-guide" className="text-xs leading-5 text-muted">Recommended: 2400 × 800 px, 3:1. Select Mobile or Desktop in Live preview and drag the safe zone to choose each crop. PNG, JPG, WebP or GIF · up to 5MB. Recommended: Max 3MB for GIFs.</p>
-  <p className="text-xs leading-5 text-muted">Feed overlays the written message on full-bleed artwork at every width. Each preview size saves its own crop. Nothing is uploaded; Save keeps this preview only until refresh or Reset.</p>
+  <p className="text-xs leading-5 text-muted">Feed overlays the written message on full-bleed artwork at every width. Crops for the banner’s original artwork stay saved in this browser until Reset demo. Replacement images last until refresh or reset.</p>
   </details>{busy&&<p role="status" className="text-xs">Preparing preview…</p>}{error&&<p role="alert" className="text-sm text-red">{error}</p>}
  </fieldset>
 }

@@ -18,6 +18,11 @@ export function bannerImage(value?: string): string {
 
 export type BannerFocalField = 'mobileFocal' | 'desktopFocal'
 
+export function validBannerFocal(point: unknown): point is BannerFocalPoint {
+  return !!point && typeof point === 'object' && 'x' in point && 'y' in point
+    && [point.x, point.y].every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100)
+}
+
 export function bannerFocal(banner: Banner, field: BannerFocalField): BannerFocalPoint {
   return banner[field] ?? (field === 'desktopFocal' && banner.image === bannerArtwork[2].value
     ? { x: 50, y: 35 } : { x: 65, y: 50 })
