@@ -67,6 +67,8 @@ async function run(width,theme,reducedMotion) {
       const transitions=[...document.querySelectorAll('.full-page')].flatMap(node => node.getAnimations())
       await Promise.all(transitions.map(animation => animation.finished.catch(() => {})))
       const faces = [...document.images].filter(image => {
+        const collapsed = image.closest('details:not([open])')
+        if (collapsed && !collapsed.querySelector(':scope > summary')?.contains(image)) return false
         const box=image.getBoundingClientRect()
         return box.width && box.height && box.bottom>0 && box.top<innerHeight
       })
@@ -171,6 +173,9 @@ async function run(width,theme,reducedMotion) {
       return panel.height <= shell.height && (!mobile || Math.abs(panel.width-shell.width) <= 1)
     },mobile),true)
     await capture('profile-editor')
+    await click('.profile-editor-sheet summary')
+    await wait(() => visible('.story-cover-choices input'), 'Cover choices open')
+    await checkLayout()
     await click('.profile-editor-sheet button[aria-label="Close"]')
     await click('.story-actions button','Edit Story')
     await wait(() => visible('.story-editor-sheet'),'Story editor')
