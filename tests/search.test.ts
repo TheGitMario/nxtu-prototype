@@ -8,7 +8,7 @@ const held = mockData.startingBalances['demo-lucia']
 const find = (q: string, state = emptySocial(), uid = 'demo-lucia', balance = held) => searchDemo(mockData, world, state, uid, q, balance)
 test('directory includes all 28 fictional people; names, accents, skills, city, timezone, House and interests match', () => {
   assert.equal(find('').filter(row => row.kind === 'People').length, 28)
-  for (const [q, uid] of [['lucia martin','lucia'],['Build pipelines','nadia'],['Madrid','lucia'],['Europe/Madrid','lucia'],['Ember','kwame'],['Drawing','eugenia']]) assert.ok(find(q).some(row => row.id === `demo-${uid}`), q)
+  for (const [q, uid] of [['lucia martin','lucia'],['Build pipelines','nadia'],['Madrid','lucia'],['Europe/Madrid','lucia'],['Tachyon','kwame'],['Drawing','eugenia']]) assert.ok(find(q).some(row => row.id === `demo-${uid}`), q)
   assert.equal(find('zzzz-unmatched').length, 0)
 })
 test('shared interest results order people before explicitly tagged groups without guessing tags', () => {

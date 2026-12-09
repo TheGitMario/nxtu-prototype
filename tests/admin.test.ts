@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mockData } from '../src/mock/mockData.ts'
+import { mockData, spaceMaker } from '../src/mock/mockData.ts'
 import { administer, emptySocial, itemsFor, itemBalance, balanceFor, bannersFor, directorySpaces, submissionsFor, testItemBalance, ledgerFor, createPost, giveSpaceItem, submitSpace, type AdminAction, type Outcome, type SocialWorld } from '../src/services/socialState.ts'
-const world: SocialWorld = {...mockData,posts:[...mockData.posts,...mockData.incomingPosts]}
+const world: SocialWorld = {...mockData,people:[...mockData.people,spaceMaker],posts:[...mockData.posts,...mockData.incomingPosts]}
 const admin=mockData.people.find(p=>p.uid==='demo-ana')!, member=mockData.people[0]
 const item={id:'orbit_badge',name:'Orbit badges',icon:'emoji:🪐',showInTopBar:true}
 function must<T>(r:Outcome<T>){assert.ok(r.ok,r.ok?'':r.error.message);return r}
@@ -33,7 +33,7 @@ test('adjustments are atomic, any-item, private, signed and have reason, actor, 
  s=must(run({kind:'adjust',uid:member.uid,itemId:item.id,delta:-8,reason:'Demo correction'},s,'deduct')).state
  assert.equal(itemBalance(world,s,member.uid,item.id),0);assert.equal(s.ledger.length,2)
  assert.equal(err(run({kind:'adjust',uid:member.uid,itemId:item.id,delta:-1,reason:'Demo'},s,'over')),'insufficient_balance');assert.equal(s.ledger.length,2)
- assert.equal(ledgerFor(s,admin,member.uid).length,0);assert.equal(ledgerFor(s,member,member.uid).length,2)
+ assert.equal(ledgerFor(s,admin,member.uid).length,2);assert.equal(ledgerFor(s,member,member.uid).length,2)
  for(const delta of [0,.5,NaN,Infinity,1000001])assert.equal(err(run({kind:'adjust',uid:member.uid,itemId:'xcoin',delta,reason:'Demo'},s,String(delta))),'validation_failed')
 })
 test('Admin request keys are actor/intent-bound and replay exactly once',()=>{
@@ -78,7 +78,7 @@ test('Space approval/rejection resolves once and changes live directory without 
  assert.equal(directorySpaces(world,emptySocial()).length,mockData.spaces.length)
 })
 test('Hub Add a space submissions appear in Admin review and approved directory live',()=>{
- const maker=mockData.people.find(p=>p.uid==='demo-priya')!
+ const maker=spaceMaker
  let s=must(submitSpace(world,emptySocial(),maker,{...mockData.spaceSubmissions[0],name:'Fictional live Space'},'submit')).state
  const id=s.submissions[0].id;s=must(run({kind:'review',id,decision:'approved',reason:'Demo code review complete'},s,'review')).state
  assert.ok(directorySpaces(world,s).some(s=>s.name==='Fictional live Space'))

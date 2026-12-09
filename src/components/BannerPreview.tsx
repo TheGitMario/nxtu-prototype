@@ -1,6 +1,6 @@
+import ReleaseImage from "./ReleaseImage"
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Banner, BannerFocalPoint, CalendarEvent, Post } from '../types'
-import { publicAssetUrl } from '../services/publicAssetUrl'
 import { bannerFocal, bannerImage, type BannerFocalField } from '../services/visualAssets'
 import { BannerContent } from './Banner'
 
@@ -22,7 +22,7 @@ export default function BannerPreview({ banner, otherBanners, events, posts, onF
   const sizer = useRef<HTMLDivElement>(null)
   const previewCard = useRef<HTMLElement>(null)
   const drag = useRef<{ pointerId: number; x: number; y: number; fx: number; fy: number } | null>(null)
-  const src = publicAssetUrl(bannerImage(banner.image))
+  const src = bannerImage(banner.image)
   const field = mobile ? 'mobileFocal' : 'desktopFocal'
   const sizeLabel = mobile ? 'Mobile' : 'Desktop'
   const focal = bannerFocal(banner, field)
@@ -96,7 +96,7 @@ export default function BannerPreview({ banner, otherBanners, events, posts, onF
     </div>
     <p className="focal-instructions">{sizeLabel} crop · drag the box or use arrow keys. Text stays inside the card.</p>
     <div ref={surface} className="focal-surface">
-      <img key={src} ref={source} src={src} alt="Full banner artwork" draggable={false}
+      <ReleaseImage key={src} imageRef={source} name={src} alt="Full banner artwork" priority draggable={false}
         onLoad={({ currentTarget: image }) => setArtwork({ src, ratio: image.naturalWidth / image.naturalHeight })} />
       {imageRatio && <div role="group" tabIndex={0}
         aria-label={`${sizeLabel} crop focal point: ${Math.round(focal.x)}% horizontal, ${Math.round(focal.y)}% vertical. Use arrow keys to move.`}

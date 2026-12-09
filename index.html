@@ -2,7 +2,7 @@
 const path = window.location.pathname.replace(/\/+$/, '');
 const root = '%BASE_URL%'.replace(/\/+$/, '');
 if (path !== root) {
-  let theme = 'dark';
+  let theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   try {
     const saved = localStorage.getItem('nxtu-appearance');
     if (saved !== null) theme = saved === 'light' ? 'light' : 'dark';

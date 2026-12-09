@@ -1,10 +1,12 @@
+import { canAccessCommunityData, canReadItems, privateDetailsAccess, canIssueXCoins, isAdministrator, isSpaceMaker, type PermissionSubject } from './permissions.ts'
 import { validGif, type GifItem } from './gifProvider.ts'
 import { validBannerFocal, validBannerImage, galleryArtwork } from './visualAssets.ts'
-import type { AccountRole, Balance, Banner, CalendarEvent, Group, ItemTypeId, LedgerEntry, Lock, Person, Post, Reply, ThanksJoin, InboxItem, Trophy, TrophyAward, SpaceDefinition, ShippingDetails, StoreItem, SpaceOrder, SpaceSubmission, TreePlanting, Profile, RewardConfig, Milestone } from '../types.ts'
+import type { Balance, Banner, CalendarEvent, Group, ItemTypeId, LedgerEntry, Lock, Person, Post, Reply, ThanksJoin, InboxItem, Trophy, TrophyAward, SpaceDefinition, ShippingDetails, StoreItem, SpaceOrder, SpaceSubmission, TreePlanting, Profile, RewardConfig, Milestone, XCoinIssuanceAudit } from '../types.ts'
 import { itemTypes as seedItems, santaShippingAssignment } from '../mock/mockData.ts'
 import type { ItemDefinition } from '../types.ts'
 import { canSeeEvent, isClosed } from './community.ts'
 import { validateShipping } from './shippingDetails.ts'
+import { shippingCountryCode, taxIdLabel } from "./shippingCountries.ts"
 import { DEMO_NOW, firstName, formatDay, formatUtc } from './feedLogic.ts'
 
 // Replies, thanks joins and challenge entries for the preview. Pure functions, no browser or Firebase code.
@@ -16,6 +18,7 @@ export interface ActionError { code: ErrorCode; message: string; retryable: bool
 export type Outcome<T> = { ok: true; state: SocialState; data: T; duplicate: boolean } | { ok: false; error: ActionError }
 
 export interface SocialState {
+  removedByModeration?: string[]
   postEdits?: Record<string, Post>
   unlockedMilestones: string[]
   itemTypes: Record<string, ItemDefinition>
@@ -23,9 +26,10 @@ export interface SocialState {
   inactiveBannerIds?: string[]
   removedBannerIds: string[]
   bannerOrder: string[]
-  reviews: Record<string, { status: 'approved' | 'rejected'; reason: string; byUid: string }>
+  reviews: Record<string, { status: 'approved' | 'changes_requested' | 'rejected'; reason: string; byUid: string }>
   adminReceipts: Record<string, { fingerprint: string; ref: string }>
-  audit: { id: string; actorUid: string; action: string; target: string; reason: string; at: string }[]
+  audit: { id: string; actorUid: string; action: string; target: string; reason: string; at: string; issuance?: XCoinIssuanceAudit }[]
+  privateEmail?: Record<string, string>
   shipping: Record<string, ShippingDetails>
   santaShipping: Record<string, ShippingDetails>
   orders: SpaceOrder[]
@@ -58,7 +62,10 @@ export interface SocialWorld {
   inbox?: readonly InboxItem[]; trophies?: readonly Trophy[]; seedTrophyAwards?: readonly TrophyAward[]
   counters?: Record<string, Record<string, number>>
 }
-export type Viewer = Pick<Person, 'uid' | 'roles'>
+export type Viewer = PermissionSubject
+
+const canReadCommunity = (world: SocialWorld, uid: string) =>
+  !world.people || canAccessCommunityData(world.people.find(person => person.uid === uid))
 
 export const emptySocial = (): SocialState => ({ unlockedMilestones: [], itemTypes: {}, bannerEdits: {}, removedBannerIds: [], bannerOrder: [], reviews: {}, adminReceipts: {}, audit: [], shipping: {}, santaShipping: {}, orders: [], plantings: [], submissions: [], spaceReceipts: {}, inboxRead: {}, inboxDone: {}, reactionNotices: [], earnedTrophies: [], replies: [], joins: [], paid: {}, coinDelta: {}, itemDelta: {}, ledger: [], posts: [], drafts: [], scheduled: [], banners: [], counters: {}, receipts: {}, seq: 0 })
 export const MAX_REPLY_CHARS = 4000
@@ -68,7 +75,7 @@ export const THANKS_SHORTCUTS = [10, 20, 50] as const
 const fail = (code: ErrorCode, message: string, retryable = false): { ok: false; error: ActionError } => ({ ok: false, error: { code, message, retryable } })
 const done = <T>(state: SocialState, data: T, duplicate = false): Outcome<T> => ({ ok: true, state, data, duplicate })
 
-export const allPosts = (world: SocialWorld, state: SocialState): Post[] => [...world.posts, ...state.posts].map(post=>state.postEdits?.[post.id]??post)
+export const allPosts = (world: SocialWorld, state: SocialState): Post[] => [...world.posts, ...state.posts].filter(post => !state.removedByModeration?.includes(post.id)).map(post=>state.postEdits?.[post.id]??post)
 export const allReplies = (world: SocialWorld, state: SocialState): Reply[] => [...world.replies, ...state.replies]
 export const allJoins = (world: SocialWorld, state: SocialState): ThanksJoin[] => [...world.thanksJoins, ...state.joins]
 export const xcoinBalance = (world: SocialWorld, state: SocialState, uid: string): number => (world.startingBalances[uid]?.xcoin ?? 0) + (state.coinDelta[uid] ?? 0)
@@ -79,12 +86,13 @@ export const balanceFor = (world: SocialWorld, state: SocialState, uid: string):
   Object.fromEntries(itemsFor(world, state).map(item => [item.id, itemBalance(world, state, uid, item.id)])) as Balance
 
 export function canSeePost(world: SocialWorld, post: Post, uid: string): boolean {
+  if (!canReadCommunity(world, uid)) return false
   if (post.groupId === null) return true
   const group = world.groups.find(group => group.id === post.groupId)
-  return !!group && !group.removedPostIds?.includes(post.id) && (group.memberUids.includes(uid) || !!world.people?.find(p => p.uid === uid)?.roles.includes('admin'))
+  return !!group && !group.removedPostIds?.includes(post.id) && (group.memberUids.includes(uid) || isAdministrator(world.people?.find(p => p.uid === uid)))
 }
 export function canReadPost(world: SocialWorld, state: SocialState, post: Post, uid: string) {
-  return canSeePost(world, post, uid) && (!post.lock || itemBalance(world, state, uid, post.lock.itemTypeId) >= post.lock.amount)
+  return !state.removedByModeration?.includes(post.id) && canSeePost(world, post, uid) && (!post.lock || itemBalance(world, state, uid, post.lock.itemTypeId) >= post.lock.amount)
 }
 
 export function globalPostTarget(post: { groupId: string | null; lock?: Lock | null }) {
@@ -98,11 +106,11 @@ export function globalEventTarget(event: Pick<CalendarEvent, 'kind' | 'groupId'>
 /** Private challenge replies are seen by their writer, the challenge author and admins only. */
 export function canSeeReply(post: Post, reply: Reply, viewer: Viewer): boolean {
   if ((!reply.entry&&!reply.privateToUid) || post.challenge?.replies !== 'private') return true
-  return (reply.privateToUid??reply.authorUid) === viewer.uid || reply.authorUid===viewer.uid || post.authorUid === viewer.uid || viewer.roles.includes('admin')
+  return (reply.privateToUid??reply.authorUid) === viewer.uid || reply.authorUid===viewer.uid || post.authorUid === viewer.uid || isAdministrator(viewer)
 }
 /** Replies for one post, oldest first. */
 export function visibleReplies(world: SocialWorld, state: SocialState, post: Post, viewer: Viewer): Reply[] {
-  if (!canReadPost(world,state,post,viewer.uid)) return []
+  if ((viewer.accountType && !canAccessCommunityData(viewer)) || !canReadPost(world,state,post,viewer.uid)) return []
   return allReplies(world, state).filter(reply => reply.postId === post.id && canSeeReply(post, reply, viewer))
     .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt))
 }
@@ -285,7 +293,7 @@ export function takeChallenge(world: SocialWorld, state: SocialState, input: Cha
   if (post.groupId && world.groups.some(g => g.id === post.groupId && isClosed(g))) return fail('closed', 'This group is closed and read only.')
   if(receipt)return done(state,{ref:receipt.ref,reward:null,balanceAfter:xcoinBalance(world,state,input.uid)},true)
   if(input.requestId in state.receipts)return fail('request_key_reused','Use a new request for this submission.')
-  if(world.people&&!world.people.some(p=>p.uid===input.uid&&p.roles.some(r=>['member','admin','space_maker','vault_team'].includes(r))))return fail('forbidden','This account cannot submit.')
+  if (!canReadCommunity(world, input.uid)) return fail('forbidden', 'This account cannot submit.')
   const now=input.now??POST_CLOCK
   if(!Number.isFinite(now))return fail('validation_failed','Invalid demo time.')
   if(post.challenge.endsAt&&now>=Date.parse(post.challenge.endsAt))return fail('closed','This challenge has ended.')
@@ -320,7 +328,7 @@ export interface PostSocial {
 }
 /** Fictional closeness: shared groups and prior direct thanks/reply interactions. No external contacts. */
 export function closestParticipants(world:SocialWorld,state:SocialState,post:Post,uid:string):string[]{
- const participants=[...new Set(visibleReplies(world,state,post,{uid,roles:world.people?.find(p=>p.uid===uid)?.roles??[]}).filter(r=>r.entry).map(r=>r.authorUid))]
+ const participants=[...new Set(visibleReplies(world,state,post,world.people?.find(p=>p.uid===uid) ?? { uid }).filter(r=>r.entry).map(r=>r.authorUid))]
  const score=(id:string)=>world.groups.filter(g=>g.memberUids.includes(uid)&&g.memberUids.includes(id)).length+allJoins(world,state).filter(j=>(j.uid===id&&allPosts(world,state).some(p=>p.id===j.postId&&p.thanks?.toUid===uid))).length
  return participants.sort((a,b)=>score(b)-score(a)||a.localeCompare(b))
 }
@@ -351,8 +359,7 @@ export const MAX_BANNERS = 3
 /** Posts made in the preview land just after the two queued posts, so "newest first" stays true. */
 export const POST_CLOCK = Date.parse('2026-12-03T14:00:00Z')
 const DAY = 86_400_000
-const POSTER_ROLES: readonly AccountRole[] = ['member', 'admin', 'vault_team']
-const knownItem = (world: SocialWorld, state: SocialState, id: string) => itemsFor(world, state).some(item => item.id === id)
+const knownItem = (world: SocialWorld, state: SocialState, id: string) => itemsFor(world, state).some(item => item.id === id && (!item.endsAt || Date.parse(item.endsAt) > DEMO_NOW))
 
 export interface ScheduledPost { post: Post; scheduledFor: string }
 export type PollDuration = '1d' | '3d' | '1w'
@@ -389,11 +396,11 @@ const firstLine = (text: string, max: number): string => { const line = text.spl
 /** createPost: a plain post, Thank, Challenge or Poll, now or scheduled. Admin extras are checked here, whatever the sheet showed. */
 export function createPost(world: SocialWorld, state: SocialState, input: PostInput): Outcome<PostResult> {
   const uid = input.viewer.uid
+  if (!canAccessCommunityData(input.viewer) || !canReadCommunity(world, uid)) return fail('forbidden', 'Your account cannot post on Feed.')
   if (input.requestId in state.receipts) {
     const ref = state.receipts[input.requestId]
     return done(state, { ref, scheduled: state.scheduled.some(item => item.post.id === ref), balanceAfter: xcoinBalance(world, state, uid) }, true)
   }
-  if (!input.viewer.roles.some(role => POSTER_ROLES.includes(role))) return fail('forbidden', 'Your account cannot post on Feed.')
   const admin = isAdmin(world, input.viewer)
   const { addOn } = input
   const reward = addOn.kind === 'challenge' ? addOn.reward : null
@@ -615,7 +622,7 @@ export const awardsFor = (world: SocialWorld, state: SocialState, uid: string): 
   [...(world.seedTrophyAwards ?? []), ...state.earnedTrophies].filter(award => award.uid === uid).sort((a, b) => b.awardedAt.localeCompare(a.awardedAt))
 /** Private transaction history. The caller supplies the active viewer, never the viewed profile. */
 export const ledgerFor = (state: SocialState, viewer: Viewer, ownerUid: string): LedgerEntry[] =>
-  viewer.uid !== ownerUid ? [] : state.ledger.filter(entry => entry.uid === ownerUid).slice().reverse()
+  !canReadItems(viewer, ownerUid) ? [] : state.ledger.filter(entry => entry.uid === ownerUid).slice().reverse()
 export const markInboxRead = (state: SocialState, uid: string, ids: string[]): SocialState =>
   ({ ...state, inboxRead: { ...state.inboxRead, [uid]: [...new Set([...(state.inboxRead[uid] ?? []), ...ids])] } })
 export const markInboxDone = (state: SocialState, uid: string, ids: string[]): SocialState =>
@@ -639,6 +646,7 @@ export function recordReaction(world: SocialWorld, state: SocialState, viewer: V
     inboxRead: { ...state.inboxRead, [owner]: (state.inboxRead[owner] ?? []).filter(key => key !== id) } }
 }
 export function inboxFor(world: SocialWorld, state: SocialState, viewer: Viewer): InboxItem[] {
+  if (!canAccessCommunityData(viewer) || !canReadCommunity(world, viewer.uid)) return []
   const posts = allPosts(world, state)
   const rows: InboxItem[] = [...(world.inbox ?? []), ...state.reactionNotices]
   const add = (row: InboxItem) => { if (row.uid !== row.actorUids[0]) rows.push(row) }
@@ -667,8 +675,8 @@ export function inboxFor(world: SocialWorld, state: SocialState, viewer: Viewer)
     const post = posts.find(item => item.id === join.postId)
     if (post?.thanks) add({ id: `thanks-join-${i}`, uid: post.thanks.toUid, kind: 'thanks', actorUids: [join.uid], postId: post.id, text: `thanked you: “${join.line || join.gif?.title || ''}”`, delta: join.coins, itemTypeId: 'xcoin', publishedAt: join.publishedAt ?? new Date(POST_CLOCK + i * 1000).toISOString(), needsAction: true })
   }
-  for (const entry of state.ledger) if (entry.why === 'reward') rows.push({ id: `reward-${entry.id}`, uid: entry.uid, kind: 'reward', actorUids: [], postId: entry.refId, text: 'Your challenge reward arrived.', delta: entry.delta, itemTypeId: entry.itemTypeId, publishedAt: entry.publishedAt!, needsAction: false })
-  for (const award of [...(world.seedTrophyAwards ?? []), ...state.earnedTrophies]) rows.push({ id: `trophy-${award.uid}-${award.trophyId}`, uid: award.uid, kind: 'trophy', actorUids: [], trophyId: award.trophyId, text: `You unlocked ${(world.trophies ?? []).find(trophy => trophy.id === award.trophyId)?.name ?? 'a trophy'}`, publishedAt: award.awardedAt, needsAction: false })
+  for (const entry of state.ledger) if (entry.why === 'reward' && !entry.historical) rows.push({ id: `reward-${entry.id}`, uid: entry.uid, kind: 'reward', actorUids: [], postId: entry.refId, text: entry.refId === 'welcome' ? 'Your arrival reward.' : 'Your challenge reward arrived.', delta: entry.delta, itemTypeId: entry.itemTypeId, publishedAt: entry.publishedAt!, needsAction: false })
+  for (const award of [...(world.seedTrophyAwards ?? []), ...state.earnedTrophies]) rows.push({ id: `trophy-${award.uid}-${award.trophyId}`, uid: award.uid, kind: 'trophy', actorUids: [], trophyId: award.trophyId, text: `You unlocked ${(world.trophies ?? []).find(trophy => trophy.id === award.trophyId)?.name ?? 'an achievement'}`, publishedAt: award.awardedAt, needsAction: false })
   return rows.filter(row => {
     if (row.uid !== viewer.uid) return false
     if (row.postId && world.groups.some(g => g.mutedUids?.includes(viewer.uid) && posts.some(p => p.id === row.postId && p.groupId === g.id))) return false
@@ -691,7 +699,7 @@ const spaceAccount = (world: SocialWorld, viewer: Viewer) => world.people?.find(
 function spaceAllowed(world: SocialWorld, viewer: Viewer, spaceId: string, permission: 'items' | 'whoIsLooking') {
   const account = spaceAccount(world, viewer)
   const space = world.spaces?.find(space => space.id === spaceId)
-  return !!account && account.roles.some(role => ['member', 'admin', 'vault_team'].includes(role)) && !!space?.available && space.reviewed && space.permissions[permission] && (!space.endsAt || Date.parse(space.endsAt) > DEMO_NOW)
+  return canAccessCommunityData(account) && canAccessCommunityData(viewer) && !!space?.available && space.reviewed && space.permissions[permission] && (!space.endsAt || Date.parse(space.endsAt) > DEMO_NOW)
 }
 export function whoIsLooking(world: SocialWorld, viewer: Viewer, spaceId: string) {
   if (!spaceAllowed(world, viewer, spaceId, 'whoIsLooking')) return null
@@ -700,7 +708,7 @@ export function whoIsLooking(world: SocialWorld, viewer: Viewer, spaceId: string
 }
 export const spaceBalance = (world: SocialWorld, state: SocialState, viewer: Viewer, spaceId: string, item: ItemTypeId) =>
   spaceAllowed(world, viewer, spaceId, 'items') ? itemBalance(world, state, viewer.uid, item) : null
-export const canSubmitSpace = (viewer: Viewer) => viewer.roles.some(role => role === 'admin' || role === 'space_maker')
+export const canSubmitSpace = (viewer: Viewer) => isAdministrator(viewer) || isSpaceMaker(viewer)
 export function saveShipping(world: SocialWorld, state: SocialState, viewer: Viewer, details: ShippingDetails): Outcome<null> {
   if (!spaceAllowed(world, viewer, 'vault', 'items')) return fail('forbidden', 'Your account cannot save shipping details.')
   const checked = validateShipping(details)
@@ -711,10 +719,10 @@ export function saveShipping(world: SocialWorld, state: SocialState, viewer: Vie
 
 export function santaShippingAccess(world: SocialWorld, viewer: Viewer) {
   const account = spaceAccount(world, viewer)
-  if (!account || account.roles.includes('guest')) return null
+  if (!account || !canAccessCommunityData(account) || !canAccessCommunityData(viewer)) return null
   const { recipientUid, santaUid, organizerUid } = santaShippingAssignment
   if (account.uid === recipientUid) return { recipientUid, canEdit:true }
-  if (account.uid === santaUid || (account.uid === organizerUid && account.roles.includes('admin'))) {
+  if (account.uid === santaUid || (account.uid === organizerUid && isAdministrator(account))) {
     return { recipientUid, canEdit:false }
   }
   return null
@@ -735,7 +743,7 @@ export function santaShippingFor(world: SocialWorld, state: SocialState, viewer:
 }
 
 export const shippingFor = (state: SocialState, viewer: Viewer, owner: string) => viewer.uid === owner ? state.shipping[owner] ?? null : null
-export const ordersFor = (world: SocialWorld, state: SocialState, viewer: Viewer, owner: string) => viewer.uid === owner ? [...(world.orders ?? []), ...state.orders].filter(order => order.uid === owner).reverse() : []
+export const ordersFor = (world: SocialWorld, state: SocialState, viewer: Viewer, owner: string) => canAccessCommunityData(viewer) && viewer.uid === owner ? [...(world.orders ?? []), ...state.orders].filter(order => order.uid === owner).reverse() : []
 export interface SpaceSpendInput { viewer: Viewer; requestId: string; spaceId: string; itemId?: string; confirmed: boolean }
 export interface SpaceResult { balanceAfter: number; ledgerEntryId: string; ref: string }
 /** Confirmation belongs to NXTU. Price is resolved from trusted demo fixtures, never from the app's input. */
@@ -756,7 +764,7 @@ export function requestSpaceSpend(world: SocialWorld, state: SocialState, input:
   if (held < price) return fail('insufficient_balance', `You need ${price - held} more X-Coins.`)
   const seq = state.seq + 1, ref = `space-${seq}`, ledgerEntryId = `l-space-${seq}`, balanceAfter = held - price
   const publishedAt = new Date(DEMO_NOW + seq * 1000).toISOString()
-  const entry: LedgerEntry = { id: ledgerEntryId, uid: viewer.uid, itemTypeId: 'xcoin', delta: -price, balanceAfter, why: 'space_spend', refType: 'space', refId: spaceId, otherUid: spaceId, publishedAt }
+  const entry: LedgerEntry = { id: ledgerEntryId, uid: viewer.uid, itemTypeId: 'xcoin', delta: -price, balanceAfter, why: 'space_spend', refType: 'space', refId: spaceId, otherUid: spaceId, publishedAt, orderId: item ? ref : undefined }
   const result = { ref, ledgerEntryId, balanceAfter }
   return done({ ...state, seq, coinDelta: { ...state.coinDelta, [viewer.uid]: (state.coinDelta[viewer.uid] ?? 0) - price }, ledger: [...state.ledger, entry], receipts: record(state, requestId, ref), spaceReceipts: { ...state.spaceReceipts, [requestId]: { ...result, fingerprint } },
     orders: item ? [...state.orders, { id: ref, uid: viewer.uid, spaceId, itemLabel: item.name, price, status: 'placed', placedAt: publishedAt }] : state.orders,
@@ -773,36 +781,47 @@ export function giveSpaceItem(world: SocialWorld, state: SocialState, input: { v
   if (!requestId.trim() || Object.hasOwn(state.receipts, requestId)) return fail('request_key_reused', 'Use a new request key.')
   const given = state.ledger.filter(entry => entry.uid === viewer.uid && entry.why === 'space_give' && entry.refId === spaceId).reduce((sum, entry) => sum + entry.delta, 0)
   if (given + amount > world.spaces!.find(space => space.id === spaceId)!.givePerPersonMax) return fail('limit_reached', 'This Space reached its per-person give limit.')
+  if (item === 'xcoin') return fail('forbidden', 'Only admins can issue X-Coins.')
   const balanceAfter = itemBalance(world, state, viewer.uid, item) + amount
   if (!Number.isSafeInteger(balanceAfter)) return fail('validation_failed', 'The balance would be too large.')
   const seq = state.seq + 1, result = { ref: `give-${seq}`, ledgerEntryId: `l-give-${seq}`, balanceAfter }
-  return done({ ...state, seq, coinDelta: item === 'xcoin' ? { ...state.coinDelta, [viewer.uid]: (state.coinDelta[viewer.uid] ?? 0) + amount } : state.coinDelta,
-    itemDelta: item !== 'xcoin' ? { ...state.itemDelta, [viewer.uid]: { ...state.itemDelta[viewer.uid], [item]: (state.itemDelta[viewer.uid]?.[item] ?? 0) + amount } } : state.itemDelta,
+  return done({ ...state, seq,
+    itemDelta: { ...state.itemDelta, [viewer.uid]: { ...state.itemDelta[viewer.uid], [item]: (state.itemDelta[viewer.uid]?.[item] ?? 0) + amount } },
     ledger: [...state.ledger, { id: result.ledgerEntryId, uid: viewer.uid, itemTypeId: item, delta: amount, balanceAfter, why: 'space_give', refType: 'space', refId: spaceId, otherUid: spaceId, publishedAt: new Date(DEMO_NOW + seq * 1000).toISOString() }],
     receipts: record(state, requestId, result.ref), spaceReceipts: { ...state.spaceReceipts, [requestId]: { ...result, fingerprint } },
   }, result)
 }
-export function submitSpace(world: SocialWorld, state: SocialState, viewer: Viewer, input: Omit<SpaceSubmission, 'id' | 'uid' | 'status'>, requestId: string): Outcome<{ ref: string }> {
+export function submitSpace(world: SocialWorld, state: SocialState, viewer: Viewer, input: Omit<SpaceSubmission, 'id' | 'uid' | 'status'>, requestId: string, revisionId?: string): Outcome<{ ref: string }> {
   const account = spaceAccount(world, viewer)
-  if (!account || !canSubmitSpace(account)) return fail('forbidden', 'Only Space Makers and admins can submit a Space.')
+  if (!canSubmitSpace(viewer) || !account || !canSubmitSpace(account)) return fail('forbidden', 'Only Space Makers and admins can submit a Space.')
   if (Object.hasOwn(state.receipts, requestId)) {
     const prior = state.submissions.find(submission => submission.id === state.receipts[requestId] && submission.uid === viewer.uid)
     return prior && Object.entries(input).every(([key, value]) => JSON.stringify(key === 'name' ? String(value).trim() : value) === JSON.stringify(prior[key as keyof SpaceSubmission])) ? done(state, { ref: prior.id }, true) : fail('request_key_reused', 'Use a new request key for a different submission.')
   }
   const isDemoUrl = (value: string) => { try { const url = new URL(value); return url.protocol === 'https:' && url.hostname.endsWith('.example') && !url.username && !url.password } catch { return false } }
   if (!requestId.trim() || !input.name.trim() || input.name.trim().length > 80 || !isDemoUrl(input.link) || !isDemoUrl(input.picture) || !['bars_on', 'bars_off'].includes(input.opensWith) || !Number.isSafeInteger(input.givePerPersonMax) || input.givePerPersonMax < 0 || input.givePerPersonMax > 100000 || (input.endsAt !== null && (!Number.isFinite(Date.parse(input.endsAt)) || Date.parse(input.endsAt) <= DEMO_NOW)) || input.permissions.postInHome) return fail('validation_failed', 'Use a name, fictional https:// links ending in .example, a future end date and a valid give limit. Posting in Feed is later.')
-  const id = `submission-${state.seq + 1}`
-  return done({ ...state, seq: state.seq + 1, submissions: [...state.submissions, { ...input, permissions: { ...input.permissions }, name: input.name.trim(), id, uid: viewer.uid, status: 'pending_review' }], receipts: record(state, requestId, id) }, { ref: id })
+  if (revisionId && (!submissionsFor(world,state).some(row => row.uid===viewer.uid && row.id===revisionId) ||
+      state.reviews[revisionId]?.status !== 'changes_requested')) return fail('forbidden','Only the submitter can revise a Space that was returned.')
+  const id = revisionId ?? `submission-${state.seq + 1}`
+  const submission = { ...input, permissions:{ ...input.permissions }, name:input.name.trim(), id, uid:viewer.uid, status:'pending_review' as const }
+  const reviews = {...state.reviews}
+  if (revisionId) delete reviews[revisionId]
+  return done({ ...state, seq:state.seq+1, reviews, submissions:[...state.submissions.filter(row => row.id!==id),submission],
+    receipts:record(state,requestId,id) }, {ref:id})
 }
 
 
 // Admin operations are memory-only trusted-service simulations. Never trust a caller's claimed role.
-export const isAdmin = (world: SocialWorld, viewer: Viewer) => viewer.roles.includes('admin') && !!world.people?.find(p => p.uid === viewer.uid)?.roles.includes('admin')
+export const isAdmin = (world: SocialWorld, viewer: Viewer) => isAdministrator(viewer) && isAdministrator(spaceAccount(world, viewer))
 export const itemsFor = (world: SocialWorld, state: SocialState): ItemDefinition[] => {
   const base = world.itemTypes ?? seedItems
   return [...base.map(item => state.itemTypes[item.id] ?? item), ...Object.values(state.itemTypes).filter(item => !base.some(b => b.id === item.id))]
 }
-export const submissionsFor = (world: SocialWorld, state: SocialState) => [...(world.spaceSubmissions ?? []), ...state.submissions]
+export const submissionsFor = (world: SocialWorld, state: SocialState) =>
+  [...new Map([...(world.spaceSubmissions ?? []), ...state.submissions].map(row => [row.id,row])).values()]
+export const returnedSubmissions = (world:SocialWorld, state:SocialState, uid:string) =>
+  submissionsFor(world,state).filter(row => row.uid===uid && state.reviews[row.id]?.status==='changes_requested')
+    .map(submission => ({submission,note:state.reviews[submission.id].reason}))
 export const directorySpaces = (world: SocialWorld, state: SocialState): SpaceDefinition[] => [
   ...(world.spaces ?? []), ...submissionsFor(world, state).filter(s => state.reviews[s.id]?.status === 'approved' && (!s.endsAt || Date.parse(s.endsAt) > DEMO_NOW)).map(s => ({
     id: `approved-${s.id}`, name: s.name, opensWith: s.opensWith, endsAt: s.endsAt, available: false, reviewed: false, fictionalSubmission: true,
@@ -816,9 +835,9 @@ export type AdminAction =
  | { kind: 'save_banner'; banner: Banner; create: boolean }
  | { kind: 'reorder'; ids: string[] }
  | { kind: 'remove_banner'; id: string }
- | { kind: 'review'; id: string; decision: 'approved' | 'rejected'; reason: string }
+ | { kind: 'review'; id: string; decision: 'approved' | 'changes_requested' | 'rejected'; reason: string }
 export const demoImageUrl = (value: string) => { try { const u = new URL(value); return u.protocol === 'https:' && u.hostname.endsWith('.example') && !u.username && !u.password } catch { return false } }
-const validIcon = (s: string) => ['preset:coin','preset:cane','preset:arena','preset:star','preset:badge'].includes(s) || (s.startsWith('emoji:') && s.slice(6).trim().length > 0 && s.slice(6).length <= 16) || (s.startsWith('badge:') && /^[A-Za-z0-9]{1,4}$/.test(s.slice(6))) || (s.startsWith('image:') && demoImageUrl(s.slice(6)))
+const validIcon = (s: string) => ['preset:coin','preset:cane','preset:arena','preset:star','preset:badge','preset:key','preset:ticket','preset:shard','preset:stamp','preset:sticker'].includes(s) || (s.startsWith('emoji:') && s.slice(6).trim().length > 0 && s.slice(6).length <= 16) || (s.startsWith('badge:') && /^[A-Za-z0-9]{1,4}$/.test(s.slice(6))) || (s.startsWith('image:') && (demoImageUrl(s.slice(6)) || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.slice(6))))
 /** Auth is checked before retries; each request key is bound to actor and exact intent. */
 export function administer(world: SocialWorld, state: SocialState, viewer: Viewer, action: AdminAction, requestId: string): Outcome<{ ref: string }> {
   if (!isAdmin(world, viewer)) return fail('forbidden', 'Only the active Admin can use these tools.')
@@ -827,6 +846,7 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
   if (!requestId.trim() || Object.hasOwn(state.receipts, requestId)) return fail('request_key_reused', 'Use a new request key.')
   const seq = state.seq + 1, at = new Date(DEMO_NOW + seq * 1000).toISOString()
   let next = state, ref = '', reason = ''
+  let issuance: XCoinIssuanceAudit | undefined
   if (action.kind === 'add_reward') {
     const post=allPosts(world,state).find(p=>p.id===action.postId), reward=action.reward, goal=action.milestone
     if(!post||!canReadPost(world,state,post,viewer.uid))return fail('not_found','This challenge is unavailable.')
@@ -839,15 +859,21 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
   } else if (action.kind === 'save_item') {
     const item = action.item, exists = itemsFor(world, state).some(i => i.id === item.id)
     if (!/^[a-z][a-z0-9_-]{0,79}$/.test(item.id) || ['__proto__','constructor','prototype'].includes(item.id) || !item.name.trim() || item.name.trim().length > 60 || !validIcon(item.icon) || typeof item.showInTopBar !== 'boolean' || (action.create ? exists : !exists)) return fail('validation_failed', 'Use a unique item ID, a name up to 60 characters and a valid picture/icon.')
+    if ((item.endsAt && (!Number.isFinite(Date.parse(item.endsAt)) || item.id === 'xcoin')) ||
+      (item.type && !['coins','vault','collectibles'].includes(item.type))) return fail('validation_failed','Choose a supported item type and end date.')
     if (itemsFor(world,state).some(i => i.id !== item.id && i.name.toLowerCase() === item.name.trim().toLowerCase())) return fail('validation_failed', 'An item already uses that name.')
     ref = item.id
     next = { ...state, itemTypes: { ...state.itemTypes, [item.id]: { ...item, name: item.name.trim() } } }
   } else if (action.kind === 'adjust') {
+    if (action.itemId === 'xcoin' && !canIssueXCoins(viewer)) return fail('forbidden', 'Only admins can issue X-Coins.')
     reason = action.reason.trim()
-    if (!world.people?.some(p => p.uid === action.uid) || !knownItem(world,state,action.itemId) || !Number.isSafeInteger(action.delta) || action.delta === 0 || Math.abs(action.delta) > 1000000 || !reason || reason.length > 200) return fail('validation_failed', 'Pick a fictional X-Teamer and item, a nonzero whole adjustment up to 1,000,000 and a reason.')
+    if (!canAccessCommunityData(world.people?.find(p => p.uid === action.uid)) || !knownItem(world,state,action.itemId) || !Number.isSafeInteger(action.delta) || action.delta === 0 || Math.abs(action.delta) > 1000000 || !reason || reason.length > 200) return fail('validation_failed', 'Pick a fictional X-Teamer and item, a nonzero whole adjustment up to 1,000,000 and a reason.')
     const after = itemBalance(world,state,action.uid,action.itemId) + action.delta
     if (after < 0) return fail('insufficient_balance', 'An adjustment cannot make a balance negative.')
     if (!Number.isSafeInteger(after)) return fail('validation_failed', 'The balance would be too large.')
+    if (action.itemId === 'xcoin' && action.delta > 0) {
+      issuance = { actorUid: viewer.uid, recipientUid: action.uid, amount: action.delta, reason, requestId, at }
+    }
     ref = `admin-ledger-${seq}`
     next = { ...state, coinDelta: action.itemId === 'xcoin' ? { ...state.coinDelta, [action.uid]: (state.coinDelta[action.uid] ?? 0) + action.delta } : state.coinDelta,
       itemDelta: action.itemId !== 'xcoin' ? { ...state.itemDelta, [action.uid]: { ...state.itemDelta[action.uid], [action.itemId]: (state.itemDelta[action.uid]?.[action.itemId] ?? 0) + action.delta } } : state.itemDelta,
@@ -884,15 +910,15 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
     const row = submissionsFor(world,state).find(s => s.id === action.id)
     reason = action.reason.trim()
     if (!row || state.reviews[row.id]) return fail('closed', 'This submission has already been reviewed or is gone.')
-    if (!['approved','rejected'].includes(action.decision) || !reason || reason.length > 200) return fail('validation_failed', 'Add a review reason up to 200 characters.')
+    if (!['approved','changes_requested','rejected'].includes(action.decision) || !reason || reason.length > 200) return fail('validation_failed', 'Add a review reason up to 200 characters.')
     if (action.decision === 'approved' && row.endsAt && Date.parse(row.endsAt) <= DEMO_NOW) return fail('closed', 'This Space has expired.')
     ref = row.id; next = { ...state, reviews: { ...state.reviews, [row.id]: { status: action.decision, reason, byUid: viewer.uid } } }
   }
-  return done({ ...next, seq, receipts: record(state,requestId,ref), adminReceipts: { ...state.adminReceipts, [requestId]: { fingerprint, ref } }, audit: [...state.audit, { id: `audit-${seq}`, actorUid: viewer.uid, action: action.kind, target: ref, reason, at }] }, { ref })
+  return done({ ...next, seq, receipts: record(state,requestId,ref), adminReceipts: { ...state.adminReceipts, [requestId]: { fingerprint, ref } }, audit: [...state.audit, { id: `audit-${seq}`, actorUid: viewer.uid, action: action.kind, target: ref, reason, at, ...(issuance && { issuance }) }] }, { ref })
 }
 /** Dev tester: adjusts the active persona's actual session balance, with the same ledger accounting. */
 export function testItemBalance(world: SocialWorld, state: SocialState, uid: string, itemId: string, amount: number): Outcome<null> {
-  if (!world.people?.some(p => p.uid === uid) || !knownItem(world,state,itemId) || !Number.isSafeInteger(amount) || amount < 0 || amount > 1000000) return fail('validation_failed','Use a whole test balance from 0 to 1,000,000.')
+  if (!canAccessCommunityData(world.people?.find(p => p.uid === uid)) || !knownItem(world,state,itemId) || !Number.isSafeInteger(amount) || amount < 0 || amount > 1000000) return fail('validation_failed','Use a whole test balance from 0 to 1,000,000.')
   const delta = amount - itemBalance(world,state,uid,itemId)
   if (!delta) return done(state,null)
   const seq = state.seq + 1
@@ -900,4 +926,69 @@ export function testItemBalance(world: SocialWorld, state: SocialState, uid: str
     itemDelta: itemId !== 'xcoin' ? { ...state.itemDelta, [uid]: { ...state.itemDelta[uid], [itemId]: (state.itemDelta[uid]?.[itemId] ?? 0) + delta } } : state.itemDelta,
     ledger: [...state.ledger, { id: `test-${seq}`, uid, itemTypeId:itemId, delta, balanceAfter:amount, why:'admin_correction',refType:'admin',refId:`test-${seq}`,otherUid:uid,reason:'Dev bar balance test (fictional)',publishedAt:new Date(DEMO_NOW+seq*1000).toISOString() }],
   },null)
+}
+
+export type SensitiveProfileField = 'phone' | 'street' | 'taxId'
+export type ProfileDetailsField = SensitiveProfileField | 'workEmail' | 'personalEmail' | 'location'
+const privateDetailsSeed: Record<string, { personalEmail: string; phone: string; street: string; taxId: string; city: string; country: string }> = {
+  'demo-lucia': { personalEmail: 'lucia.personal@members.example', phone: '+34 000 000 108',
+    street: '8 Calle Ejemplo', taxId: '00000000X', city: 'Madrid', country: 'Spain' },
+  'demo-nadia': { personalEmail: 'nadia.personal@members.example', phone: '+234 000 000 0142',
+    street: '14 Example Street', taxId: '0000 0000 0001', city: 'Lagos', country: 'Nigeria' },
+}
+function profilePrivateRecord(state: SocialState, ownerUid: string) {
+  const imported = privateDetailsSeed[ownerUid]
+  const saved = state.shipping[ownerUid]
+  return {
+    workEmail: ownerUid.replace(/^demo-/, '') + '@x-team.example',
+    personalEmail: state.privateEmail?.[ownerUid] ?? imported?.personalEmail ?? '',
+    phone: saved?.phone ?? imported?.phone ?? '',
+    street: saved ? [saved.addressLines, saved.number, saved.extras].filter(Boolean).join(', ') : imported?.street ?? '',
+    taxId: saved?.taxId ?? imported?.taxId ?? '',
+    location: [saved?.city ?? imported?.city, saved?.country ?? imported?.country].filter(Boolean).join(', '),
+  }
+}
+export function ownPrivateDetails(world: SocialWorld, state: SocialState, viewer: Viewer) {
+  const account = spaceAccount(world,viewer)
+  return canAccessCommunityData(viewer) && canAccessCommunityData(account) ? profilePrivateRecord(state,viewer.uid) : null
+}
+export function savePersonalEmail(world: SocialWorld, state: SocialState, viewer: Viewer, email: string): Outcome<null> {
+  if (!ownPrivateDetails(world,state,viewer)) return fail('forbidden','Sign in to manage private details.')
+  const value = email.trim()
+  if (value && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 200)) return fail('validation_failed','Enter a valid email address.')
+  return done({...state,privateEmail:{...state.privateEmail,[viewer.uid]:value}},null)
+}
+function staffDetailsRole(world: SocialWorld, state: SocialState, viewer: Viewer, ownerUid: string) {
+  const account = spaceAccount(world, viewer)
+  if (!account || !world.people?.some(person => person.uid === ownerUid)) return 'none'
+  const access = privateDetailsAccess(account, ownerUid)
+  if (access !== privateDetailsAccess(viewer, ownerUid)) return 'none'
+  if (access === 'fulfilment' && ![...(world.orders ?? []), ...state.orders].some(order => order.uid === ownerUid && ['placed', 'shipped'].includes(order.status))) return 'none'
+  return access
+}
+export function maskedProfileDetails(world: SocialWorld, state: SocialState, viewer: Viewer, ownerUid: string) {
+  const access = staffDetailsRole(world, state, viewer, ownerUid)
+  if (access !== 'staff' && access !== 'fulfilment') return null
+  const record = profilePrivateRecord(state, ownerUid)
+  const country = state.shipping[ownerUid]?.country ?? privateDetailsSeed[ownerUid]?.country
+  const labels: Record<ProfileDetailsField, string> = { workEmail: 'Work email', personalEmail: 'Personal email', location: 'City and country', phone: 'Phone', street: 'Address', taxId: shippingCountryCode(country ?? '') === 'ES' ? 'NIF' : country && shippingCountryCode(country) !== 'NG' ? taxIdLabel(shippingCountryCode(country)) : 'Tax ID' }
+  const fields = (access === 'staff' ? ['workEmail', 'personalEmail', 'location', 'phone', 'street', 'taxId'] : ['location', 'phone', 'street', 'taxId']) as ProfileDetailsField[]
+  return { access, rows: fields.map(field => {
+    const value = record[field]
+    const sensitive = field === 'phone' || field === 'street' || field === 'taxId'
+    const masked = (sensitive || access === 'fulfilment') && !!value
+    const phonePrefix = field === 'phone' && access === 'staff' ? value.match(/^(\+\d{1,3})[\s-]/)?.[1] : undefined
+    const hidden = field === 'street'
+      ? [access === 'staff' ? record.location : '', 'street hidden'].filter(Boolean).join(' · ')
+      : `${phonePrefix ? phonePrefix + ' ••• •••' : field === 'taxId' ? '•••• ••••' : '••••'} ${value.slice(-4)}`
+    return { field, label: labels[field], masked, value: !value ? 'Not saved' : masked ? hidden : value }
+  }) }
+}
+export function showProfileDetail(world: SocialWorld, state: SocialState, viewer: Viewer, ownerUid: string, field: ProfileDetailsField, now = Date.now()): Outcome<string> {
+  const row = maskedProfileDetails(world, state, viewer, ownerUid)?.rows.find(row => row.field === field && row.masked)
+  if (!row) return fail('forbidden', 'This private detail is unavailable.')
+  const seq = state.seq + 1
+  return done({ ...state, seq, audit: [...state.audit, {
+    id: `private-show-${seq}`, actorUid: viewer.uid, action: 'show_private_detail', target: ownerUid, reason: field, at: new Date(now).toISOString(),
+  }] }, profilePrivateRecord(state, ownerUid)[field])
 }

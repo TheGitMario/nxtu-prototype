@@ -3,16 +3,64 @@ import type { GifItem } from './services/gifProvider.ts'
 export type Theme = 'dark' | 'light'
 export interface Preferences { buddyVolunteer: boolean; allEventsToGoogle: boolean; repliesAndMentions: boolean; thanksAndRewards: boolean; reactions: boolean; trophies: boolean }
 export type PreferenceKey = keyof Preferences
-export type PreviewRole = 'Newcomer' | 'Member' | 'Space Maker' | 'Admin'
-export type AccountRole = 'member' | 'space_maker' | 'admin' | 'vault_team' | 'candidate' | 'guest'
+export type PreviewRole = 'Public Visitor' | 'Member' | 'Newcomer' | 'Wizard' | 'Recruiter' | 'Space Maker' | 'Vault team' | 'Candidate' | 'Admin'
+export type AccountType = 'visitor' | 'candidate' | 'member'
+export type ScopedGrant =
+  | { kind: 'admin'; superadmin?: boolean }
+  | { kind: 'wizard'; spaceIds: readonly string[] }
+  | { kind: 'recruiter' }
+  | { kind: 'space_maker'; sandboxId: string }
+  | { kind: 'vault_team' }
+
+export interface AccountAccess {
+  uid: string
+  accountType: AccountType
+  grants: readonly ScopedGrant[]
+  status?: 'active' | 'disabled'
+}
+
+// Legacy preview fixtures and callers can still be read while accounts use accountType and grants.
+export type LegacyAccountRole = 'member' | 'space_maker' | 'admin' | 'vault_team' | 'candidate' | 'guest'
+
+export interface CandidateInvite {
+  id: string
+  codeHash: string
+  candidateUid: string
+  issuedByUid: string
+  createdAt: string
+  expiresAt: string
+  state: { kind: 'active' } | { kind: 'redeemed'; at: string } | { kind: 'revoked'; at: string; byUid: string }
+}
+
+// One account-owned record across both account types. Graduation keeps the entire record under the same uid.
+export interface OnboardingRecord {
+  uid: string
+  profile: Partial<Omit<Profile, 'uid'>> & Record<string, unknown>
+  answers: Record<string, unknown>
+  completedStepIds: string[]
+}
+export type CandidateLifecycle =
+  | { uid: string; state: 'invited'; inviteId: string }
+  | { uid: string; state: 'active'; redeemedInviteId: string }
+  | { uid: string; state: 'graduated'; graduatedAt: string }
+
+export interface XCoinIssuanceAudit {
+  actorUid: string
+  recipientUid: string
+  amount: number
+  reason: string
+  requestId: string
+  at: string
+}
 export type ItemTypeId = string
-export interface ItemDefinition { id: ItemTypeId; name: string; icon: string; showInTopBar: boolean }
-export interface Person { uid: string; displayName: string; roles: AccountRole[]; newcomer: boolean; groupManager: boolean; avatarAssetId: string | null }
+export type ItemCategory = 'coins' | 'vault' | 'collectibles'
+export interface ItemDefinition { id: ItemTypeId; name: string; icon: string; showInTopBar: boolean; type?: ItemCategory; endsAt?: string | null; season?: string }
+export interface Person extends AccountAccess { displayName: string; roles?: readonly LegacyAccountRole[]; newcomer: boolean; groupManager: boolean; avatarAssetId: string | null }
 export interface Balance { [item: string]: number; xcoin: number; candy_cane: number; arena_token: number }
 export interface Trophy { id: string; name: string; value: 'servant_heart' | 'grateful_mind' | 'kmf' | 'was_there'; kind: 'automatic' | 'given'; metric: string | null; threshold: number | null }
 
 // Home feed (SPECS section 6). Every value is invented demo content.
-export interface Profile { uid: string; roleTitle: string; city: string; house: string; timeZone: string; xteamerSince: string; helpsWith: string[]; into: string[] }
+export interface Profile { uid: string; roleTitle: string; clientName?: string; city: string; house: string; timeZone: string; xteamerSince: string; helpsWith: string[]; into: string[] }
 export type PostType = 'plain' | 'thanks' | 'challenge' | 'poll' | 'auto'
 export type AutoKind = 'new_member' | 'challenge_closed' | 'birthday' | 'group_goal'
 export type PostFilter = 'All' | 'Challenges' | 'Prompts' | 'Polls' | 'Thanks' | 'Groups'
@@ -52,12 +100,12 @@ export interface Reply {
   entry?: boolean
 }
 export interface ThanksJoin { postId: string; uid: string; line: string; coins: number; publishedAt?: string; gif?: GifItem }
-export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction'
-export interface LedgerEntry { id: string; uid: string; itemTypeId: ItemTypeId; delta: number; balanceAfter: number; why: LedgerWhy; reason?: string; refType: 'post' | 'space' | 'admin'; refId: string; otherUid: string; publishedAt?: string }
+export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction' | 'season_end' | 'vault_order'
+export interface LedgerEntry { id: string; uid: string; itemTypeId: ItemTypeId; delta: number; balanceAfter: number; why: LedgerWhy; reason?: string; title?: string; historical?: boolean; refType: 'post' | 'space' | 'admin'; refId: string; otherUid: string; publishedAt?: string; orderId?: string }
 
 export interface InboxItem {
   id: string; uid: string; kind: 'reply' | 'mention' | 'thanks' | 'reactions' | 'reward' | 'trophy' | 'event' | 'group_post'
-  eventId?: string; actorUids: string[]; postId?: string; replyId?: string; trophyId?: string; text: string
+  target?: 'referral' | 'client' | 'moderation'; eventId?: string; actorUids: string[]; postId?: string; replyId?: string; trophyId?: string; text: string
   publishedAt: string; needsAction: boolean; delta?: number; itemTypeId?: ItemTypeId
 }
 export interface TrophyAward { uid: string; trophyId: string; awardedAt: string }
@@ -72,7 +120,7 @@ export interface ShippingDetails {
   neighborhood: string; city: string; region: string; phone: string; taxId: string
 }
 export interface StoreItem { id: string; name: string; price: number; ships: boolean }
-export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabel: string; price: number; status: string; placedAt: string }
+export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabel: string; price: number; status: string; placedAt: string; openingInventory?: boolean; statusLabel?: string }
 export interface SpaceSubmission {
   id: string; uid: string; name: string; link: string; picture: string; opensWith: 'bars_on' | 'bars_off'; endsAt: string | null
   permissions: SpaceDefinition['permissions']; givePerPersonMax: number; status: 'pending_review'

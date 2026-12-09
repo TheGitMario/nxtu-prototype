@@ -1,3 +1,4 @@
+import ReleaseImage from './ReleaseImage'
 import { useRef, useState } from 'react'
 import { MAX_BANNER_FILE } from '../services/visualAssets'
 import { PhotoIcon } from './icons'
@@ -18,5 +19,5 @@ export default function EventImagePicker({ value, onChange, onBusy }: { value: s
     } catch { if (id === request.current) setError('Choose a valid image under 20 megapixels.') }
     finally { if (id === request.current) onBusy(false) }
   }
-  return <div className="event-image-picker">{value ? <img src={value} alt="Event image preview" /> : <span className="event-image-placeholder"><PhotoIcon size={24}/></span>}<button type="button" onClick={() => input.current?.click()}>{value ? 'Replace image' : 'Add image'}</button>{value && <button type="button" onClick={() => { request.current++; onBusy(false); onChange(''); setError('') }}>Remove</button>}<input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Event image" className="sr-only" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} />{error && <p role="alert">{error}</p>}</div>
+  return <div className="event-image-picker">{value ? <ReleaseImage name={value} alt="Event image preview"/> : <span className="event-image-placeholder"><PhotoIcon size={24}/></span>}<button type="button" onClick={() => input.current?.click()}>{value ? 'Replace image' : 'Add image'}</button>{value && <button type="button" onClick={() => { request.current++; onBusy(false); onChange(''); setError('') }}>Remove</button>}<input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Event image" className="sr-only" onChange={e => { void read(e.target.files?.[0]); e.target.value = '' }} />{error && <p role="alert">{error}</p>}</div>
 }

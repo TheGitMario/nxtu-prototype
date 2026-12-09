@@ -1,3 +1,4 @@
+import { isAdministrator } from '../services/permissions'
 import { publicAssetUrl } from '../services/publicAssetUrl'
 import { MediaPickerTrigger } from './GifPicker'
 import { GifPreview } from './GifAttachment'
@@ -46,7 +47,7 @@ const label = 'font-label text-[10px] uppercase tracking-wider text-muted'
 
 /** S05: add-ons share a scrollable body; submit and the scheduling clock stay in the sheet footer. */
 export default function Composer({ viewer, people, profiles, groups, items, held, returnFocus, onClose, onSend, initialThanksUid, initialGroupId, initialPost, initialSchedule, editingScheduled, onSaveDraft, draft, onDraftChange }: ComposerProps) {
-  const isAdmin = viewer.roles.includes('admin')
+  const isAdmin = isAdministrator(viewer)
   const myGroups = groups.filter(group => group.memberUids.includes(viewer.uid) && group.status !== 'closed')
   const [kind, setKind] = useState<Kind>(draft?.kind ?? (initialPost ? (initialPost.type === 'plain' ? 'none' : initialPost.type as Kind) : initialThanksUid ? 'thanks' : 'none'))
   const [text, setText] = useState(draft?.text ?? initialPost?.body.replace(/@\{([^}]+)\}/g, (token,uid)=>{const person=people.find(p=>p.uid===uid);return person?`@${person.displayName}`:token}) ?? '')

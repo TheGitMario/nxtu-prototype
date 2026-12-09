@@ -5,8 +5,14 @@ const portraitKeys = new Set([
   'liam', 'nadia-benali', 'viktor', 'mei-ling', 'lucas', 'ananya', 'samir', 'freja', 'gabe',
 ])
 
+const portraits: Record<string,string> = {
+  lucia:'persona-lucia-martin', nadia:'persona-nadia-khan', rafa:'persona-rafa-alves',
+  teo:'persona-teo-benitez', kwame:'persona-kwame-owusu', priya:'persona-priya-rao',
+  ana:'persona-ana-silva', eugenia:'persona-eugenia-sosa', diego:'persona-diego-ibarra', mateo:'persona-mateo-alvarez',
+}
+
 export function avatarAssetFor(uid: string): string | null {
   if (!uid.startsWith('demo-')) return null
   const key = uid.slice(5)
-  return portraitKeys.has(key) ? `/art/avatars/${key}.webp` : null
+  return Object.hasOwn(portraits,key) ? portraits[key] : portraitKeys.has(key) ? `/art/avatars/${key}.webp` : null
 }

@@ -302,7 +302,8 @@ function LandingFooter() {
   </footer>
 }
 
-export default function LandingPage({ onSignIn, view, prototypeBar }: {
+export default function LandingPage({ onSignIn, view, prototypeBar, onCandidateLink }: {
+  onCandidateLink?(email: string): void
   onSignIn(): void
   view: PreviewViewport
   prototypeBar: ReactNode
@@ -338,14 +339,14 @@ export default function LandingPage({ onSignIn, view, prototypeBar }: {
           <h2 id="ways-heading" data-reveal><Lines lines={['Your next chapter', 'starts here.']} /></h2>
           <div className="doors">
             <article className="door member-door" data-reveal>
-              <h3>I’m an X-Teamer</h3><p>Sign in to find the feed, the Vault, your trophies and your people.</p>
+              <h3>I’m an X-Teamer</h3><p>Sign in to find the feed, the Vault, your achievements and your people.</p>
               <button className="key-button white-button" type="button" onClick={onSignIn}>Sign in <Arrow /></button>
             </article>
             <article className="door" data-reveal>
               <h3>I want to join</h3><p>Find your next engineering role with X-Team.</p>
               <ExternalLink className="key-button outline-button" href={rolesUrl}>Open Roles <Arrow /></ExternalLink>
             </article>
-            <CandidateEmailForm />
+            <CandidateEmailForm onRequest={onCandidateLink} />
           </div>
         </section>
       </main>

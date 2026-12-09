@@ -5,10 +5,10 @@ import { createEvent } from '../src/services/community.ts'
 import { mockData } from '../src/mock/mockData.ts'
 
 test('event artwork resolves presets and fictional image metadata to valid bundled sources', () => {
-  for (const image of ['preset:pixel','https://art.example/event.jpg','https://real.invalid/image.png','javascript:bad']) assert.equal(eventArtwork({image,kind:'official'}),'/art/reference-live.jpg')
-  assert.equal(eventArtwork({image:'preset:pixel',kind:'group'}),'/art/reference-arena.jpg')
-  assert.equal(eventArtwork({kind:'official',spaceId:'vault'}),'/art/xmas-door.jpg')
-  assert.equal(eventArtwork({image:'/art/reference-forest.jpg',kind:'official'}),'/art/reference-forest.jpg')
+  for (const image of ['preset:pixel','https://art.example/event.jpg','https://real.invalid/image.png','javascript:bad']) assert.equal(eventArtwork({image,kind:'official'}),'event-pixel-clock-room')
+  assert.equal(eventArtwork({image:'preset:pixel',kind:'group'}),'event-pixel-tower-room')
+  assert.equal(eventArtwork({kind:'official',spaceId:'vault'}),'event-road-to-xmas-door')
+  assert.equal(eventArtwork({image:'/art/reference-forest.jpg',kind:'official'}),'space-xforest-cover')
 })
 test('compact event times retain local date rollover, UTC and actual duration', () => {
   const lines=eventTimeLines({startsAt:'2026-12-04T01:00:00Z',endsAt:'2026-12-04T02:30:00Z'},'America/Sao_Paulo')

@@ -6,7 +6,7 @@ import ShippingForm from './ShippingForm'
 import Sheet from './Sheet'
 
 export default function SantaShippingSheet({ world, state, viewer, opener, onClose, onSave }: {
-  world: SocialWorld; state: SocialState; viewer: Person; opener: HTMLElement
+  world: SocialWorld; state: SocialState; viewer: Person; opener: HTMLElement | null
   onClose(): void; onSave(details: ShippingDetails): string | null
 }) {
   const [editing, setEditing] = useState(false)

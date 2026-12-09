@@ -13,7 +13,7 @@ const errors = {
 
 type RequestState = 'idle' | 'sending' | 'sent' | keyof typeof errors
 
-export default function CandidateEmailForm({ renew = false }: { renew?: boolean }) {
+export default function CandidateEmailForm({ renew = false, onRequest }: { renew?: boolean; onRequest?(email: string): void }) {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<RequestState>('idle')
   const [resendAt, setResendAt] = useState(0)
@@ -65,6 +65,7 @@ export default function CandidateEmailForm({ renew = false }: { renew?: boolean 
     // The public preview uses the same completion path for every address.
     pending.current = window.setTimeout(() => {
       pending.current = undefined
+      onRequest?.(normalized)
       setSeconds(resendWait / 1000)
       setResendAt(Date.now() + resendWait)
       setState('sent')

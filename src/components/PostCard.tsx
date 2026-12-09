@@ -1,3 +1,6 @@
+import { ReportNavigation } from './reportNavigation'
+import { postUrl } from '../services/routes'
+import { isAdministrator } from '../services/permissions'
 import { publicAssetUrl } from '../services/publicAssetUrl'
 import GifAttachment from './GifAttachment'
 import PostMenu from './PostMenu'
@@ -56,7 +59,7 @@ export default function PostCard(props: PostCardProps) {
   const readOnly = !!group && isClosed(group)
   const lock = post.lock ? lockState(post.lock, balance, canes) : null
   const locked = lock !== null && !lock.open
-  const isAdmin = viewer.roles.includes('admin')
+  const isAdmin = isAdministrator(viewer)
   const isOwn = post.authorUid === viewer.uid
   const bodyRef = useRef<HTMLParagraphElement>(null)
   const { pulse: votePulse, play: playVote } = useReactionBurst(320)
@@ -90,13 +93,14 @@ export default function PostCard(props: PostCardProps) {
 
   const copyLink = async () => {
     setMenuOpen(false)
-    try { await navigator.clipboard.writeText(`https://nxtu.demo.invalid/p/${post.id}`); onNotice('Link copied. It is a demo link and goes nowhere.') }
+    try { await navigator.clipboard.writeText(postUrl(window.location.origin, import.meta.env.BASE_URL, post.id)); onNotice('Link copied.') }
     catch { onNotice('Could not copy here. The link would be a demo link anyway.') }
   }
+  const reportPost = useContext(ReportNavigation)
   const menuItems: { label: string; run?: () => void }[] = [
     { label: 'Copy link', run: copyLink },
     { label: 'Hide this post', run: () => { setMenuOpen(false); onHide(post.id); onNotice('Post hidden from your feed. Reset demo brings it back.') } },
-    { label: 'Report...', run: () => { setMenuOpen(false); onNotice('Report sent (simulated). Only admins see reports.') } },
+    { label: 'Report...', run: () => { setMenuOpen(false); reportPost(post, menuRef.current?.querySelector('button') ?? document.activeElement as HTMLElement) } },
     ...(group && props.onRemove && (isAdmin || [group.managerUid,...(group.managerUids??[])].includes(viewer.uid)) ? [{ label: 'Remove from group', run: () => { setMenuOpen(false); props.onRemove?.() } }] : []),
     ...(isOwn ? [{ label: 'Edit' }, { label: 'Delete' }] : []),
     ...(isAdmin ? [...(post.type === 'challenge' && !post.reward ? [{ label: 'Add a reward', run: onReward?()=>{setMenuOpen(false);onReward(post.id,document.querySelector<HTMLButtonElement>(`[data-post-menu="${post.id}"]`)??document.activeElement as HTMLElement)}:undefined }] : []), ...(post.lock ? [] : [{ label: 'Lock it' }]), { label: 'Put in the banner' }, { label: 'Remove post' }] : []),

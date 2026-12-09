@@ -23,7 +23,7 @@ export const fictionalRoster = [
     "roleTitle": "Senior Product Designer",
     "city": "Stockholm",
     "timeZone": "Europe/Stockholm",
-    "house": "Lumen",
+    "house": "Quantum",
     "helpsWith": [
       "Design Systems",
       "Figma",
@@ -37,7 +37,7 @@ export const fictionalRoster = [
     "roleTitle": "Platform Engineer",
     "city": "Tokyo",
     "timeZone": "Asia/Tokyo",
-    "house": "Pulse",
+    "house": "Chronos",
     "helpsWith": [
       "Kubernetes",
       "Terraform",
@@ -65,7 +65,7 @@ export const fictionalRoster = [
     "roleTitle": "Frontend Engineer",
     "city": "Milan",
     "timeZone": "Europe/Rome",
-    "house": "Lumen",
+    "house": "Quantum",
     "helpsWith": [
       "React",
       "TypeScript",
@@ -93,7 +93,7 @@ export const fictionalRoster = [
     "roleTitle": "QA Automation Lead",
     "city": "Prague",
     "timeZone": "Europe/Prague",
-    "house": "Pulse",
+    "house": "Chronos",
     "helpsWith": [
       "Playwright",
       "Cypress",
@@ -135,7 +135,7 @@ export const fictionalRoster = [
     "roleTitle": "Full-Stack Developer",
     "city": "Dublin",
     "timeZone": "Europe/Dublin",
-    "house": "Lumen",
+    "house": "Quantum",
     "helpsWith": [
       "Next.js",
       "GraphQL",
@@ -149,7 +149,7 @@ export const fictionalRoster = [
     "roleTitle": "UX Researcher",
     "city": "Casablanca",
     "timeZone": "Africa/Casablanca",
-    "house": "Pulse",
+    "house": "Chronos",
     "helpsWith": [
       "User Interviews",
       "Prototyping",
@@ -191,7 +191,7 @@ export const fictionalRoster = [
     "roleTitle": "Senior Android Engineer",
     "city": "São Paulo",
     "timeZone": "America/Sao_Paulo",
-    "house": "Lumen",
+    "house": "Quantum",
     "helpsWith": [
       "Kotlin",
       "Jetpack Compose",
@@ -205,7 +205,7 @@ export const fictionalRoster = [
     "roleTitle": "Technical Writer",
     "city": "Bengaluru",
     "timeZone": "Asia/Kolkata",
-    "house": "Pulse",
+    "house": "Chronos",
     "helpsWith": [
       "API Docs",
       "Markdown",
@@ -233,7 +233,7 @@ export const fictionalRoster = [
     "roleTitle": "Creative Technologist",
     "city": "Copenhagen",
     "timeZone": "Europe/Copenhagen",
-    "house": "Lumen",
+    "house": "Quantum",
     "helpsWith": [
       "WebGL",
       "Three.js",
@@ -247,7 +247,7 @@ export const fictionalRoster = [
     "roleTitle": "Site Reliability Engineer",
     "city": "Kraków",
     "timeZone": "Europe/Warsaw",
-    "house": "Pulse",
+    "house": "Chronos",
     "helpsWith": [
       "Observability",
       "Grafana",
@@ -261,14 +261,29 @@ export const people: Person[] = [
   ['lucia', 'Lucía Martín'], ['nadia', 'Nadia Khan'], ['rafa', 'Rafa Alves'],
   ['teo', 'Teo Benítez'], ['kwame', 'Kwame Owusu'], ['priya', 'Priya Rao'],
   ['ana', 'Ana Silva'], ['eugenia', 'Eugenia Sosa'], ['diego', 'Diego Ibarra'], ['vault', 'Vault Demo'],
-].map(([key, displayName]) => ({ uid: `demo-${key}`, displayName,
-  roles: key === 'ana' ? ['admin'] : key === 'vault' ? ['vault_team'] : key === 'priya' ? ['member', 'space_maker'] : ['member'],
+].map<Person>(([key, displayName]) => ({ uid: `demo-${key}`, displayName,
+  accountType: 'member',
+  grants: key === 'ana' ? [{ kind: 'admin', superadmin: true }] : key === 'vault' ? [{ kind: 'vault_team' }]
+    : key === 'rafa' ? [{ kind: 'wizard', spaceIds: ['vault', 'xforest'] }] : key === 'diego' ? [{ kind: 'recruiter' }] : [],
   newcomer: key === 'eugenia', groupManager: key === 'kwame', avatarAssetId: avatarAssetFor(`demo-${key}`) }))
-people.push(...fictionalRoster.map(p => ({ uid: `demo-${p.key}`, displayName: p.displayName, roles: ['member'] as Person['roles'], newcomer: false, groupManager: false, avatarAssetId: avatarAssetFor(`demo-${p.key}`) })))
+people.push(...fictionalRoster.map(p => ({ uid: `demo-${p.key}`, displayName: p.displayName, accountType: 'member' as const, grants: [], newcomer: false, groupManager: false, avatarAssetId: avatarAssetFor(`demo-${p.key}`) })))
 // One fictional pairing for the Secret Santa shipping preview.
 export const santaShippingAssignment = { recipientUid:'demo-lucia', santaUid:'demo-priya', organizerUid:'demo-ana' }
+export const spaceMaker: Person = {
+  uid: 'demo-space-maker', displayName: 'Space Maker', accountType: 'member',
+  grants: [{ kind: 'space_maker', sandboxId: 'demo-sandbox' }], newcomer: false, groupManager: false, avatarAssetId: null,
+}
+export const publicVisitor: Person = {
+  uid: 'public-visitor', displayName: 'Public Visitor', accountType: 'visitor',
+  grants: [], newcomer: false, groupManager: false, avatarAssetId: null,
+}
+export const demoCandidate: Person = {
+  uid: 'demo-candidate-lena', displayName: 'Lena Hoffmann', accountType: 'candidate',
+  grants: [], newcomer: false, groupManager: false, avatarAssetId: null,
+}
 export const previewPersonas: Record<PreviewRole, string> = {
-  Newcomer: 'demo-eugenia', Member: 'demo-lucia', 'Space Maker': 'demo-priya', Admin: 'demo-ana',
+  'Public Visitor': publicVisitor.uid, Member: 'demo-lucia', Newcomer: 'demo-eugenia',
+  Wizard: 'demo-rafa', Recruiter: 'demo-diego', 'Vault team': 'demo-vault', Candidate: demoCandidate.uid, 'Space Maker': spaceMaker.uid, Admin: 'demo-ana',
 }
 export const startingBalances: Record<string, Balance> = Object.fromEntries(people.map(person => [person.uid, {
   xcoin: person.uid === 'demo-lucia' ? 1550 : person.uid === 'demo-rafa' ? 1000 : 500,
@@ -276,12 +291,12 @@ export const startingBalances: Record<string, Balance> = Object.fromEntries(peop
 }]))
 export const itemTypes: ItemDefinition[] = [
   { id: 'xcoin', icon: 'preset:coin', name: 'X-Coins', showInTopBar: true },
-  { id: 'candy_cane', icon: 'preset:cane', name: 'Candy canes', showInTopBar: true },
+  { id: 'candy_cane', icon: 'preset:cane', name: 'Candy canes', showInTopBar: true, type: 'coins', season: 'S13', endsAt: '2027-01-01T00:00:00Z' },
   { id: 'arena_token', icon: 'preset:arena', name: 'Arena tokens', showInTopBar: false },
 ]
 export const storeItems = [
   { id: 'hoodie', name: 'XLBL hoodie', price: 1200, ships: true },
-  { id: 'tee', name: 'X-Team tee', price: 600, ships: true },
+  { id: 'tee', name: 'XLBL tee', price: 600, ships: true },
   { id: 'cap', name: 'Cap', price: 500, ships: true },
   { id: 'mug', name: 'Mug', price: 400, ships: true },
   { id: 'socks', name: 'Socks', price: 300, ships: true },
@@ -295,7 +310,7 @@ export const spaces: SpaceDefinition[] = [
   ...['X-Academy', 'Secret Santa 2026', 'Arena S13', 'XHQ Live'].map((name, i) => ({ id: `standin-${i}`, name, opensWith: 'bars_on' as const, available: false, reviewed: false, permissions: { whoIsLooking: false, items: false, postInHome: false }, givePerPersonMax: 0, endsAt: null })),
 ]
 // Invented starting forest; totals are always computed from these House counts.
-export const forest = { Ember: 5, Tidal: 3, Grove: 2, Lumen: 2 }
+export const forest = { Tachyon:5, Chronos:3, Forge:2, Quantum:2 }
 export const treePrice = 200
 export const newcomerSteps = [
   { key: 'profile', label: 'Make your card', line: 'Add a photo and what you can help with.', trigger: 'profile_photo_and_help_tag' },
@@ -311,26 +326,35 @@ export const trophies: Trophy[] = [
   ...[1,10,25].map(n => ({ id: `challenge-${n}`, name: n === 1 ? 'First challenge' : `${n} challenges taken`, value: 'kmf' as const, kind: 'automatic' as const, metric: 'challenges_taken', threshold: n })),
   { id: 'events-5', name: '5 events attended', value: 'kmf', kind: 'automatic', metric: 'events_attended', threshold: 5 },
   { id: 'lisbon-2026', name: 'Lisbon Outpost 2026', value: 'was_there', kind: 'given', metric: null, threshold: null },
+  ...[
+    ['arena-s12','Arena S12 · second place'], ['idol-2026','The Idol 2026 · finalist'],
+    ['xsummit-2022','X-Summit 2022'], ['xsummit-2026','X-Summit 2026'],
+    ...[1,2,3,4,5].map(year => [`anniversary-${year}`,`Year ${year} as a member`]),
+    ['outpost-bronze','Outpost Bronze'], ['outpost-silver','Outpost Silver'],
+  ].map(([id,name]) => ({ id, name, value:'was_there' as const, kind:'given' as const, metric:null, threshold:null })),
 ]
 export const trophyAwards: Record<string, string[]> = {
-  'demo-lucia': ['received-10', 'given-1', 'challenge-1'],
+  'demo-lucia': ['received-10', 'given-1', 'challenge-1','xsummit-2026','anniversary-1','anniversary-2','anniversary-3','anniversary-4','anniversary-5'],
   'demo-nadia': ['received-10', 'received-25', 'given-1', 'challenge-1', 'challenge-10'],
 }
-export const counters: Record<string, Record<string, number>> = {
-  'demo-lucia': { thanksReceived: 23, thanksGiven: 1, challengesTaken: 9, eventsAttended: 0 },
-  'demo-nadia': { thanksReceived: 48, thanksGiven: 31, challengesTaken: 10, eventsAttended: 0 },
+for (const person of people.filter(person => person.uid !== 'demo-lucia').slice(0,22)) {
+  trophyAwards[person.uid] = [...(trophyAwards[person.uid] ?? []),'lisbon-2026']
 }
-export const orders = [{ id: 'demo-order-hoodie', uid: 'demo-lucia', spaceId: 'vault', itemLabel: 'XLBL hoodie', price: 1200, status: 'shipped', placedAt: '2026-11-28T12:00:00Z' }]
+export const counters: Record<string, Record<string, number>> = {
+  'demo-lucia': { thanksReceived: 23, thanksGiven: 1, challengesTaken: 9, eventsAttended: 0, outposts:5 },
+  'demo-nadia': { thanksReceived: 48, thanksGiven: 31, challengesTaken: 10, eventsAttended: 0, outposts:1 },
+}
+export const orders: import('../types.ts').SpaceOrder[] = [{ id: 'demo-order-tee', uid: 'demo-lucia', spaceId: 'vault', itemLabel: 'XLBL tee', price: 600, status: 'shipped', placedAt: '2026-12-02T12:00:00Z', openingInventory:true }]
 // Home feed seed (version 0.5). Invented people, groups, posts and numbers only.
 export const profiles: Profile[] = [
-  ['lucia', 'Software Engineer', 'Madrid', 'Ember'], ['nadia', 'Mobile Engineer', 'Lagos', 'Lumen'],
-  ['rafa', 'Backend Engineer', 'Porto Alegre', 'Tidal'], ['teo', 'Frontend Engineer', 'Bogotá', 'Grove'],
-  ['kwame', 'Engineering Lead', 'Accra', 'Ember'], ['priya', 'Experiences Designer', 'Pune', 'Tidal'],
-  ['ana', 'Community Admin', 'Lisbon', 'Lumen'], ['eugenia', 'Product Designer', 'Montevideo', 'Lumen'],
-  ['diego', 'QA Engineer', 'Buenos Aires', 'Grove'], ['vault', 'Vault Team', 'Lisbon', 'Grove'],
+  ['lucia', 'Senior React Native Developer', 'Madrid', 'Tachyon'], ['nadia', 'Mobile Engineer', 'Lagos', 'Quantum'],
+  ['rafa', 'Backend Engineer', 'Porto Alegre', 'Chronos'], ['teo', 'Frontend Engineer', 'Bogotá', 'Forge'],
+  ['kwame', 'Engineering Lead', 'Accra', 'Tachyon'], ['priya', 'Experiences Designer', 'Pune', 'Chronos'],
+  ['ana', 'Community Admin', 'Lisbon', 'Quantum'], ['eugenia', 'Product Designer', 'Montevideo', 'Quantum'],
+  ['diego', 'QA Engineer', 'Buenos Aires', 'Forge'], ['vault', 'Vault Team', 'Lisbon', 'Forge'],
 ].map(([key, roleTitle, city, house], index) => ({ uid: `demo-${key}`, roleTitle, city, house,
   timeZone: ['Europe/Madrid', 'Africa/Lagos', 'America/Sao_Paulo', 'America/Bogota', 'Africa/Accra', 'Asia/Kolkata', 'Europe/Lisbon', 'America/Montevideo', 'America/Argentina/Buenos_Aires', 'Europe/Lisbon'][index],
-  xteamerSince: index === 7 ? '2026-12-01' : `202${index % 4 + 1}-03-01`,
+  xteamerSince: key === 'lucia' ? '2021-03-15' : key === 'nadia' ? '2019-08-15' : index === 7 ? '2026-12-01' : `202${index % 4 + 1}-03-01`,
   helpsWith: [['TypeScript', 'React'], ['Mobile', 'Build pipelines'], ['APIs', 'PostgreSQL'], ['React', 'CSS'], ['Mentoring', 'Architecture'], ['Pixel art', 'Community games'], ['Community', 'Events'], ['Product design', 'Accessibility'], ['Testing', 'Automation'], ['Vault orders']][index],
   into: [['Football', 'Drawing'], ['Coffee', 'Reading'], ['Football', 'Cooking'], ['Reading', 'Drawing'], ['Football', 'Coffee'], ['Drawing', 'Hiking'], ['Coffee', 'Hiking'], ['Drawing', 'Reading'], ['Football', 'Pixel art'], ['Coffee']][index],
 }))
@@ -443,9 +467,9 @@ export const seedReactions: Record<string, Record<string, string[]>> = {
   'demo-lucia': { p01: ['high_five'], p10: ['check'], r01: ['high_five'], r07: ['check'] },
 }
 export const banners: Banner[] = [
-  { id: 'b1', image: '/art/xmas-door.jpg', target: { kind: 'post', value: 'p02' }, order: 1, title: 'Road to X-MAS is open', line: 'Door 3 is live. Candy canes unlock the secret ones.', buttonText: 'Open Door 3', buttonColor: 'white', tone: 'ink', dotTone: 'light', lastEditedByUid: 'demo-ana', lastEditedAt: '2026-12-02T16:40:00Z' },
+  { id: 'b1', image: 'event-road-to-xmas-door', target: { kind: 'post', value: 'p02' }, order: 1, title: 'Road to X-MAS is open', line: 'Door 3 is live. Candy canes unlock the secret ones.', buttonText: 'Open Door 3', buttonColor: 'white', tone: 'ink', dotTone: 'light', lastEditedByUid: 'demo-ana', lastEditedAt: '2026-12-02T16:40:00Z' },
   { id: 'b2', image: '/art/watchman-tabs.jpg', target: { kind: 'link', value: 'https://nxtu.example/beta' }, order: 2, title: 'NXTU beta test', line: 'Be one of the first to try the new community.', buttonText: 'Join the beta', buttonColor: 'black', tone: 'gold', dotTone: 'dark', lastEditedByUid: 'demo-ana', lastEditedAt: '2026-12-01T10:05:00Z' },
-  { id: 'b3', image: '/art/watchman-original.png', eventId: 'e1', order: 3, title: 'New at X-Team call', line: 'Friday, 15:00 UTC. Say hi to this month’s joiners.', buttonText: 'See the event', buttonColor: 'black', tone: 'light', dotTone: 'dark', lastEditedByUid: 'demo-ana', lastEditedAt: '2026-11-30T09:20:00Z' },
+  { id: 'b3', image: 'event-new-at-x-team', eventId: 'e1', order: 3, title: 'New at X-Team call', line: 'Friday, 15:00 UTC. Say hi to this month’s joiners.', buttonText: 'See the event', buttonColor: 'black', tone: 'light', dotTone: 'dark', lastEditedByUid: 'demo-ana', lastEditedAt: '2026-11-30T09:20:00Z' },
 ]
 // Fictional event fixtures. Counts are computed from these fictional attendee IDs plus live RSVPs.
 export const upNext: CalendarEvent[] = [
@@ -482,7 +506,7 @@ export const defaultPreferences: Preferences = { buddyVolunteer: false, allEvent
 export const seededPreferences: Record<string, Preferences> = Object.fromEntries(fictionalRoster.map(p => [`demo-${p.key}`, { ...defaultPreferences, buddyVolunteer: p.buddyVolunteer }]))
 // Fictional pending metadata only. Approval creates a directory stand-in, never loads code.
 export const spaceSubmissions: SpaceSubmission[] = [
- { id: 'submission-seed-1', uid: 'demo-priya', name: 'Orbit Arcade', link: 'https://orbit.example/app', picture: 'https://orbit.example/cover.png', opensWith: 'bars_off', endsAt: null, permissions: { whoIsLooking: true, items: true, postInHome: false }, givePerPersonMax: 5, status: 'pending_review' },
+ { id: 'submission-seed-1', uid: spaceMaker.uid, name: 'Orbit Arcade', link: 'https://orbit.example/app', picture: 'https://orbit.example/cover.png', opensWith: 'bars_off', endsAt: null, permissions: { whoIsLooking: true, items: true, postInHome: false }, givePerPersonMax: 5, status: 'pending_review' },
  { id: 'submission-seed-2', uid: 'demo-ana', name: 'Campfire Stories', link: 'https://campfire.example/app', picture: 'https://campfire.example/cover.png', opensWith: 'bars_on', endsAt: null, permissions: { whoIsLooking: true, items: false, postInHome: false }, givePerPersonMax: 0, status: 'pending_review' },
 ]
 export const mockData = { schemaVersion: 1, fictional: true, seededPreferences, spaceSubmissions, forest, treePrice, defaultPreferences, inbox, seedTrophyAwards, people, profiles, startingBalances, itemTypes, storeItems, quickLinks, spaces, newcomer, trophies, trophyAwards, counters, orders, groups, posts, incomingPosts, replies, thanksJoins, seedReactions, banners, upNext }

@@ -1,3 +1,4 @@
+import { isAdministrator } from '../services/permissions'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { Balance, Banner, Person, Post, PostFilter } from '../types.ts'
 import type { DemoData } from '../mock/mockData.ts'
@@ -19,13 +20,13 @@ interface HomeProps {
   onOpenThread(postId: string, opener: HTMLElement | null): void; onSayThanks(postId: string, opener: HTMLElement | null): void
   onTakeChallenge(postId: string, opener: HTMLElement | null): void; onAutoAction(postId: string, opener: HTMLElement | null): void
   onReaction(postId: string, key: string): void; onVote(postId: string, option: number): void; onHide(postId: string): void
-  onShowIncoming(): void; onToggleNewcomer(): void
+  onShowIncoming(): void; onToggleNewcomer(): void; onWelcome(): void
   banners: Banner[]; postedTick: number; onCompose(opener: HTMLElement | null): void
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
 export default function Home(props: HomeProps) {
-  const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, newcomerOpen, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, onToggleNewcomer, banners, postedTick, onCompose } = props
+  const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, newcomerOpen, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, onToggleNewcomer, onWelcome, banners, postedTick, onCompose } = props
   const active = props.active !== false
   const heading = useRef<HTMLHeadingElement>(null)
   const feed = useRef<HTMLDivElement>(null)
@@ -42,7 +43,7 @@ export default function Home(props: HomeProps) {
   if (seenTick !== postedTick) { setSeenTick(postedTick); setFilter('All') }
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 5000); return () => clearTimeout(timer) }, [notice])
 
-  const everything = [...social.posts, ...(incomingShown ? [...data.incomingPosts, ...data.posts] : data.posts)]
+  const everything = [...social.posts.filter(post => !social.removedByModeration?.includes(post.id)), ...(incomingShown ? [...data.incomingPosts, ...data.posts] : data.posts)]
   const visible = visiblePosts(everything, data.groups, viewer.uid, hidden)
   const shown = applyFilter(visible, filter)
   const { fresh, older } = splitCaughtUp(shown)
@@ -101,8 +102,8 @@ export default function Home(props: HomeProps) {
       <button type="button" aria-label="Write a post" onClick={event => onCompose(event.currentTarget)} className="composer-prompt min-w-0 flex-1 bg-page px-3 py-3 text-left text-sm text-muted">What’s on your mind?</button>
       <button type="button" onClick={event => onCompose(event.currentTarget)} className="primary-button shrink-0 px-4 py-3 text-sm font-semibold">+ Post</button>
     </section>
-    {showNewcomer && <NewcomerCard person={viewer} profile={data.profiles.find(item => item.uid === viewer.uid)} buddy={buddy} steps={data.newcomer.steps} open={newcomerOpen} onToggle={onToggleNewcomer} />}
-    <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={viewer.roles.includes('admin')} people={data.people} onNotice={setNotice} />
+    {showNewcomer && <NewcomerCard person={viewer} profile={data.profiles.find(item => item.uid === viewer.uid)} buddy={buddy} steps={data.newcomer.steps} open={newcomerOpen} onToggle={onToggleNewcomer} onWelcome={onWelcome} />}
+    <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={isAdministrator(viewer)} people={data.people} onNotice={setNotice} />
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">
       {POST_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}

@@ -9,9 +9,10 @@ export default function IncomingPostsNotice({ posts, people, onJump }: {
   onJump(): void
 }) {
   const authors = [...new Set(posts.map(post => post.type === 'auto' || !post.authorUid ? 'nxtu' : post.authorUid))].slice(0, 3)
+  const authorNames = authors.map(uid => uid === 'nxtu' ? 'NXTU' : people.find(person => person.uid===uid)?.displayName).filter(Boolean).join(', ')
   return (
     <div className="incoming-pill">
-      <button type="button" className="key incoming-posts-key" aria-label="Jump to new posts" onClick={onJump}>
+      <button type="button" className="key incoming-posts-key" aria-label="Jump to new posts" aria-describedby="incoming-post-authors" onClick={onJump}>
         <ArrowUpIcon size={17} />
         <span className="incoming-avatars" aria-hidden="true">
           {authors.map(uid => uid === 'nxtu' ? (
@@ -24,6 +25,7 @@ export default function IncomingPostsNotice({ posts, people, onJump }: {
           ))}
         </span>
       </button>
+      <span id="incoming-post-authors" className="sr-only">New posts from {authorNames}.</span>
     </div>
   )
 }

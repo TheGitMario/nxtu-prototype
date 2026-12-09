@@ -50,14 +50,14 @@ test('thanks notifications include zero-coin thanks and joins, retries never dup
   const joined = must(joinThanks(world, retry.state, { requestId: 'join', postId: sent.data.ref, uid: ana.uid, line: 'Me too', coins: 0 }))
   assert.equal(inboxFor(world, joined.state, lucia).filter(row => row.postId === sent.data.ref).length, 2)
   assert.equal(ledgerFor(joined.state, lucia, lucia.uid).length, 1)
-  assert.equal(ledgerFor(joined.state, ana, lucia.uid).length, 0)
+  assert.equal(ledgerFor(joined.state, ana, lucia.uid).length, 1)
   assert.equal(balanceFor(world, joined.state, lucia.uid).xcoin, 1570)
   assert.equal(profileCounters(world, joined.state, lucia.uid).thanksReceived, 25)
 })
 test('threshold trophies unlock once with stable date and Inbox row, seeded counts stay intact', () => {
   let state = emptySocial()
-  assert.equal(awardsFor(world, state, lucia.uid).length, 3)
-  assert.equal(awardsFor(world, state, nadia.uid).length, 5)
+  assert.equal(awardsFor(world, state, lucia.uid).length, 9)
+  assert.equal(awardsFor(world, state, nadia.uid).length, 6)
   state = must(takeChallenge(world, state, { requestId: 'take', uid: lucia.uid, postId: 'p02', text: 'My desk has a festive lamp', photo: true })).state
   state = syncTrophyAwards(world, state)
   assert.equal(profileCounters(world, state, lucia.uid).challengesTaken, 10)
@@ -66,7 +66,7 @@ test('threshold trophies unlock once with stable date and Inbox row, seeded coun
   state = syncTrophyAwards(world, { ...state, seq: state.seq + 10 })
   assert.deepEqual(awardsFor(world, state, lucia.uid).find(item => item.trophyId === award.trophyId), award)
   assert.equal(inboxFor(world, state, lucia).filter(row => row.trophyId === award.trophyId).length, 1)
-  assert.equal(awardsFor(world, state, nadia.uid).length, 5)
+  assert.equal(awardsFor(world, state, nadia.uid).length, 6)
 })
 test('any-item reward creates one ledger line and Inbox heads-up naming its item', () => {
   const post = must(createPost(world, emptySocial(), input({ viewer: ana, addOn: { kind: 'challenge', template: 'Two words', photoRequired: false, minWords: 2, maxWords: null, replies: 'public', endsAt: null, reward: { itemTypeId: 'candy_cane', amountEach: 2, maxPeople: 1 } } })))

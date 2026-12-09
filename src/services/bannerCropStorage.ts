@@ -1,5 +1,5 @@
 import type { Banner, BannerFocalPoint } from '../types.ts'
-import { bannerArtwork, bannerImage, validBannerFocal } from './visualAssets.ts'
+import { bannerArtwork, bannerImage, validBannerFocal, validBannerImage } from './visualAssets.ts'
 
 export const BANNER_CROPS_KEY = 'nxtu-banner-crops-v1'
 
@@ -17,10 +17,10 @@ export function readBannerCrops(storage?: Pick<CropStorage, 'getItem'>): SavedCr
     if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {}
     const crops: [string, SavedCrop][] = []
     for (const [id, crop] of Object.entries(stored)) {
-      if (!crop || typeof crop !== 'object' || !bannerArtwork.some(art => art.value === crop.image)) continue
+      if (!crop || typeof crop !== 'object' || typeof crop.image !== 'string' || !validBannerImage(crop.image) || !bannerArtwork.some(art => art.value === bannerImage(crop.image))) continue
       const mobileFocal = validBannerFocal(crop.mobileFocal) ? crop.mobileFocal : undefined
       const desktopFocal = validBannerFocal(crop.desktopFocal) ? crop.desktopFocal : undefined
-      if (mobileFocal || desktopFocal) crops.push([id, { image: crop.image, mobileFocal, desktopFocal }])
+      if (mobileFocal || desktopFocal) crops.push([id, { image: bannerImage(crop.image), mobileFocal, desktopFocal }])
     }
     return Object.fromEntries(crops)
   } catch {

@@ -6,9 +6,9 @@ import { firstName } from '../services/feedLogic.ts'
 import { CheckIcon, ChevronIcon } from './icons.tsx'
 
 export interface NewcomerStep { key: string; label: string; line: string; doneAt: string | null }
-interface NewcomerProps { person: Person; profile: Profile | undefined; buddy: Person | undefined; steps: NewcomerStep[]; open: boolean; onToggle(): void }
+interface NewcomerProps { person: Person; profile: Profile | undefined; buddy: Person | undefined; steps: NewcomerStep[]; open: boolean; onToggle(): void; onWelcome():void }
 /** Day one: full welcome card above the banner. After that: a one-line strip. Only the newcomer sees it. */
-export default function NewcomerCard({ person, profile, buddy, steps, open, onToggle }: NewcomerProps) {
+export default function NewcomerCard({ person, profile, buddy, steps, open, onToggle, onWelcome }: NewcomerProps) {
   const [slackNote, setSlackNote] = useState(false)
   const done = steps.filter(step => step.doneAt).length
   if (done === steps.length) return null
@@ -32,7 +32,7 @@ export default function NewcomerCard({ person, profile, buddy, steps, open, onTo
           <p className="text-[13px] text-muted">{step.line.replace('{House}', profile?.house ?? 'your House')}</p></div>
       </li>)}
     </ol>
-    <p className="mt-3 text-xs text-muted">Demo progress preview. Steps do not update in this prototype yet.</p>
+    <button type="button" className="release-link mt-3" onClick={onWelcome}>Open your welcome card</button>
     {buddy && <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-[#26262B] p-3">
       <div className="flex min-w-0 items-center gap-3"><PersonLink uid={buddy.uid} label={`View ${buddy.displayName}’s profile`}><Avatar uid={buddy.uid} name={buddy.displayName} size={36} /></PersonLink>
         <div className="min-w-0"><p className="text-sm font-semibold"><PersonLink uid={buddy.uid}>{firstName(buddy.displayName)}</PersonLink> is your buddy</p><p className="text-[13px] text-muted">Ask them anything, any time.</p></div></div>

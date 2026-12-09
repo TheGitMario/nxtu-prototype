@@ -17,7 +17,7 @@ test('Lisbon is a real nine-person fictional group; Member starts in exactly the
  assert.equal(new Set(lisbon.memberUids).size,9);assert.equal(isClosed(lisbon),false)
  assert.ok(lisbon.memberUids.every(uid => mockData.people.some(p => p.uid === uid)))
  assert.equal(mockData.people.length,28);assert.equal(mockData.startingBalances[viewer.uid].xcoin,1550)
- const outsider = mockData.people.find(p => !lisbon.memberUids.includes(p.uid) && !p.roles.includes('admin'))!
+ const outsider = mockData.people.find(p => !lisbon.memberUids.includes(p.uid) && !p.grants.some(grant => grant.kind === 'admin'))!
  assert.equal(canReadGroup(lisbon,outsider),false);assert.equal(typeof changeGroup(mockData.people,lisbon,outsider.uid,'join'),'string')
 })
 test('X-Chuteiras and Pixel Art remain discoverable and joinable without replacing their other members', () => {

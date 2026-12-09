@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mockData } from '../src/mock/mockData.ts'
+import { mockData, spaceMaker } from '../src/mock/mockData.ts'
 import { emptySocial, requestSpaceSpend, saveShipping, shippingFor, ordersFor, giveSpaceItem, submitSpace, whoIsLooking, spaceBalance, balanceFor, joinThanks, type SocialWorld, type Outcome } from '../src/services/socialState.ts'
-const world: SocialWorld = { ...mockData, posts: [...mockData.posts, ...mockData.incomingPosts] }
-const lucia = mockData.people[0], nadia = mockData.people[1], maker = mockData.people.find(p => p.uid === 'demo-priya')!, admin = mockData.people.find(p => p.uid === 'demo-ana')!
+const world: SocialWorld = { ...mockData, people: [...mockData.people, spaceMaker], posts: [...mockData.posts, ...mockData.incomingPosts] }
+const lucia = mockData.people[0], nadia = mockData.people[1], maker = spaceMaker, admin = mockData.people.find(p => p.uid === 'demo-ana')!
 const details = { name:'Demo Recipient', addressLines:'Fiction Lane', number:'12', extras:'', neighborhood:'', city:'Demo City', region:'SP', postalCode:'01310-100', country:'BR', phone:'+55 1100000000', taxId:'529.982.247-25' }
 function must<T>(result: Outcome<T>) { assert.ok(result.ok, result.ok ? '' : result.error.message); return result }
 function error<T>(result: Outcome<T>) { assert.ok(!result.ok); return result.error.code }
@@ -73,7 +73,7 @@ test('XForest planting commits once, costs 200, tracks fictional House and share
   const input = { viewer: lucia, spaceId: 'xforest', confirmed: true, requestId: 'tree' }
   const first = must(requestSpaceSpend(world, emptySocial(), input))
   assert.equal(first.state.plantings.length, 1)
-  assert.equal(first.state.plantings[0].house, 'Ember')
+  assert.equal(first.state.plantings[0].house, 'Tachyon')
   assert.equal(first.state.orders.length, 0)
   assert.equal(first.data.balanceAfter, 1350)
   assert.equal(must(requestSpaceSpend(world, first.state, input)).state.plantings.length, 1)

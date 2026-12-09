@@ -1,3 +1,4 @@
+import ReleaseImage from './ReleaseImage'
 import { publicAssetUrl } from '../services/publicAssetUrl'
 import type { SVGProps } from 'react'
 type IconProps = SVGProps<SVGSVGElement> & { size?: number }
@@ -7,7 +8,9 @@ export const ArrowUpIcon = ({ size, ...rest }: IconProps) =>
 export const ClockIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {...rest}><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>
 export const HighFiveIcon = ({ size = 20, className = '' }: { size?: number; className?: string }) => <img src={publicAssetUrl('/art/fives-original.png')} alt="" aria-hidden="true" width={size} height={size} className={`fives-art ${className}`} style={{width:size,height:size,objectFit:'contain'}}/>
 
-export const CoinIcon = ({ size = 20, className = '' }: { size?: number; className?: string }) => <picture className={`xcoin-art ${className}`}><source media="(prefers-reduced-motion: reduce)" srcSet={publicAssetUrl('/art/xcoin-still.png')}/><img src={publicAssetUrl('/art/xcoin-original.gif')} alt="" width={size} height={size}/></picture>
+export const CoinIcon = ({ size = 20, className = '', animated = false }: { size?: number; className?: string; animated?: boolean }) =>
+  <ReleaseImage name="item-x-coin" alt="" width={size} height={size} className={`xcoin-art ${className}`}
+    animatedSrc={animated ? '/art/xcoin-original.gif' : undefined}/>
 
 export const CaneIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {...rest}><path d="M8 21V9a4 4 0 1 1 8 0" strokeWidth={3.2} /><path d="M8 18v-2M8 13v-2M10 6.5l1.2-1M14.5 5.5l1 1.3" stroke="#fff" strokeWidth={1.6} /></svg>
 export const ArenaIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {...rest}><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 12h6M12 9v6" /></svg>
@@ -29,6 +32,9 @@ export const AtIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {..
 export const KeyboardIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {...rest}><rect x="3" y="6.5" width="18" height="11" rx="2" /><path d="M7 10.5v.01M10.5 10.5v.01M14 10.5v.01M17.5 10.5v.01M8 14h8" /></svg>
 
 export const HeartIcon = ({ size, ...rest }: IconProps) => <svg {...base(size)} {...rest}><path d="M20.5 5.5a5 5 0 0 0-7 0L12 7l-1.5-1.5a5 5 0 0 0-7 7L12 21l8.5-8.5a5 5 0 0 0 0-7Z" /></svg>
+export const StarIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+export const PinIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="m9 3 7 7-2 2 1 4h-3l-4-4m0 0-4 8 8-4M8 12l-4-1 4-4Z"/></svg>
+export const SlackIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="M9 3v6M3 9h3m6 0h6m3 0v3m-6 0v6m0 3h3M3 15h6m0 3v3"/></svg>
 
 export const PersonIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
 export const PeopleIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/></svg>
@@ -52,3 +58,9 @@ export const SettingsIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {
 export const AdminIcon = ({ size, ...rest }: IconProps) =>
   <svg {...base(size)} {...rest}><path d="M12 3 4 6v5c0 4.6 3.3 8.3 8 10 4.7-1.7 8-5.4 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
 export const SignOutIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="M14 4h6v16h-6M14 12H3m4-4-4 4 4 4"/></svg>
+
+export function HandshakeIcon({ size = 20 }: { size?: number }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3 12 4-6 4 1 3-1 4 2 3 5-4 3-3 3-7-4zM7 6l-4 6m8-5-2 4 2 1 3-2 4 5"/>
+  </svg>
+}

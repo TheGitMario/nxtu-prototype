@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useScrollLock } from './useScrollLock'
 import { CloseIcon } from './icons.tsx'
 
@@ -41,7 +42,7 @@ export default function Sheet({ title, onClose, returnFocus, children, wide, act
   // Hidden detail sheets keep their content and scroll, but release keyboard control.
   // eslint-disable-next-line
   }, [active, floating])
-  return <div hidden={!active} inert={!active} className={`sheet-layer fixed inset-0 z-50 ${animated?'animated-sheet':''} ${closing?'sheet-closing':''}`}>
+  const layer = <div hidden={!active} inert={!active} className={`sheet-layer fixed inset-0 z-50 ${animated?'animated-sheet':''} ${closing?'sheet-closing':''}`}>
     <button type="button" tabIndex={-1} aria-label="Close" onClick={close} className="absolute inset-0 cursor-default sheet-backdrop bg-scrim/45" />
     <div ref={panel} role="dialog" aria-modal="true" aria-labelledby={hideHeader ? undefined : titleId} aria-label={hideHeader ? title : undefined} tabIndex={-1}
       className={`${className} ${floating?'reward-modal':''} sheet-panel absolute inset-x-0 bottom-0 max-h-[90dvh] flex flex-col overflow-hidden border-t-2 border-ink bg-card p-4 outline-none sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto ${wide ? 'sm:w-[580px]' : 'sm:w-[440px]'} sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border-2 sm:shadow-[6px_6px_0_var(--color-shadow)]`}>
@@ -60,4 +61,7 @@ export default function Sheet({ title, onClose, returnFocus, children, wide, act
       {footer ? <><div className="sheet-body min-h-0 flex-1 overflow-y-auto">{children}</div><div className="sheet-footer relative z-20 -mx-4 -mb-4 shrink-0 border-t border-line bg-card px-4 py-3">{footer}</div></> : <div className="sheet-body min-h-0 overflow-y-auto">{children}</div>}
     </div>
   </div>
+  // A transformed full page otherwise becomes the containing block for its own fixed sheets.
+  const shell = className.split(' ').includes('release-sheet') && returnFocus?.closest('.app-shell')
+  return shell ? createPortal(layer,shell) : layer
 }

@@ -1,0 +1,1372 @@
+{
+ "about": "Images for the Full release and onboarding boards (D52 to D67). Files here are new; images shared with the landing page stay in /landing/original/ and are listed under shared_from_landing.",
+ "images": [
+  {
+   "file": "space-x-academy-banner.jpg",
+   "group": "Events and Spaces",
+   "w": 848,
+   "h": 268,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "X-Academy",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Profile-Client",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Story-Phone"
+   ],
+   "web_files": [
+    "web/space-x-academy-banner@1x.webp",
+    "web/space-x-academy-banner@1x.avif",
+    "web/space-x-academy-banner@2x.webp",
+    "web/space-x-academy-banner@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-amara-thompson.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Amara Thompson, fictional persona",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Onb-Wizard"
+   ],
+   "web_files": [
+    "web/persona-amara-thompson@1x.webp",
+    "web/persona-amara-thompson@1x.avif",
+    "web/persona-amara-thompson@2x.webp",
+    "web/persona-amara-thompson@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-ana-silva.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Ana Silva, fictional persona (admin)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-Clients",
+    "FR-Admin-Economy",
+    "FR-Admin-Onboarding",
+    "FR-Admin-People",
+    "FR-Admin-Reports",
+    "FR-Admin-Spaces",
+    "FR-Fab-Pill",
+    "FR-Profile-Private",
+    "FR-Profile-Yours",
+    "FR-Recruit-Candidates",
+    "FR-Recruit-Referrals",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/persona-ana-silva@1x.webp",
+    "web/persona-ana-silva@1x.avif",
+    "web/persona-ana-silva@2x.webp",
+    "web/persona-ana-silva@2x.avif"
+   ]
+  },
+  {
+   "file": "badge-clutch.png",
+   "group": "Achievements",
+   "w": 256,
+   "h": 287,
+   "display_width_desktop": 64,
+   "focal": "50% 50%",
+   "alt": "Clutch badge (stand-in)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/badge-clutch@1x.webp",
+    "web/badge-clutch@1x.avif",
+    "web/badge-clutch@2x.webp",
+    "web/badge-clutch@2x.avif"
+   ]
+  },
+  {
+   "file": "badge-first.png",
+   "group": "Achievements",
+   "w": 256,
+   "h": 287,
+   "display_width_desktop": 64,
+   "focal": "50% 50%",
+   "alt": "First badge (stand-in)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Edit",
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/badge-first@1x.webp",
+    "web/badge-first@1x.avif",
+    "web/badge-first@2x.webp",
+    "web/badge-first@2x.avif"
+   ]
+  },
+  {
+   "file": "badge-ready.png",
+   "group": "Achievements",
+   "w": 256,
+   "h": 287,
+   "display_width_desktop": 64,
+   "focal": "50% 50%",
+   "alt": "Ready badge (stand-in)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Onb-Progress",
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/badge-ready@1x.webp",
+    "web/badge-ready@1x.avif",
+    "web/badge-ready@2x.webp",
+    "web/badge-ready@2x.avif"
+   ]
+  },
+  {
+   "file": "badge-servant-heart.png",
+   "group": "Achievements",
+   "w": 256,
+   "h": 287,
+   "display_width_desktop": 64,
+   "focal": "50% 50%",
+   "alt": "Servant heart badge (stand-in)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Story-Phone",
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/badge-servant-heart@1x.webp",
+    "web/badge-servant-heart@1x.avif",
+    "web/badge-servant-heart@2x.webp",
+    "web/badge-servant-heart@2x.avif"
+   ]
+  },
+  {
+   "file": "badge-teacher.png",
+   "group": "Achievements",
+   "w": 256,
+   "h": 287,
+   "display_width_desktop": 64,
+   "focal": "50% 50%",
+   "alt": "Teacher badge (stand-in)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/badge-teacher@1x.webp",
+    "web/badge-teacher@1x.avif",
+    "web/badge-teacher@2x.webp",
+    "web/badge-teacher@2x.avif"
+   ]
+  },
+  {
+   "file": "event-pixel-clock-room.jpg",
+   "group": "Events and Spaces",
+   "w": 960,
+   "h": 480,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "Pixel art room with a clock",
+   "pixelated": true,
+   "fictional": false,
+   "boards": [
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/event-pixel-clock-room@1x.webp",
+    "web/event-pixel-clock-room@1x.avif",
+    "web/event-pixel-clock-room@2x.webp",
+    "web/event-pixel-clock-room@2x.avif"
+   ]
+  },
+  {
+   "file": "item-x-coin.png",
+   "group": "Items",
+   "w": 200,
+   "h": 200,
+   "display_width_desktop": 48,
+   "focal": "50% 50%",
+   "alt": "X-Coin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Calendar-Desktop",
+    "FR-Fab-Pill",
+    "FR-Ledger",
+    "FR-Onb-Cases",
+    "FR-Onb-Flow",
+    "FR-Onb-Privacy",
+    "FR-Onb-Progress",
+    "FR-Onb-Wizard",
+    "FR-Profile-Client",
+    "FR-Profile-Private",
+    "FR-Profile-Yours",
+    "FR-Referrals",
+    "FR-Settings",
+    "FR-States",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone",
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/item-x-coin@1x.webp",
+    "web/item-x-coin@1x.avif",
+    "web/item-x-coin@2x.webp",
+    "web/item-x-coin@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-diego-ibarra.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Diego Ibarra, fictional persona (recruiter)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-People",
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone",
+    "FR-Fab-Pill"
+   ],
+   "web_files": [
+    "web/persona-diego-ibarra@1x.webp",
+    "web/persona-diego-ibarra@1x.avif",
+    "web/persona-diego-ibarra@2x.webp",
+    "web/persona-diego-ibarra@2x.avif"
+   ]
+  },
+  {
+   "file": "event-road-to-xmas-door.jpg",
+   "group": "Events and Spaces",
+   "w": 1200,
+   "h": 675,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "Road to X-MAS door",
+   "pixelated": true,
+   "fictional": false,
+   "boards": [
+    "FR-Calendar-Desktop"
+   ],
+   "web_files": [
+    "web/event-road-to-xmas-door@1x.webp",
+    "web/event-road-to-xmas-door@1x.avif",
+    "web/event-road-to-xmas-door@2x.webp",
+    "web/event-road-to-xmas-door@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-eugenia-sosa.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Eugenia Sosa, fictional persona (newcomer)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-People",
+    "FR-Onb-Booking",
+    "FR-Onb-Flow",
+    "FR-Onb-Progress",
+    "FR-Onb-Wizard"
+   ],
+   "web_files": [
+    "web/persona-eugenia-sosa@1x.webp",
+    "web/persona-eugenia-sosa@1x.avif",
+    "web/persona-eugenia-sosa@2x.webp",
+    "web/persona-eugenia-sosa@2x.avif"
+   ]
+  },
+  {
+   "file": "space-xforest-cover.jpg",
+   "group": "Events and Spaces",
+   "w": 800,
+   "h": 450,
+   "display_width_desktop": 480,
+   "focal": "50% 60%",
+   "alt": "XForest, pixel art forest at dusk",
+   "pixelated": true,
+   "fictional": false,
+   "boards": [
+    "FR-Admin-Spaces",
+    "FR-Calendar-Desktop",
+    "FR-Ledger",
+    "FR-Story-Edit",
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/space-xforest-cover@1x.webp",
+    "web/space-xforest-cover@1x.avif",
+    "web/space-xforest-cover@2x.webp",
+    "web/space-xforest-cover@2x.avif"
+   ]
+  },
+  {
+   "file": "event-new-at-x-team.png",
+   "group": "Events and Spaces",
+   "w": 960,
+   "h": 540,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "Pixel art hall",
+   "pixelated": true,
+   "fictional": false,
+   "boards": [
+    "FR-Calendar-Desktop",
+    "FR-Story-Desktop"
+   ],
+   "web_files": [
+    "web/event-new-at-x-team@1x.webp",
+    "web/event-new-at-x-team@1x.avif",
+    "web/event-new-at-x-team@2x.webp",
+    "web/event-new-at-x-team@2x.avif"
+   ]
+  },
+  {
+   "file": "vault-xlbl-tee-back.jpg",
+   "group": "Covers and Vault",
+   "w": 420,
+   "h": 420,
+   "display_width_desktop": 300,
+   "focal": "50% 40%",
+   "alt": "XLBL oversized tee, back print",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Ledger"
+   ],
+   "web_files": [
+    "web/vault-xlbl-tee-back@1x.webp",
+    "web/vault-xlbl-tee-back@1x.avif",
+    "web/vault-xlbl-tee-back@2x.webp",
+    "web/vault-xlbl-tee-back@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-kwame-owusu.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Kwame Owusu, fictional persona (Vault team)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-People",
+    "FR-Fab-Pill",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/persona-kwame-owusu@1x.webp",
+    "web/persona-kwame-owusu@1x.avif",
+    "web/persona-kwame-owusu@2x.webp",
+    "web/persona-kwame-owusu@2x.avif"
+   ]
+  },
+  {
+   "file": "vault-kmf-wordmark.png",
+   "group": "Covers and Vault",
+   "w": 546,
+   "h": 180,
+   "display_width_desktop": 300,
+   "focal": "50% 50%",
+   "alt": "KMF",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Ledger"
+   ],
+   "web_files": [
+    "web/vault-kmf-wordmark@1x.webp",
+    "web/vault-kmf-wordmark@1x.avif",
+    "web/vault-kmf-wordmark@2x.webp",
+    "web/vault-kmf-wordmark@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-lucia-martin.jpg",
+   "group": "Personas",
+   "w": 300,
+   "h": 300,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Lucía Martín, fictional persona",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Calendar-Desktop",
+    "FR-Fab-Pill",
+    "FR-Ledger",
+    "FR-Onb-Privacy",
+    "FR-Profile-Yours",
+    "FR-Recruit-Referrals",
+    "FR-Referrals",
+    "FR-Settings",
+    "FR-States",
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone",
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/persona-lucia-martin@1x.webp",
+    "web/persona-lucia-martin@1x.avif",
+    "web/persona-lucia-martin@2x.webp",
+    "web/persona-lucia-martin@2x.avif"
+   ]
+  },
+  {
+   "file": "brand-x-mark-black.png",
+   "group": "Brand",
+   "w": 143,
+   "h": 141,
+   "display_width_desktop": 32,
+   "focal": "50% 50%",
+   "alt": "",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/brand-x-mark-black@1x.webp",
+    "web/brand-x-mark-black@1x.avif",
+    "web/brand-x-mark-black@2x.webp",
+    "web/brand-x-mark-black@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-mateo-alvarez.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Mateo Alvarez, fictional persona (hired candidate)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Onb-Cases",
+    "FR-Onb-Wizard"
+   ],
+   "web_files": [
+    "web/persona-mateo-alvarez@1x.webp",
+    "web/persona-mateo-alvarez@1x.avif",
+    "web/persona-mateo-alvarez@2x.webp",
+    "web/persona-mateo-alvarez@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-nadia-khan.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Nadia Khan, fictional persona",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Fab-Pill",
+    "FR-Profile-Client",
+    "FR-Profile-Private",
+    "FR-Recruit-Referrals",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Story-Phone",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/persona-nadia-khan@1x.webp",
+    "web/persona-nadia-khan@1x.avif",
+    "web/persona-nadia-khan@2x.webp",
+    "web/persona-nadia-khan@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-outpost-bronze.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 544,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Outpost pin, bronze (3 Outposts). Recolour of the silver art until Creative Services delivers",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-outpost-bronze@1x.webp",
+    "web/pin-outpost-bronze@1x.avif",
+    "web/pin-outpost-bronze@2x.webp",
+    "web/pin-outpost-bronze@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-outpost-gold.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 544,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Outpost pin, gold (12 Outposts)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-outpost-gold@1x.webp",
+    "web/pin-outpost-gold@1x.avif",
+    "web/pin-outpost-gold@2x.webp",
+    "web/pin-outpost-gold@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-outpost-silver.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 544,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Outpost pin, silver (8 Outposts)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-outpost-silver@1x.webp",
+    "web/pin-outpost-silver@1x.avif",
+    "web/pin-outpost-silver@2x.webp",
+    "web/pin-outpost-silver@2x.avif"
+   ]
+  },
+  {
+   "file": "event-xoutpost-2027-banner.jpg",
+   "group": "Events and Spaces",
+   "w": 1000,
+   "h": 380,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "X-Outpost 2027",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/event-xoutpost-2027-banner@1x.webp",
+    "web/event-xoutpost-2027-banner@1x.avif",
+    "web/event-xoutpost-2027-banner@2x.webp",
+    "web/event-xoutpost-2027-banner@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-1.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 1 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-1@1x.webp",
+    "web/pin-anniversary-year-1@1x.avif",
+    "web/pin-anniversary-year-1@2x.webp",
+    "web/pin-anniversary-year-1@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-2.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 2 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-2@1x.webp",
+    "web/pin-anniversary-year-2@1x.avif",
+    "web/pin-anniversary-year-2@2x.webp",
+    "web/pin-anniversary-year-2@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-3.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 3 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-3@1x.webp",
+    "web/pin-anniversary-year-3@1x.avif",
+    "web/pin-anniversary-year-3@2x.webp",
+    "web/pin-anniversary-year-3@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-4.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 4 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-4@1x.webp",
+    "web/pin-anniversary-year-4@1x.avif",
+    "web/pin-anniversary-year-4@2x.webp",
+    "web/pin-anniversary-year-4@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-5.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 5 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Profile-Yours",
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-5@1x.webp",
+    "web/pin-anniversary-year-5@1x.avif",
+    "web/pin-anniversary-year-5@2x.webp",
+    "web/pin-anniversary-year-5@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-6.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 6 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-6@1x.webp",
+    "web/pin-anniversary-year-6@1x.avif",
+    "web/pin-anniversary-year-6@2x.webp",
+    "web/pin-anniversary-year-6@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-7.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 7 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-7@1x.webp",
+    "web/pin-anniversary-year-7@1x.avif",
+    "web/pin-anniversary-year-7@2x.webp",
+    "web/pin-anniversary-year-7@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-8.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 8 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-8@1x.webp",
+    "web/pin-anniversary-year-8@1x.avif",
+    "web/pin-anniversary-year-8@2x.webp",
+    "web/pin-anniversary-year-8@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-9.png",
+   "group": "Pins",
+   "w": 370,
+   "h": 545,
+   "display_width_desktop": 160,
+   "focal": "50% 50%",
+   "alt": "Year 9 membership pin in its packaging",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-9@1x.webp",
+    "web/pin-anniversary-year-9@1x.avif",
+    "web/pin-anniversary-year-9@2x.webp",
+    "web/pin-anniversary-year-9@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-1-art.png",
+   "group": "Pins",
+   "w": 240,
+   "h": 240,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "Year 1 membership pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-1-art@1x.webp",
+    "web/pin-anniversary-year-1-art@1x.avif",
+    "web/pin-anniversary-year-1-art@2x.webp",
+    "web/pin-anniversary-year-1-art@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-5-art.png",
+   "group": "Pins",
+   "w": 360,
+   "h": 360,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "Year 5 membership pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Onb-Cases",
+    "FR-Profile-Yours"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-5-art@1x.webp",
+    "web/pin-anniversary-year-5-art@1x.avif",
+    "web/pin-anniversary-year-5-art@2x.webp",
+    "web/pin-anniversary-year-5-art@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-6-art.png",
+   "group": "Pins",
+   "w": 240,
+   "h": 240,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "Year 6 membership pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-6-art@1x.webp",
+    "web/pin-anniversary-year-6-art@1x.avif",
+    "web/pin-anniversary-year-6-art@2x.webp",
+    "web/pin-anniversary-year-6-art@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-anniversary-year-7-art.png",
+   "group": "Pins",
+   "w": 240,
+   "h": 240,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "Year 7 membership pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Profile-Client",
+    "FR-Profile-Private",
+    "FR-Story-Desktop",
+    "FR-Story-Phone"
+   ],
+   "web_files": [
+    "web/pin-anniversary-year-7-art@1x.webp",
+    "web/pin-anniversary-year-7-art@1x.avif",
+    "web/pin-anniversary-year-7-art@2x.webp",
+    "web/pin-anniversary-year-7-art@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-priya-rao.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Priya Rao, fictional persona (Space Maker)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-People",
+    "FR-Fab-Pill",
+    "FR-Ledger"
+   ],
+   "web_files": [
+    "web/persona-priya-rao@1x.webp",
+    "web/persona-priya-rao@1x.avif",
+    "web/persona-priya-rao@2x.webp",
+    "web/persona-priya-rao@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-rafa-alves.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Rafa Alves, fictional persona (Wizard)",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-People",
+    "FR-Fab-Pill",
+    "FR-Ledger",
+    "FR-Onb-Booking",
+    "FR-Onb-Flow",
+    "FR-Onb-Wizard",
+    "FR-Profile-Yours",
+    "FR-Recruit-Referrals",
+    "FR-Story-Desktop",
+    "FR-Story-Phone",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/persona-rafa-alves@1x.webp",
+    "web/persona-rafa-alves@1x.avif",
+    "web/persona-rafa-alves@2x.webp",
+    "web/persona-rafa-alves@2x.avif"
+   ]
+  },
+  {
+   "file": "event-secret-santa-banner.jpg",
+   "group": "Events and Spaces",
+   "w": 872,
+   "h": 292,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "Secret Santa",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Calendar-Desktop"
+   ],
+   "web_files": [
+    "web/event-secret-santa-banner@1x.webp",
+    "web/event-secret-santa-banner@1x.avif",
+    "web/event-secret-santa-banner@2x.webp",
+    "web/event-secret-santa-banner@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-xsummit-2022.png",
+   "group": "Pins",
+   "w": 395,
+   "h": 420,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "X-Summit 2022 pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Trophies-Desktop"
+   ],
+   "web_files": [
+    "web/pin-xsummit-2022@1x.webp",
+    "web/pin-xsummit-2022@1x.avif",
+    "web/pin-xsummit-2022@2x.webp",
+    "web/pin-xsummit-2022@2x.avif"
+   ]
+  },
+  {
+   "file": "pin-xsummit-2026.png",
+   "group": "Pins",
+   "w": 395,
+   "h": 420,
+   "display_width_desktop": 120,
+   "focal": "50% 50%",
+   "alt": "X-Summit 2026 pin",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Profile-Yours",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/pin-xsummit-2026@1x.webp",
+    "web/pin-xsummit-2026@1x.avif",
+    "web/pin-xsummit-2026@2x.webp",
+    "web/pin-xsummit-2026@2x.avif"
+   ]
+  },
+  {
+   "file": "cover-xlbl-hoodie-sunset.jpg",
+   "group": "Covers and Vault",
+   "w": 560,
+   "h": 560,
+   "display_width_desktop": 800,
+   "focal": "50% 40%",
+   "alt": "XLBL hoodie at sunset (profile cover)",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Profile-Client",
+    "FR-Profile-Private",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Story-Phone",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/cover-xlbl-hoodie-sunset@1x.webp",
+    "web/cover-xlbl-hoodie-sunset@1x.avif",
+    "web/cover-xlbl-hoodie-sunset@2x.webp",
+    "web/cover-xlbl-hoodie-sunset@2x.avif"
+   ]
+  },
+  {
+   "file": "persona-teo-benitez.png",
+   "group": "Personas",
+   "w": 160,
+   "h": 160,
+   "display_width_desktop": 128,
+   "focal": "50% 30%",
+   "alt": "Teo Benítez, fictional persona",
+   "pixelated": false,
+   "fictional": true,
+   "boards": [
+    "FR-Admin-Clients",
+    "FR-Admin-People",
+    "FR-Admin-Reports",
+    "FR-Fab-Pill",
+    "FR-Profile-Client",
+    "FR-Profile-Yours",
+    "FR-Recruit-Referrals",
+    "FR-Story-Desktop",
+    "FR-Trophies-Phone"
+   ],
+   "web_files": [
+    "web/persona-teo-benitez@1x.webp",
+    "web/persona-teo-benitez@1x.avif",
+    "web/persona-teo-benitez@2x.webp",
+    "web/persona-teo-benitez@2x.avif"
+   ]
+  },
+  {
+   "file": "event-pixel-tower-room.png",
+   "group": "Events and Spaces",
+   "w": 960,
+   "h": 540,
+   "display_width_desktop": 480,
+   "focal": "50% 50%",
+   "alt": "Pixel art room",
+   "pixelated": true,
+   "fictional": false,
+   "boards": [
+    "HS-Calendar"
+   ],
+   "web_files": [
+    "web/event-pixel-tower-room@1x.webp",
+    "web/event-pixel-tower-room@1x.avif",
+    "web/event-pixel-tower-room@2x.webp",
+    "web/event-pixel-tower-room@2x.avif"
+   ]
+  },
+  {
+   "file": "character-the-watchman.png",
+   "group": "Characters",
+   "w": 640,
+   "h": 585,
+   "display_width_desktop": 440,
+   "focal": "50% 20%",
+   "alt": "The Watchman",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Admin-Onboarding",
+    "FR-Onb-Desktop",
+    "FR-Onb-Flow",
+    "FR-States"
+   ],
+   "web_files": [
+    "web/character-the-watchman@1x.webp",
+    "web/character-the-watchman@1x.avif",
+    "web/character-the-watchman@2x.webp",
+    "web/character-the-watchman@2x.avif"
+   ]
+  },
+  {
+   "file": "cover-kmf.jpg",
+   "group": "Covers and Vault",
+   "w": 3840,
+   "h": 2160,
+   "display_width_desktop": 880,
+   "focal": "50% 50%",
+   "alt": "Keep moving forward, white lettering on black",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Story-Phone",
+    "FR-Story-Edit"
+   ],
+   "source": "Google Drive, X-Team Culture Backgrounds › Desktop › KMF-Desktop.jpg",
+   "web_files": [
+    "web/cover-kmf@1x.webp",
+    "web/cover-kmf@1x.avif",
+    "web/cover-kmf@2x.webp",
+    "web/cover-kmf@2x.avif"
+   ]
+  },
+  {
+   "file": "cover-watchman.jpg",
+   "group": "Covers and Vault",
+   "w": 3840,
+   "h": 2160,
+   "display_width_desktop": 880,
+   "focal": "50% 50%",
+   "alt": "The Watchman helmet, white line art on black",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Story-Phone",
+    "FR-Story-Edit"
+   ],
+   "source": "Google Drive, X-Team Culture Backgrounds › Desktop › Watchman-Desktop.jpg",
+   "web_files": [
+    "web/cover-watchman@1x.webp",
+    "web/cover-watchman@1x.avif",
+    "web/cover-watchman@2x.webp",
+    "web/cover-watchman@2x.avif"
+   ]
+  },
+  {
+   "file": "cover-x-culture-pattern.jpg",
+   "group": "Covers and Vault",
+   "w": 3840,
+   "h": 2160,
+   "display_width_desktop": 880,
+   "focal": "50% 50%",
+   "alt": "X-Team culture stickers in a grey pattern",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Story-Phone",
+    "FR-Story-Edit"
+   ],
+   "source": "Google Drive, X-Team Culture Backgrounds › Desktop › X-Culture-Pattern-Desktop.jpg",
+   "web_files": [
+    "web/cover-x-culture-pattern@1x.webp",
+    "web/cover-x-culture-pattern@1x.avif",
+    "web/cover-x-culture-pattern@2x.webp",
+    "web/cover-x-culture-pattern@2x.avif"
+   ]
+  },
+  {
+   "file": "cover-xoutpost-noronha-2025.jpg",
+   "group": "Covers and Vault",
+   "w": 3840,
+   "h": 2160,
+   "display_width_desktop": 880,
+   "focal": "50% 45%",
+   "alt": "X-Outpost 2025, Lost in Paradise, Noronha, Brazil",
+   "pixelated": false,
+   "fictional": false,
+   "boards": [
+    "FR-Story-Desktop",
+    "FR-Story-Phone",
+    "FR-Story-Edit"
+   ],
+   "source": "Google Drive, X-Team Culture Backgrounds › Desktop › X-Outpost-Noronha-Desktop.jpg",
+   "web_files": [
+    "web/cover-xoutpost-noronha-2025@1x.webp",
+    "web/cover-xoutpost-noronha-2025@1x.avif",
+    "web/cover-xoutpost-noronha-2025@2x.webp",
+    "web/cover-xoutpost-noronha-2025@2x.avif"
+   ]
+  }
+ ],
+ "shared_from_landing": [
+  {
+   "file": "row-arena.jpg",
+   "path": "/landing/original/row-arena.jpg",
+   "alt": "The Arena, X-Team battle royale",
+   "boards": [
+    "FR-Admin-Spaces",
+    "FR-Profile-Client",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Story-Phone",
+    "FR-Trophies-Desktop"
+   ]
+  },
+  {
+   "file": "value-grateful-mind.png",
+   "path": "/landing/original/value-grateful-mind.png",
+   "alt": "(decorative)",
+   "boards": [
+    "FR-Fab-Pill",
+    "FR-Trophies-Desktop"
+   ]
+  },
+  {
+   "file": "house-chronos.png",
+   "path": "/landing/original/house-chronos.png",
+   "alt": "House Chronos",
+   "boards": [
+    "FR-Onb-Flow"
+   ]
+  },
+  {
+   "file": "house-forge.png",
+   "path": "/landing/original/house-forge.png",
+   "alt": "House Forge",
+   "boards": [
+    "FR-Onb-Flow"
+   ]
+  },
+  {
+   "file": "house-quantum.png",
+   "path": "/landing/original/house-quantum.png",
+   "alt": "House Quantum",
+   "boards": [
+    "FR-Onb-Flow"
+   ]
+  },
+  {
+   "file": "house-tachyon.png",
+   "path": "/landing/original/house-tachyon.png",
+   "alt": "House Tachyon",
+   "boards": [
+    "FR-Admin-People",
+    "FR-Onb-Flow"
+   ]
+  },
+  {
+   "file": "value-servant-heart.png",
+   "path": "/landing/original/value-servant-heart.png",
+   "alt": "(decorative)",
+   "boards": [
+    "FR-Fab-Pill",
+    "FR-Trophies-Desktop"
+   ]
+  },
+  {
+   "file": "row-welcome-kit.jpg",
+   "path": "/landing/original/row-welcome-kit.jpg",
+   "alt": "The X-Team welcome kit",
+   "boards": [
+    "FR-Ledger"
+   ]
+  },
+  {
+   "file": "value-keep-moving-forward.png",
+   "path": "/landing/original/value-keep-moving-forward.png",
+   "alt": "(decorative)",
+   "boards": [
+    "FR-Trophies-Desktop"
+   ]
+  },
+  {
+   "file": "row-wizards-huddle.jpg",
+   "path": "/landing/original/row-wizards-huddle.jpg",
+   "alt": "X-Teamers in a huddle at the X-Summit",
+   "boards": [
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone"
+   ]
+  },
+  {
+   "file": "hero-the-idol.jpg",
+   "path": "/landing/original/hero-the-idol.jpg",
+   "alt": "The Idol, an X-Team competition",
+   "boards": [
+    "FR-Trophies-Desktop"
+   ]
+  },
+  {
+   "file": "hero-from-anywhere.jpg",
+   "path": "/landing/original/hero-from-anywhere.jpg",
+   "alt": "An X-Teamer working from the X-Outpost house in Barcelona",
+   "boards": [
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone"
+   ]
+  },
+  {
+   "file": "season-13-key-art.jpg",
+   "path": "/landing/original/season-13-key-art.jpg",
+   "alt": "Season 13, Everywhere Together",
+   "boards": [
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone"
+   ]
+  },
+  {
+   "file": "hero-xsummit-2022-brazil.jpg",
+   "path": "/landing/original/hero-xsummit-2022-brazil.jpg",
+   "alt": "X-Teamers celebrating on a court at the X-Summit 2022 in Brazil",
+   "boards": [
+    "FR-Candidate-Phone"
+   ]
+  },
+  {
+   "file": "wall-xsummit-2022-group.jpg",
+   "path": "/landing/original/wall-xsummit-2022-group.jpg",
+   "alt": "The whole crew at the X-Summit 2022 in Brazil",
+   "boards": [
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone"
+   ]
+  },
+  {
+   "file": "brand-x-team-logo-white.png",
+   "path": "/landing/original/brand-x-team-logo-white.png",
+   "alt": "X-Team",
+   "boards": [
+    "FR-Candidate-Desktop",
+    "FR-Candidate-Phone",
+    "FR-Recruit-Flow"
+   ]
+  },
+  {
+   "file": "brand-x-mark-white.png",
+   "path": "/landing/original/brand-x-mark-white.png",
+   "alt": "(decorative)",
+   "boards": [
+    "FR-Admin-Clients",
+    "FR-Admin-Economy",
+    "FR-Admin-Onboarding",
+    "FR-Admin-People",
+    "FR-Admin-Reports",
+    "FR-Admin-Spaces",
+    "FR-Calendar-Desktop",
+    "FR-Fab-Pill",
+    "FR-Ledger",
+    "FR-Onb-Desktop",
+    "FR-Onb-Flow",
+    "FR-Onb-Privacy",
+    "FR-Onb-Progress",
+    "FR-Onb-Wizard",
+    "FR-Profile-Client",
+    "FR-Profile-Private",
+    "FR-Profile-Yours",
+    "FR-Recruit-Candidates",
+    "FR-Recruit-Referrals",
+    "FR-Referrals",
+    "FR-Settings",
+    "FR-States",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "FR-Trophies-Desktop",
+    "FR-Trophies-Phone"
+   ]
+  },
+  {
+   "file": "row-xhq-live.png",
+   "path": "/landing/original/row-xhq-live.png",
+   "alt": "XHQ Live",
+   "boards": [
+    "FR-Profile-Yours",
+    "FR-Story-Desktop",
+    "FR-Story-Edit",
+    "HS-Calendar"
+   ]
+  }
+ ]
+}

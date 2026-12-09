@@ -11,7 +11,7 @@ test('populated Member Inbox examples point to actual fictional replies and pres
  assert.equal(rows.find(r=>r.id==='in-audit6-teo')!.needsAction,false)
  assert.equal(rows.find(r=>r.id==='in-audit6-reward')!.delta,20)
  assert.equal(balanceFor(world,state,viewer.uid).xcoin,1550);assert.equal(state.ledger.length,0)
- assert.equal(mockData.people.length,28);assert.equal(mockData.profiles.find(p=>p.uid===viewer.uid)!.house,'Ember')
+ assert.equal(mockData.people.length,28);assert.equal(mockData.profiles.find(p=>p.uid===viewer.uid)!.house,'Tachyon')
 })
 test('replying to the populated Nadia row retains its quote target and moves only that notification to done',()=>{
  const state=emptySocial(),row=inboxFor(world,state,viewer).find(r=>r.id==='in-audit6-nadia')!

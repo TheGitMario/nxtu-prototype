@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import ReleaseImage from "./ReleaseImage"
 import { bannerImage } from '../services/visualAssets'
 import { useRef, useState } from 'react'
 import { bannerArtwork, MAX_BANNER_FILE } from '../services/visualAssets'
@@ -21,7 +21,7 @@ export default function BannerImagePicker({value,onChange,onBusy,focal}:{focal?:
  }
  const local=value.startsWith('data:')
  return <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">Banner image</legend>
-  <div className="banner-replace"><img alt="Banner thumbnail" src={publicAssetUrl(bannerImage(value))} style={{objectPosition:`${focal?.x ?? 65}% ${focal?.y ?? 50}%`}}/><label className="replace-action">Replace<input aria-label="Replace banner image" className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{void read(e.target.files?.[0]);e.target.value=''}}/></label><span>2400 × 800 px, 3:1</span></div>
+  <div className="banner-replace"><ReleaseImage alt="Banner thumbnail" name={bannerImage(value)} style={{objectPosition:`${focal?.x ?? 65}% ${focal?.y ?? 50}%`}}/><label className="replace-action">Replace<input aria-label="Replace banner image" className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{void read(e.target.files?.[0]);e.target.value=''}}/></label><span>2400 × 800 px, 3:1</span></div>
   <details className="banner-image-options"><summary>Artwork and upload options</summary><label className="space-field">Choose artwork<select value={value} onChange={e=>{request.current++;setBusy(false);onBusy(false);setError('');onChange(e.target.value)}}>
    {!bannerArtwork.some(a=>a.value===value)&&<option value={value}>{local?'Selected local image':'Existing artwork'}</option>}
    {bannerArtwork.map(a=><option key={a.value} value={a.value}>{a.label}</option>)}

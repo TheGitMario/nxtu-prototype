@@ -1,4 +1,5 @@
 import type { DemoData } from '../mock/mockData.ts'
+import { canAccessCommunityData } from './permissions.ts'
 import { canSeeEvent } from './community.ts'
 import type { Balance } from '../types.ts'
 import { allPosts, canSeePost, type SocialState, type SocialWorld } from './socialState.ts'
@@ -12,10 +13,11 @@ export const publicPostText = (text: string, data: DemoData) => text.replace(/@\
 
 /** Only public searchable fields. Never replies, private details, votes, ledger or scheduled drafts. */
 export function searchDemo(data: DemoData, world: SocialWorld, state: SocialState, uid: string, query: string, held: Balance): SearchResult[] {
+  if (!canAccessCommunityData(data.people.find(person => person.uid === uid))) return []
   const results: SearchResult[] = []
   for (const person of data.people) {
     const profile = data.profiles.find(item => item.uid === person.uid)
-    if (profile && matches(query, [person.displayName, profile.roleTitle, profile.city, profile.timeZone, profile.house, ...profile.helpsWith, ...profile.into])) results.push({ id: person.uid, kind: 'People', title: person.displayName, detail: profile.roleTitle })
+    if (profile && matches(query, [person.displayName, profile.roleTitle, profile.city, profile.clientName ?? '', profile.timeZone, profile.house, ...profile.helpsWith, ...profile.into])) results.push({ id: person.uid, kind: 'People', title: person.displayName, detail: profile.roleTitle + (profile.clientName ? ' @ ' + profile.clientName : '') })
   }
   // Invite-only groups expose their public description, never their membership or content.
   for (const group of data.groups) if (matches(query, [group.name, group.about, ...(group.tags ?? [])])) results.push({ id: group.id, kind: 'Groups', title: group.name, detail: group.about })

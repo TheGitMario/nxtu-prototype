@@ -181,7 +181,7 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
         })}
         {lookupKey && !visibleLookup && <p className="shipping-lookup-note" role="status">Looking up postal code…</p>}
         {visibleLookup?.matches.length === 0 && <p className="shipping-lookup-note" role="status">
-          {country === 'BR' ? 'This CEP is outside the demo lookup. Enter your address below.' : "Couldn't look up that code — enter your address below."}
+          {country === 'BR' ? 'This CEP is outside the demo lookup. Enter your address below.' : "Couldn't look up that code. Enter your address below."}
         </p>}
         {country === 'BR' && !visibleLookup?.matches.length && <div className="shipping-lookup-note shipping-cep-samples">
           <span>Try a demo CEP</span>
@@ -221,7 +221,7 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
         helper:taxRequired ? 'Required for courier delivery' : undefined,
       })}
     </div>
-    <p className="shipping-privacy">{santa ? 'Only shared with your assigned Santa and organizers for shipping—never shown publicly.' : 'Private to your Vault checkout and orders. Never shown publicly.'}</p>
+    <p className="shipping-privacy">{santa ? 'Only shared with your assigned Santa and organizers for shipping. These details stay private.' : 'Private to your Vault checkout and orders. Never shown publicly.'}</p>
     <p className="shipping-privacy">Demo only. Use fictional details.</p>
     {error && <p role="alert" className="text-sm text-red">{error}</p>}
     <div className="shipping-actions">

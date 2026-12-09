@@ -1,11 +1,12 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import { isAdministrator } from '../services/permissions'
+import ReleaseImage from './ReleaseImage'
 import { createPortal } from 'react-dom'
-import { useContext, useRef, useState } from 'react'
+import { useContext, useState } from 'react'
 import { globalEventTarget, type ScheduledPost } from '../services/socialState'
 import type { CalendarEvent, Group, Person, Preferences, Profile } from '../types'
 import { DEMO_NOW } from '../services/feedLogic'
 import { canReadGroup, eventLinkVisible, isClosed, localDay, manages, type EventDraft } from '../services/community'
-import { eventArtwork, eventTime, eventTimeLines, weekStart } from '../services/eventPresentation'
+import { calendarMonth, eventArtwork, eventArtworkPixelated, eventTime, eventTimeLines } from '../services/eventPresentation'
 import { dateTimeIso } from '../services/scheduling'
 import { isGoing, type Attendance } from '../services/attendance'
 import { ProfileNavigation } from './profileNavigation'
@@ -16,23 +17,38 @@ import { CalendarIcon, ClockIcon, LinkIcon, PlusIcon } from './icons'
 
 export interface EventProps { initialEventId?: string; events: CalendarEvent[]; groups: Group[]; viewer: Person; people: Person[]; profiles: Profile[]; attendance: Attendance; counts: Record<string, number>; zone: string; onToggle(id: string): void; onAddCalendar(id: string): void; onSpace(id: string, opener: HTMLElement): void }
 const kindBadge = (event: CalendarEvent) => <span className={`event-kind ${event.kind}`}>{event.kind === 'official' ? 'Official' : 'Group'}</span>
-const fallbackArt = (image: HTMLImageElement) => { if (!image.src.endsWith('/art/reference-live.jpg')) image.src = publicAssetUrl('/art/reference-live.jpg') }
+function EventArtwork({event}: {event: CalendarEvent}) {
+  const [failed,setFailed] = useState(false)
+  const art = failed ? eventArtwork({kind:event.kind}) : eventArtwork(event)
+  const landing = art.startsWith('landing:')
+  return <ReleaseImage name={landing ? art.slice(8) : art} landing={landing} alt=""
+    className={eventArtworkPixelated(art) ? 'pixel-art' : undefined} onError={() => setFailed(true)}/>
+}
 
-export function EventList(props: EventProps) {
+export function EventList(props: EventProps & { showDay?: boolean; groupCreate?: { group: Group; onCreate(draft:EventDraft,banner:boolean,announcement?:string|null):string|null } }) {
   const [selected, setSelected] = useState<{ id: string; opener: HTMLElement | null } | null>(() => props.initialEventId && props.events.some(e => e.id === props.initialEventId) ? { id: props.initialEventId, opener: document.activeElement as HTMLElement } : null)
   const current = props.events.find(e => e.id === selected?.id)
-  return <><ul className="flex flex-col gap-3">{props.events.map(event => {
+  const [form,setForm] = useState<HTMLElement|null>(null)
+  const canCreate = props.groupCreate && manages(props.groupCreate.group,props.viewer) && !isClosed(props.groupCreate.group)
+  return <>{canCreate && <button type="button" className="calendar-create mb-3" onClick={e => setForm(e.currentTarget)}><PlusIcon size={16}/>Add group event</button>}
+    {form && props.groupCreate && createPortal(<EventForm {...props} groups={[props.groupCreate.group]} groupOnly opener={form} onClose={() => setForm(null)}
+      onCreate={(draft,banner,announcement) => {
+        const error=props.groupCreate!.onCreate(draft,banner,announcement)
+        if (!error) setForm(null)
+        return error
+      }}/>, document.querySelector('[data-ui]') ?? document.body)}
+    <ul className="flex flex-col gap-3">{props.events.map(event => {
     const going = isGoing(event, props.attendance, props.viewer.uid), closed = event.groupId ? props.groups.some(g => g.id === event.groupId && isClosed(g)) : false
     const added = props.attendance[props.viewer.uid]?.[event.id]?.addedToCalendar
     return <li key={event.id} className="calendar-event">
-      <button type="button" className="event-artwork" aria-label={`View ${event.title}`} onClick={e => setSelected({ id: event.id, opener: e.currentTarget })}><img src={publicAssetUrl(eventArtwork(event))} alt="" onError={e => fallbackArt(e.currentTarget)}/></button>
+      <button type="button" className="event-artwork" aria-label={`View ${event.title}`} onClick={e => setSelected({ id: event.id, opener: e.currentTarget })}><EventArtwork event={event}/></button>
       <div className="event-summary"><div className="event-title-line"><button type="button" className="event-title" onClick={e => setSelected({ id: event.id, opener: e.currentTarget })}>{event.title}</button>{' '}{kindBadge(event)}</div>
-        <p className="event-meta">{eventTime(event.startsAt, props.zone)} · {event.kind === 'group' ? props.groups.find(g => g.id === event.groupId)?.name ?? 'Group' : `${props.counts[event.id]} going`}</p>
+        <p className="event-meta">{props.showDay && new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',timeZone:props.zone}).format(new Date(event.startsAt)) + ' · '}{eventTime(event.startsAt, props.zone)} · {event.kind === 'group' ? props.groups.find(g => g.id === event.groupId)?.name ?? 'Group' : `${props.counts[event.id]} going`}</p>
         {going && <button type="button" className="event-calendar-link" aria-pressed={!!added} onClick={() => props.onAddCalendar(event.id)}><CalendarIcon size={14}/>{added ? 'Added to my calendar' : 'Add to my calendar'}</button>}
         {closed && <p className="mt-1 text-xs text-muted">Group closed · RSVP is read only.</p>}
       </div><button type="button" disabled={closed} aria-pressed={going} aria-label={`${going ? 'Cancel RSVP' : 'I’m in'} for ${event.title}`} className={`event-rsvp ${going ? 'going-button' : 'primary-button'}`} onClick={() => props.onToggle(event.id)}>{going ? '✓ In' : 'I’m in'}</button>
     </li>
-  })}</ul>{!props.events.length && <p className="calendar-empty">No events for this day.</p>}
+  })}</ul>{!props.events.length && <p className="calendar-empty">Nothing on this day.</p>}
     {current && selected && createPortal(<EventDetail {...props} event={current} opener={selected.opener} onClose={() => setSelected(null)}/>, document.querySelector('[data-ui]') ?? document.body)}
   </>
 }
@@ -53,7 +69,7 @@ function EventDetail({ event, opener, onClose, ...props }: EventProps & { event:
     <div className="event-detail-row event-meeting-link"><LinkIcon size={20}/><p>{eventLinkVisible(event) ? event.link : 'The link shows here 10 minutes before it starts.'}</p></div>
     <button type="button" className="event-attendee-stack" onClick={e => { setGoingList(e.currentTarget); setFindPerson('') }}><span className="attendee-avatars">{attendees.slice(0,4).map(p => <Avatar key={p.uid} uid={p.uid} name={p.displayName} size={32}/>)}</span><span>{goingText}</span></button>
     <div className="event-detail-actions"><button type="button" disabled={closed} aria-pressed={going} className={going ? 'going-button' : 'primary-button'} onClick={() => props.onToggle(event.id)}>{going ? '✓ You’re in' : 'I’m in'}</button>{going && <button type="button" className="event-add-calendar" aria-pressed={!!added} onClick={() => props.onAddCalendar(event.id)}><CalendarIcon size={17}/>{added ? 'Added to my calendar' : 'Add to my calendar'}</button>}</div>
-    {event.spaceId && <button type="button" className="event-open-space" onClick={e => { onClose(); props.onSpace(event.spaceId!, e.currentTarget) }}>Open {event.spaceId === 'vault' ? 'The Vault' : `the ${spaceNames[event.spaceId] ?? 'connected'}`} Space ›</button>}
+    {event.spaceId && <button type="button" className="event-open-space" onClick={e => { onClose(); props.onSpace(event.spaceId!, opener ?? e.currentTarget) }}>Open {event.spaceId === 'vault' ? 'The Vault' : `the ${spaceNames[event.spaceId] ?? 'connected'}`} Space ›</button>}
     {event.lastEditedByUid && <p className="event-edited">Last edited by {props.people.find(p => p.uid === event.lastEditedByUid)?.displayName}</p>}
     {goingList && createPortal(<Sheet title={`Going · ${count}`} className="event-going-sheet" returnFocus={goingList} onClose={() => setGoingList(null)}><label className="attendee-search"><span className="sr-only">Find someone going</span><input value={findPerson} onChange={e => setFindPerson(e.target.value)} placeholder="Find someone" /></label><ul className="going-people">{matches.map(p => {
       const profile = props.profiles.find(v => v.uid === p.uid)
@@ -67,37 +83,91 @@ function zoneLabel(zone: string) {
   return `${names[zone] ?? zone.split('/').at(-1)?.replaceAll('_',' ') ?? zone} time`
 }
 export function CalendarView(props: EventProps & { preferences: Preferences; onPreference(value: boolean): void; scheduled?: ScheduledPost[]; onScheduled?(): void; onCreate(draft: EventDraft, banner: boolean, announcement?: string | null): string | null }) {
-  const today = localDay(new Date(DEMO_NOW).toISOString(), props.zone), firstWeek = weekStart(today)
-  const [offset, setOffset] = useState(() => { const initial = props.events.find(e => e.id === props.initialEventId); return initial ? Math.round((weekStart(localDay(initial.startsAt,props.zone)) - firstWeek) / 604800000) : 0 })
-  const [day, setDay] = useState<string | null>(() => { const initial = props.events.find(event => event.id === props.initialEventId); return initial ? localDay(initial.startsAt,props.zone) : null }), [form, setForm] = useState<HTMLElement | null>(null)
-  const schedule = useRef<HTMLDivElement>(null)
-  const days = Array.from({ length: 7 }, (_,i) => new Date(firstWeek + offset * 604800000 + i * 86400000))
-  const moveWeek = (direction: number) => { setOffset(value => value + direction); setDay(null) }
-  const canCreate = props.viewer.roles.includes('admin') || props.groups.some(g => manages(g,props.viewer) && !isClosed(g))
-  const inView = (at: string) => { const date = localDay(at,props.zone); return date >= days[0].toISOString().slice(0,10) && date <= days[6].toISOString().slice(0,10) }
-  const rows = props.events.filter(e => inView(e.startsAt))
-  const dates = [...new Set([...rows.map(event => localDay(event.startsAt,props.zone)), ...(day ? [day] : [])])].sort()
-  const activeDay = day ?? (dates.includes(today) ? today : dates[0] ?? days[0].toISOString().slice(0,10))
-  const chooseDay = (key: string) => {
-    setDay(key)
-    requestAnimationFrame(() => schedule.current?.querySelector<HTMLElement>(`[data-date="${key}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'instant' }))
+  const today = localDay(new Date(DEMO_NOW).toISOString(), props.zone)
+  const initial = props.events.find(event => event.id === props.initialEventId)
+  const [day, setDay] = useState(initial ? localDay(initial.startsAt, props.zone) : today)
+  const [monthDay, setMonthDay] = useState(day)
+  const [form, setForm] = useState<HTMLElement | null>(null)
+  const [selected, setSelected] = useState<{ id: string; opener: HTMLElement } | null>(null)
+  const month = calendarMonth(monthDay)
+  const moveMonth = (direction: number) => {
+    const first = calendarMonth(monthDay, direction).key + '-01'
+    setMonthDay(first)
+    setDay(first)
   }
-  return <section className="calendar-view" aria-label="Calendar"><div className="calendar-intro"><div className="calendar-heading"><h1 className="screen-title">Calendar<span className="sheet-title-stop">.</span></h1><p title={props.zone}>{zoneLabel(props.zone)}</p>{canCreate && <button type="button" className="calendar-create" onClick={e => setForm(e.currentTarget)}><PlusIcon size={16}/>Add event</button>}</div>
-    <div className="calendar-week-navigation"><button type="button" aria-label="Previous week" onClick={() => moveWeek(-1)}>‹</button><span>{new Intl.DateTimeFormat('en',{ month: 'short', day: 'numeric', timeZone: 'UTC' }).format(days[0])} – {new Intl.DateTimeFormat('en',{ month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(days[6])}</span><button type="button" aria-label="Next week" onClick={() => moveWeek(1)}>›</button></div>
-    <div className="calendar-week" aria-label="Choose a day" onKeyDown={e => { if (e.altKey && ['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); moveWeek(e.key === 'ArrowRight' ? 1 : -1) } }}>
-      {days.map(date => { const key = date.toISOString().slice(0,10), active = activeDay === key; const hasEvents = props.events.some(e => localDay(e.startsAt,props.zone) === key)
-        return <button type="button" key={key} aria-label={key} aria-pressed={active} onClick={e => { chooseDay(key); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }) }}><span>{new Intl.DateTimeFormat('en',{ weekday: 'short', timeZone: 'UTC' }).format(date)}</span><strong>{date.getUTCDate()}</strong><span aria-label={hasEvents ? 'Has events' : undefined} className={`calendar-day-dot ${hasEvents ? 'has-events' : ''}`}/></button>
-      })}</div></div>
-    <label className="calendar-sync"><CalendarIcon size={22}/><span className="calendar-sync-copy"><strong>Every event in my Google Calendar</strong><small>One switch. Invites come with the link.</small></span><input aria-label="Every event in my Google Calendar" title="Simulated in this prototype" role="switch" type="checkbox" checked={props.preferences.allEventsToGoogle} onChange={e => props.onPreference(e.target.checked)}/></label>
-    {!!props.scheduled?.length && <button type="button" className="calendar-scheduled-link" onClick={props.onScheduled}>Manage scheduled posts · {props.scheduled.length}</button>}
-    <div ref={schedule} className="calendar-days">{dates.map(date => <section key={date} data-date={date} className={`calendar-day ${date === activeDay ? 'is-active' : ''}`} aria-label={date}><h2 className="calendar-day-heading">{date === today ? 'Today · ' : ''}{`${new Intl.DateTimeFormat('en',{ weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))} ${new Date(`${date}T12:00:00Z`).getUTCDate()}`}</h2><div className="calendar-day-events"><EventList {...props} initialEventId={props.initialEventId && rows.some(event => event.id === props.initialEventId && localDay(event.startsAt,props.zone) === date) ? props.initialEventId : undefined} events={rows.filter(event => localDay(event.startsAt,props.zone) === date)}/></div></section>)}</div>
-    {!dates.length && <p className="calendar-empty">No events for this week.</p>}
-    {form && createPortal(<EventForm {...props} opener={form} onClose={() => setForm(null)} onCreate={(draft,banner,announcement) => { const error = props.onCreate(draft,banner,announcement); if (!error) { setForm(null); setDay(localDay(draft.startsAt,props.zone)); setOffset(Math.round((weekStart(localDay(draft.startsAt,props.zone)) - firstWeek) / 604800000)) } return error }}/>, document.querySelector('[data-ui]') ?? document.body)}
+  const dates = new Map<string, CalendarEvent[]>()
+  for (const event of props.events) {
+    const key = localDay(event.startsAt, props.zone)
+    dates.set(key, [...(dates.get(key) ?? []), event])
+  }
+  const selectedEvents = dates.get(day) ?? []
+  const coming = props.events.filter(event => localDay(event.startsAt, props.zone) > day).slice(0, 3)
+  const detail = selected && props.events.find(event => event.id === selected.id)
+  const currentMonthHasEvents = [...dates.keys()].some(date => date.startsWith(month.key))
+  const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'))
+  const dayTitle = weekday + ' ' + Number(day.slice(-2))
+  return <section className="calendar-view month-calendar" aria-label="Calendar">
+    <header className="calendar-heading">
+      <div><h1 className="screen-title">Calendar</h1><p className="fr-k" title={props.zone}>{zoneLabel(props.zone)}</p></div>
+      {isAdministrator(props.viewer) && <button type="button" className="fr-btn gh sm calendar-create" onClick={event => setForm(event.currentTarget)}><PlusIcon size={16}/>Add event</button>}
+        <div className="month-toolbar">
+          <button type="button" className="fr-btn neu sm" onClick={() => { setMonthDay(today); setDay(today) }}>Today</button>
+          <div className="month-navigation">
+            <button type="button" className="key" aria-label="Previous month" onClick={() => moveMonth(-1)}>‹</button>
+            <h2 aria-live="polite">{month.label}</h2>
+            <button type="button" className="key" aria-label="Next month" onClick={() => moveMonth(1)}>›</button>
+          </div>
+        </div>
+    </header>
+    <div className="month-calendar-layout">
+      <div>
+        <div key={month.key} className="month-grid" aria-label={month.label}>
+          {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(name => <div key={name} className="month-weekday">{name}</div>)}
+          {month.days.map(date => {
+            const events = dates.get(date) ?? []
+            const inMonth = date.startsWith(month.key)
+            return <div key={date} className="month-cell" data-selected={date === day} data-today={date === today} data-adjacent={!inMonth}>
+              <button type="button" className="month-day-key" aria-current={date === today ? 'date' : undefined}
+                aria-pressed={date === day} aria-label={date + (events.length ? `, ${events.length} events` : '')}
+                onClick={() => { setDay(date); if (!inMonth) setMonthDay(date) }}>
+                <span>{Number(date.slice(-2))}</span><span aria-hidden="true" className={`calendar-day-dot ${events.length && inMonth ? 'has-events' : ''}`} />
+              </button>
+              {inMonth && <div className="month-chips">{events.slice(0, 2).map(event => {
+                const going = isGoing(event, props.attendance, props.viewer.uid)
+                return <button key={event.id} type="button" data-kind={going ? 'going' : event.kind}
+                  title={event.title} onClick={e => { setDay(date); setSelected({ id: event.id, opener: e.currentTarget }) }}>{going ? '✓ ' : ''}{event.title}</button>
+              })}{events.length > 2 && <button type="button" onClick={() => setDay(date)}>+{events.length - 2} more</button>}</div>}
+            </div>
+          })}
+        </div>
+        <p className="month-legend"><span data-kind="official">Official</span><span data-kind="group">Group</span><span data-kind="going">✓ You’re in</span></p>
+        {!currentMonthHasEvents && <p role="status" className="calendar-empty">Nothing on this month’s calendar. Use the Google Calendar switch to keep up with new events.</p>}
+      </div>
+      <aside className="month-agenda">
+        <label className="calendar-sync"><CalendarIcon size={22}/><span className="calendar-sync-copy"><strong>Every event in my Google Calendar</strong><small>One switch. Invites come with the link.</small></span><input aria-label="Every event in my Google Calendar" title="Simulated in this prototype" role="switch" type="checkbox" checked={props.preferences.allEventsToGoogle} onChange={e => props.onPreference(e.target.checked)}/></label>
+        <section className="calendar-day is-active" data-date={day} aria-label={day} key={day}>
+          <h2 className="calendar-day-heading">{dayTitle}{day === today ? ' · Today' : ''}</h2>
+          <div className="calendar-day-events"><EventList {...props} initialEventId={day === (initial && localDay(initial.startsAt, props.zone)) ? initial?.id : undefined} events={selectedEvents}/></div>
+        </section>
+        {!!coming.length && <section className="month-upcoming"><h2>Coming up</h2><EventList {...props} showDay initialEventId={undefined} events={coming}/></section>}
+        <p className="text-xs text-muted">Scheduled posts live in Your menu › Scheduled posts.</p>
+        {!!props.scheduled?.length && <button type="button" className="calendar-scheduled-link" onClick={props.onScheduled}>Manage scheduled posts · {props.scheduled.length}</button>}
+      </aside>
+    </div>
+    {detail && selected && createPortal(<EventDetail {...props} event={detail} opener={selected.opener} onClose={() => setSelected(null)}/>, document.querySelector('[data-ui]') ?? document.body)}
+    {form && createPortal(<EventForm {...props} opener={form} onClose={() => setForm(null)} onCreate={(draft,banner,announcement) => {
+      const error = props.onCreate(draft,banner,announcement)
+      if (!error) {
+        const date = localDay(draft.startsAt, props.zone)
+        setForm(null); setDay(date); setMonthDay(date)
+      }
+      return error
+    }}/>, document.querySelector('[data-ui]') ?? document.body)}
   </section>
 }
-function EventForm({ viewer, groups, zone, opener, onClose, onCreate }: EventProps & { opener: HTMLElement; onClose(): void; onCreate(draft: EventDraft, banner: boolean, announcement?: string | null): string | null }) {
+function EventForm({ viewer, groups, zone, opener, onClose, onCreate, groupOnly = false }: EventProps & { groupOnly?:boolean; opener: HTMLElement; onClose(): void; onCreate(draft: EventDraft, banner: boolean, announcement?: string | null): string | null }) {
   const authorized = groups.filter(g => manages(g,viewer) && !isClosed(g) && canReadGroup(g,viewer))
-  const [title,setTitle] = useState(''), [about,setAbout] = useState(''), [date,setDate] = useState(''), [time,setTime] = useState('09:00'), [endDate,setEndDate] = useState(''), [endTime,setEndTime] = useState(''), [kind,setKind] = useState(viewer.roles.includes('admin') ? 'official' : authorized[0]?.id ?? ''), [link,setLink] = useState(''), [image,setImage] = useState(''), [banner,setBanner] = useState(false), [alsoPost,setAlsoPost] = useState(false), [destination,setDestination] = useState(''), [error,setError] = useState(''), [imageBusy,setImageBusy] = useState(false)
+  const [title,setTitle] = useState(''), [about,setAbout] = useState(''), [date,setDate] = useState(''), [time,setTime] = useState('09:00'), [endDate,setEndDate] = useState(''), [endTime,setEndTime] = useState(''), [kind,setKind] = useState(!groupOnly && isAdministrator(viewer) ? 'official' : authorized[0]?.id ?? ''), [link,setLink] = useState(''), [image,setImage] = useState(''), [banner,setBanner] = useState(false), [alsoPost,setAlsoPost] = useState(false), [destination,setDestination] = useState(''), [error,setError] = useState(''), [imageBusy,setImageBusy] = useState(false)
   const formId = 'add-event-form'
   return <Sheet title="Add event" className="event-form-sheet" returnFocus={opener} onClose={onClose} footer={<button type="submit" form={formId} disabled={imageBusy} className="primary-button event-save">Save</button>}><form id={formId} className="event-form" onSubmit={e => {
     e.preventDefault()
@@ -110,9 +180,9 @@ function EventForm({ viewer, groups, zone, opener, onClose, onCreate }: EventPro
     <div className="event-date-time"><label>Date<input aria-label="Date" required type="date" value={date} onChange={e => setDate(e.target.value)}/></label><label>Time (yours)<input aria-label="Time (yours)" required type="time" value={time} onChange={e => setTime(e.target.value)}/></label></div>
     <label>Link<input aria-label="Link" required type="url" placeholder="https://…" value={link} onChange={e => setLink(e.target.value)}/></label>
     <label>About<textarea aria-label="About" required maxLength={2000} value={about} onChange={e => setAbout(e.target.value)}/></label>
-    {viewer.roles.includes('admin') && globalEventTarget({kind:kind === 'official' ? 'official' : 'group', groupId:kind}, groups) && <label className="event-form-switch"><span>Also put it in the banner</span><input aria-label="Also put it in the banner" role="switch" type="checkbox" checked={banner} onChange={e => setBanner(e.target.checked)}/></label>}
+    {isAdministrator(viewer) && globalEventTarget({kind:kind === 'official' ? 'official' : 'group', groupId:kind}, groups) && <label className="event-form-switch"><span>Also put it in the banner</span><input aria-label="Also put it in the banner" role="switch" type="checkbox" checked={banner} onChange={e => setBanner(e.target.checked)}/></label>}
     <details className="event-more-options"><summary>More options</summary><div>
-      <label>Event type<select aria-label="Event type" value={kind} onChange={e => { setKind(e.target.value); setBanner(false) }}>{viewer.roles.includes('admin') && <option value="official">Official</option>}{authorized.map(g => <option key={g.id} value={g.id}>Group · {g.name}</option>)}</select></label>
+      <label>Event type<select aria-label="Event type" value={kind} onChange={e => { setKind(e.target.value); setBanner(false) }}>{!groupOnly && isAdministrator(viewer) && <option value="official">Official</option>}{authorized.map(g => <option key={g.id} value={g.id}>Group · {g.name}</option>)}</select></label>
       <div className="event-date-time"><label>End date<input aria-label="End date" type="date" value={endDate} onChange={e => setEndDate(e.target.value)}/></label><label>End time<input aria-label="End time" type="time" value={endTime} onChange={e => setEndTime(e.target.value)}/></label></div><p className="event-duration-note">Defaults to one hour. Set an end time for a different duration.</p>
       <label className="event-form-switch"><span>Also post this to a feed</span><input role="switch" aria-label="Also post this to a feed" type="checkbox" checked={alsoPost} onChange={e => setAlsoPost(e.target.checked)}/></label>
       {alsoPost && <label>Announcement feed<select aria-label="Announcement feed" value={kind === 'official' ? destination : kind} onChange={e => setDestination(e.target.value)}>{kind === 'official' && <option value="">Feed</option>}{authorized.filter(g => kind === 'official' || g.id === kind).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}

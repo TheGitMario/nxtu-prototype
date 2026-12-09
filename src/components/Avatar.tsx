@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import ReleaseImage from './ReleaseImage'
 import { useState, type CSSProperties } from 'react'
 import { avatarAssetFor } from '../services/avatarAssets'
 import { initials } from '../services/feedLogic'
@@ -13,7 +13,8 @@ export default function Avatar({ uid, name, size = 40, alt = '', className = '',
   return <span className={`person-avatar ${className}`} data-avatar-uid={uid} title={title}
     aria-hidden={alt === '' || undefined} style={{ '--avatar-size': `${size}px` } as CSSProperties}>
     {src && src !== failedSrc
-      ? <img src={publicAssetUrl(src)} alt={alt} width={size} height={size} onError={() => setFailedSrc(src)} />
+      ? <ReleaseImage name={src} alt={alt} width={size} height={size} priority
+          objectPosition={src.startsWith('persona-') ? '50% 30%' : undefined} onError={() => setFailedSrc(src)}/>
       : <span role={alt ? 'img' : undefined} aria-label={alt || undefined}>{name ? initials(name) : <PeopleIcon size={14} />}</span>}
   </span>
 }

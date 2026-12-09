@@ -12,7 +12,7 @@ const choices: { key: PreferenceKey; title: string; description: string }[] = [
   { key: 'repliesAndMentions', title: 'Replies and mentions', description: 'Replies to your posts and comments, and posts that mention you.' },
   { key: 'thanksAndRewards', title: 'Thanks and rewards', description: 'Thank-you notes, X-Coins and other challenge rewards.' },
   { key: 'reactions', title: 'Reactions', description: 'Grouped updates when people react to your posts or replies.' },
-  { key: 'trophies', title: 'Trophy unlocks', description: 'Milestones you earn in NXTU.' },
+  { key: 'trophies', title: 'Achievements and anniversaries', description: 'Milestones you earn in NXTU.' },
 ]
 export default function Settings({ theme, preferences, active, opener, onClose, onTheme, onPreference }: { theme: Theme; preferences: Preferences; active: boolean; opener: HTMLElement | null; onClose(): void; onTheme(theme: Theme): void; onPreference(key: PreferenceKey, value: boolean): void }) {
   return <Sheet title="Settings" wide stickyHeader active={active} returnFocus={opener} onClose={onClose}>

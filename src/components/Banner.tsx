@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import ReleaseImage from "./ReleaseImage"
 import { AdminNavigation, BannerNavigation } from './adminNavigation'
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -99,5 +99,5 @@ export function BannerContent({banner,events,posts,hideArtwork=false,onOpen}:{
   '--focal-x': `${mobile.x}%`,
   '--focal-y': `${mobile.y}%`,
  } as CSSProperties
- return <>{!hideArtwork && <img src={publicAssetUrl(image)} alt="" style={style} className="hero-picture" />}<div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
+ return <>{!hideArtwork && <ReleaseImage name={image} alt="" style={{...style,objectPosition:undefined}} imgClassName="hero-picture" priority/>}<div className="hero-copy"><div className="hero-duration"><span className={live?'live-dot':''} aria-hidden="true"/>{live?'LIVE NOW':'UP NEXT'}{duration&&` · ${duration}`}</div><h2>{banner.title||'Banner title'}</h2><p>{banner.line||'Your announcement goes here.'}</p><button type="button" onClick={onOpen} className={`min-h-11 px-4 py-2 text-[13px] font-bold ${button[banner.buttonColor]} tactile-${banner.buttonColor}`}>{banner.buttonText||'Open'}</button></div></>
 }

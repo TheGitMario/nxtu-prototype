@@ -12,11 +12,11 @@ test('offline fallback is immediate, fictional and isolated between loads', asyn
   assert.equal(mockData.people.length, 28)
   const portraits = mockData.people.map(person => {
     assert.ok(person.uid.startsWith('demo-'))
-    assert.match(person.avatarAssetId ?? '', /^\/art\/avatars\/[a-z-]+\.webp$/)
-    return readFileSync(new URL(`../public${person.avatarAssetId}`, import.meta.url)).toString('base64')
+    assert.match(person.avatarAssetId ?? '', /^(?:persona-[a-z-]+|\/art\/avatars\/[a-z-]+\.webp)$/)
+    return readFileSync(new URL('../public' + (person.avatarAssetId?.startsWith('persona-') ? '/full-release/web/' + person.avatarAssetId + '@1x.webp' : person.avatarAssetId), import.meta.url)).toString('base64')
   })
   assert.equal(new Set(portraits).size, mockData.people.length)
-  assert.equal(mockData.trophies.length, 13)
+  assert.equal(mockData.trophies.length, 24)
   assert.equal(mockData.newcomer.steps.length, 5)
 })
 test('emulator adapter result uses the same data contract', async () => {
