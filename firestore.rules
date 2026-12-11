@@ -1,8 +1,77 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Read-only foundation fixture. No balances, role grants or private data writes.
-    match /demo/bootstrap { allow read: if request.auth != null; allow write: if false; }
+    function account(uid) {
+      return get(/databases/$(database)/documents/accounts/$(uid)).data;
+    }
+
+    // Only the trusted account provisioner writes these fields. Roles are
+    // indexed on the account so revocations take effect on the next read.
+    function activeAccount() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/accounts/$(request.auth.uid))
+        && account(request.auth.uid).get('status', 'disabled') == 'active';
+    }
+    function owner(uid) {
+      return activeAccount() && request.auth.uid == uid;
+    }
+    function role(name) {
+      return activeAccount()
+        && account(request.auth.uid).get('roleIndex', {}).get(name, false) == true;
+    }
+    function member() {
+      return activeAccount()
+        && account(request.auth.uid).get('accountType', '') == 'member'
+        && !role('space_maker');
+    }
+    function admin() {
+      return member() && role('admin');
+    }
+    function recruiting() {
+      return member() && (role('recruiter') || role('admin'));
+    }
+    function memberOwner(uid) {
+      return owner(uid) && member();
+    }
+    function candidateAccess(accessId, uid) {
+      let path = /databases/$(database)/documents/candidateAccess/$(accessId);
+      return exists(path) && get(path).data.get('candidateUid', '') == uid
+        && get(path).data.get('state', '') == 'active' && get(path).data.endsAt > request.time;
+    }
+    function candidate(uid) {
+      return owner(uid)
+        && account(uid).get('accountType', '') == 'candidate'
+        && account(uid).get('candidateAccessId', '') != ''
+        && candidateAccess(account(uid).candidateAccessId, uid);
+    }
+
+    // Read-only fictional bootstrap for the optional local emulator.
+    match /demo/bootstrap { allow read: if request.auth != null; }
+
+    match /accounts/{uid} { allow get: if owner(uid) || admin(); }
+    match /profiles/{uid} { allow read: if member(); }
+    match /itemTypes/{id} { allow read: if member(); }
+    match /balances/{uid} { allow get: if memberOwner(uid) || admin(); }
+    match /ledger/{id} { allow read: if admin() || memberOwner(resource.data.uid); }
+    match /orders/{id} { allow read: if memberOwner(resource.data.uid); }
+    match /users/{uid}/settings/main { allow get: if memberOwner(uid); }
+    match /inbox/{uid}/items/{id} { allow read: if memberOwner(uid); }
+    match /trophies/{id} { allow read: if member(); }
+    match /trophyAwards/{id} { allow read: if member(); }
+
+    match /candidateAccess/{id} { allow read: if recruiting(); }
+    // The candidate projection contains stage, next step and recruiter only.
+    match /candidateApplication/{uid} { allow get: if candidate(uid); }
+    match /onboarding/{uid} { allow get: if memberOwner(uid) || candidate(uid); }
+    match /newcomer/{uid} {
+      allow read: if admin() || memberOwner(uid)
+        || (member() && role('wizard') && resource.data.wizardUid == request.auth.uid);
+    }
+    // Reports exposed here are a projection with reporter identities removed.
+    match /reportReviews/{id} { allow read: if admin(); }
+
+    // Raw private details and reports, audited reveals, candidate tokens and
+    // every write are available only through trusted server operations.
     match /{document=**} { allow read, write: if false; }
   }
 }

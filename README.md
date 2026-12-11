@@ -1,12 +1,12 @@
 # NXTU local prototype
 
-Foundation only: React + TypeScript + Vite, Tailwind v4, bundled Anton / Space Mono / Inter, and the exact SPECS section 2 colors. Feed and navigation are the next implementation step.
+React, TypeScript, Vite and Tailwind prototype with the NXTU Member Feed, a public entrance and fictional preview personas. See STATUS.md for the implementation record.
 
 ## Run
 
 From this folder, run `npm run dev`, then open the local URL Vite prints. Dependencies are already installed; use `npm ci` on a fresh copy. Node 26.14.0 and npm 11.21.3 were used.
 
-No Java, Firebase login, environment file or real account is needed. The app probes only localhost, falls back to an isolated in-memory fixture, and displays its data source. Refresh resets preview changes. Switch roles and edit candy canes in the bottom bar; Reset restores the starting preview. Space Maker is Priya with member permissions, not a new account role. The tester never writes balances or grants roles in Firestore. Holding three candy canes opens the test state without spending them.
+No Java, Firebase login, environment file or real account is needed. The app probes only localhost, falls back to an isolated in-memory fixture, and displays its data source. Refresh resets demo data and keeps the selected persona in the current browser tab. Switch personas, themes and test balances from the DevBar. The Space Maker persona has a separate sandbox with only its own fictional submissions. The tester never writes balances or grants roles in Firestore. Holding three candy canes opens the test state without spending them.
 
 ## Optional local emulators
 
@@ -18,21 +18,23 @@ Install a current Java runtime supported by Firebase before using Firestore emul
 
 The SDK uses anonymous emulator auth with in-memory persistence. It never signs in to real Firebase. A missing seed or unavailable emulator returns the same mock contract from memory within a bounded wait. If services stop later, reload to re-evaluate the source. The foundation loads a snapshot; real-time subscriptions and application write operations come later.
 
-Rules allow authenticated reads of only the demo bootstrap fixture and deny every client write. This is a local foundation rule set, not completed product authorization. Functions, per-person emulator accounts, production security rules, Storage and the remaining SPECS fixtures/journeys are outside this scaffold. Future balance/role/content operations must use trusted Functions, as specified. No production configuration or deployment is provided.
+The preview uses only the emulator bootstrap read. The Firestore rules also define protected reads for provisioned accounts. A trusted provisioner must set each active account’s role index and candidate binding. Raw private records and writes go through trusted server operations. Real authentication, migrations and delivery integrations are pending.
 
 ## Checks
 
 - `npm run build`: TypeScript and production build.
 - `npm run lint`: scaffold's Oxlint checks.
-- `npm test`: offline fallback/isolation, emulator adapter contract, candy input bounds and non-spending unlock.
+- `npm test`: service, permissions and route tests.
+- `node tests/browser-full-release.mjs`: Full Release Chrome checks at 390px and 1440px in Light and Dark Mode. Run after building.
+- `node tests/browser-batch2.mjs`: Chrome regression checks against the production build. Run after `npm run build`. The runner follows the local Chrome driver used by the project’s verification scripts. Set `NXTU_CHROME_DRIVER` to use a different installation of that driver.
 
-All ten people, balances, thirteen trophies, seven Vault items, six Quick links and five newcomer steps are invented demo fixtures from SPECS. Avatars use initials. No member exports, real photos, personal records, private details or live external links are included.
+The preview people, balances, recruiting records and orders are fictional. Choose a persona in the DevBar to review the member, staff or candidate surfaces. Open Roles links to X-Team’s public job board.
 
 ## GitHub Pages
 
 Use an empty GitHub repository named `nxtu-prototype`. In the repository’s **Settings → Pages**, set **Source** to **GitHub Actions**. The workflow tests and builds on pushes to `main`. It can also run from the Actions tab after Pages is configured.
 
-`npm run dev` serves the app at `/`. The production build and `npm run preview` use `/nxtu-prototype/`. Pass `--base` to Vite to override that path. The build includes `404.html` so nested URLs still load the app shell on Pages. Prototype screens use in-memory navigation, so the fallback opens Feed.
+`npm run dev` serves the app at `/`. The production build and `npm run preview` use `/nxtu-prototype/`. Pass `--base` to Vite to override that path. The build includes `404.html` so nested URLs still load the app shell on Pages. The app reads the requested path and renders the corresponding route. The root opens the public entrance, and nested Pages URLs use the built app shell even when Pages responds with its custom 404 status.
 
 The deployment uploads only `dist/` and uses the bundled fictional data and GIFs. Emulator connections and the optional live GIF key are available during local development. On a personal GitHub account, the published Pages site is public even when the source repository is private.
 
@@ -51,4 +53,4 @@ The composer’s Poll entry retains Poll/Trivia options. Emoji opens inline with
 
 ## Hub and Vault presentation
 
-Desktop Profile access is in the avatar menu; the sidebar has Feed, Hub, People and compact actual-group shortcuts, with the full group directory under All groups. Exact Lisbon sidebar data is pending (STATUS). Top Items show session numbers. The Inbox badge counts unread conversations needing a response, grouping replies to the same post without hiding notification rows. Vault cards open item details; Get it continues through the existing mocked shipping/spend confirmation. Prices, sorting, orders, ledger and low-balance guards stay live. The hoodie image is illustrative demo merchandise; original artwork remains. See STATUS and the Hub/Vault verification folder for checks and the generation prompt.
+Desktop Profile access is in the avatar menu. The sidebar shows Feed, Spaces and the Community destinations People, Groups, Achievements and Refer someone. Quick links stay in Hub. The icons-only top-bar key opens the items panel and links to the inventory and Ledger. Vault cards open the existing product details and spending confirmation.
