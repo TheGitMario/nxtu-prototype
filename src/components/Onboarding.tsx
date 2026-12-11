@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Person, Profile } from '../types'
+import type { Person, Profile, ShippingDetails } from '../types'
+import ShippingForm from './ShippingForm'
 import { cardColours, houseLean, pieceLabel, piecesDone, splitTags, tagCounts, tagSuggestions, welcomeCases, welcomeHouses, welcomePieces, welcomeSteps, welcomeTitle, welcomeTitles,
   type CardColour, type WelcomeCase, type WelcomePiece, type WelcomeProgress, type WelcomeStep, type WelcomeVersion, type WelcomeStepContent } from '../services/onboarding'
 import { canSeeNewcomer } from '../services/permissions'
@@ -53,6 +54,7 @@ export function ReleaseReward({ title, description, onContinue, coin = false, im
 const EyeIcon = ({size=11}:{size?:number}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
 const MailIcon = ({size=17}:{size?:number}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
 const PlaceIcon = ({size=17}:{size?:number}) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+const PhoneIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>
 const PlayIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
 const PauseIcon = () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
 const Visibility = ({ priv=false }:{priv?:boolean}) => priv
@@ -107,6 +109,10 @@ function TagPicker({ id, label, selected, suggestions, onChange }: { id:string; 
   </div>
 }
 
+/** firstname.lastname@x-team.com, accents folded: Lucía Martín becomes lucia.martin. */
+const workEmail = (name:string) => `${name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/ +/g,'.')}@x-team.com`
+const photoTypes = ['image/png','image/jpeg','image/webp']
+
 const localTime = (zone?:string) => {
   try { return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:zone}).format(new Date()) } catch { return '' }
 }
@@ -118,6 +124,39 @@ function useLocalTime(zone?:string) {
 const monthYear = (date?:string) => date ? new Intl.DateTimeFormat('en',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date)) : undefined
 const fullDate = (date?:string) => date ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(date)) : ''
 
+/** A details card. Edit turns the value into a field in place; Enter saves, Escape cancels. */
+function FieldCard({ icon, label, value, priv=false, source, fixed=false, onSave }: {
+  icon:ReactNode; label:string; value:string; priv?:boolean; source:string; fixed?:boolean; onSave?(value:string):string | null
+}) {
+  const [editing,setEditing] = useState(false)
+  const [draft,setDraft] = useState(value)
+  const [error,setError] = useState('')
+  const editKey = useRef<HTMLButtonElement>(null)
+  const id = useId()
+  const save = () => {
+    const next = draft.trim()
+    if (!next) { setError(`${label} can’t be empty.`); return }
+    const problem = onSave?.(next) ?? null
+    if (problem) { setError(problem); return }
+    setEditing(false); setError('')
+    requestAnimationFrame(() => editKey.current?.focus())
+  }
+  const cancel = () => { setEditing(false); setDraft(value); setError(''); requestAnimationFrame(() => editKey.current?.focus()) }
+  return <div className={`ob-fld ${editing ? 'editing' : ''}`}>
+    <div className="rw"><span className="ob-hint">{icon}</span><span className="sp"/>
+      {fixed ? <span className="ob-fixed"><LockIcon size={12}/>Fixed</span>
+        : !editing && <button ref={editKey} type="button" className="ob-ed" aria-label={`Edit ${label}`} onClick={() => {setDraft(value);setEditing(true)}}>Edit</button>}</div>
+    {editing ? <div className="ob-fld-edit">
+      <label className="sr-only" htmlFor={id}>{label}</label>
+      <input id={id} className="ob-inp" autoFocus value={draft} maxLength={80} aria-invalid={!!error} aria-describedby={error ? id + '-error' : undefined}
+        onChange={event => setDraft(event.target.value)}
+        onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); save() } if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); cancel() } }}/>
+      {error && <p id={id + '-error'} role="alert" className="ob-photo-error">{error}</p>}
+      <div className="ob-fld-keys"><button type="button" className="ob-btn pri sm" onClick={save}>Save</button><button type="button" className="ob-btn gh sm" onClick={cancel}>Cancel</button></div>
+    </div> : <><b>{value || 'Not saved'}</b><Visibility priv={priv}/><span className="ob-src">{source}</span></>}
+  </div>
+}
+
 const stepRewards: Record<string,{title:string;detail?:string}> = {
   consent:{ title:'Your card has a start', detail:'How we reach you is saved. Change it any time in Settings.' },
   identity:{ title:'Your name is on it' },
@@ -127,9 +166,10 @@ const stepRewards: Record<string,{title:string;detail?:string}> = {
   card:{ title:'Your card is up', detail:'It goes in the feed as your hello.' },
 }
 
-export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, preview, headStart, privateRows, onChange, onEditDetails, onFinish, onFeed, onBook, hello }: {
+export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, preview, headStart, privateRows, shipping, onSaveShipping, onSavePersonalEmail, onChange, onFinish, onFeed, onBook, hello }: {
   viewer:Person; profile?:Profile; progress:WelcomeProgress; wizard?:Person; wizardProfile?:Profile; preview?:boolean; headStart?:{helps:string;into:string}; privateRows?:[string,string][]
-  onChange(progress:WelcomeProgress): void; onEditDetails():void; onFinish():void; onFeed():void; onBook(at:string):void; hello?:WizardHello
+  shipping?:ShippingDetails; onSaveShipping(details:ShippingDetails):string | null; onSavePersonalEmail(value:string):string | null
+  onChange(progress:WelcomeProgress): void; onFinish():void; onFeed():void; onBook(at:string):void; hello?:WizardHello
 }) {
   const [reward,setReward] = useState<WelcomeStep | 'booked' | 'done' | null>(null)
   const [houseAnswers,setHouseAnswers] = useState<number[]>([])
@@ -146,6 +186,12 @@ export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, p
   const [zoneChoice,setZoneChoice] = useState<'detected'|'other'>('detected')
   const [bookingOpener,setBookingOpener] = useState<HTMLElement | null>(null)
   const [slackNote,setSlackNote] = useState(false)
+  const [photo,setPhoto] = useState(progress.answers.photo)
+  const [photoError,setPhotoError] = useState('')
+  const [shippingOpener,setShippingOpener] = useState<HTMLElement | null>(null)
+  const role = progress.answers.role ?? profile?.roleTitle
+  const city = progress.answers.city ?? (profile?.city && `${profile.city}${cityCountry[profile.city] ? ', '+cityCountry[profile.city] : ''}`)
+  const setAnswer = (answers:WelcomeProgress['answers']) => onChange({...progress,answers:{...progress.answers,...answers}})
   const list = welcomeSteps(progress.version,progress.case)
   const pieces = welcomePieces(list)
   const [reviewStep,setReviewStep] = useState<WelcomeStep>()
@@ -191,7 +237,7 @@ export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, p
   // What the card shows at each step.
   const tagsKnown = progress.completed.includes('tags') || step === 'tags' || progress.case === 'xtu'
   const houseName = progress.answers.house ?? (progress.case === 'xtu' ? profile?.house : undefined)
-  const cardData: XTeamerCardData = { uid:viewer.uid, name:viewer.displayName, role:[profile?.roleTitle,profile?.city].filter(Boolean).join(' · '),
+  const cardData: XTeamerCardData = { uid:viewer.uid, photo, name:viewer.displayName, role:[role,city?.split(',')[0]].filter(Boolean).join(' · '),
     since:monthYear(profile?.xteamerSince), house:houseName, wizard:wizardName === 'your Wizard' ? null : wizardName, helps:helps[0] ?? null, into:into[0] ?? null }
   const cardFilled = { person:step !== 'consent', tags:tagsKnown, house:!!houseName, wizard:onWizard || !!progress.finished }
   const cardLit: ('tags'|'wizard')[] = step === 'tags' ? ['tags'] : onWizard ? ['wizard'] : []
@@ -265,20 +311,22 @@ export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, p
           {kicker(progress.case === 'xtu' ? 'Coming from XTU' : progress.case === 'hired' ? 'From your candidate page' : 'Details')}
           {title(progress.case === 'xtu' ? `Welcome back, ${name}` : progress.case === 'hired' ? `You made it, ${name}` : 'Is this you?')}
           {lead(progress.case === 'xtu' ? 'You don’t need to start over. This came with you from XTU. Check it’s right.' : progress.case === 'hired' ? 'You told us some of this while applying. Check it, then we’ll ask for the rest.' : 'We filled in what we already know. Fix anything that’s off.')}
-          <div className="ob-photo-row"><Avatar uid={viewer.uid} name={viewer.displayName} size={64} className="ob-photo"/>
+          <div className="ob-photo-row">{photo ? <ReleaseImage name={photo} alt="" className="ob-photo ob-photo-upload"/> : <Avatar uid={viewer.uid} name={viewer.displayName} size={64} className="ob-photo"/>}
             <div className="ob-photo-name"><b>{viewer.displayName}</b><div><Visibility/></div></div>
-            <button type="button" className="ob-btn gh sm" onClick={onEditDetails}>Change photo</button></div>
+            <label className="ob-btn gh sm ob-photo-key">Change photo<input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="ob-photo-note" onChange={event => {
+              const file = event.target.files?.[0]; event.target.value = ''
+              if (!file) return
+              if (!photoTypes.includes(file.type) || file.size > 1_000_000) { setPhotoError('Choose a PNG, JPEG or WebP under 1 MB.'); return }
+              const reader = new FileReader()
+              reader.onload = () => { const value = String(reader.result); setPhoto(value); setPhotoError(''); onChange({...progress,answers:{...progress.answers,photo:value}}) }
+              reader.readAsDataURL(file)
+            }}/></label></div>
+          <p id="ob-photo-note" className={photoError ? 'ob-photo-error' : 'sr-only'} role={photoError ? 'alert' : undefined}>{photoError || 'PNG, JPEG or WebP under 1 MB.'}</p>
           <div className="ob-fields">
-            {[
-              { icon:<PersonIcon size={16}/>, value:profile?.roleTitle, priv:false, source:'From the HR record', fixed:false },
-              { icon:<PlaceIcon size={16}/>, value:profile?.city && `${profile.city}${cityCountry[profile.city] ? ', '+cityCountry[profile.city] : ''}`, priv:false, source:'From the HR record', fixed:false },
-              { icon:<CalendarIcon size={16}/>, value:`X-Teamer since ${fullDate(profile?.xteamerSince)}`, priv:false, source:progress.case === 'xtu' ? 'Moved over from XTU' : 'From the HR record', fixed:true },
-              { icon:<MailIcon size={16}/>, value:`${viewer.displayName.toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/ +/g,'.')}@x-team.com`, priv:true, source:'From your X-Team account', fixed:true },
-            ].map(field => <div className="ob-fld" key={field.source+field.value}>
-              <div className="rw"><span className="ob-hint">{field.icon}</span><span className="sp"/>
-                {field.fixed ? <span className="ob-fixed"><LockIcon size={12}/>Fixed</span> : <button type="button" className="ob-ed" aria-label={`Edit ${field.value}`} onClick={onEditDetails}>Edit</button>}</div>
-              <b>{field.value}</b><Visibility priv={field.priv}/><span className="ob-src">{field.source}</span>
-            </div>)}
+            <FieldCard icon={<PersonIcon size={16}/>} label="Role" value={role ?? ''} source="From the HR record" onSave={value => {setAnswer({role:value});return null}}/>
+            <FieldCard icon={<PlaceIcon size={16}/>} label="City" value={city ?? ''} source="From the HR record" onSave={value => {setAnswer({city:value});return null}}/>
+            <FieldCard icon={<CalendarIcon size={16}/>} label="X-Teamer since" value={`X-Teamer since ${fullDate(profile?.xteamerSince)}`} source={progress.case === 'xtu' ? 'Moved over from XTU' : 'From the HR record'} fixed/>
+            <FieldCard icon={<MailIcon size={16}/>} label="Work email" value={workEmail(viewer.displayName)} priv source="From your X-Team account" fixed/>
           </div>
           {!profile?.timeZone && <div className="ob-miss"><div className="rw"><b>Missing: your time zone</b><span className="sp"/><span className="ob-hint">So people know when to ping you</span></div>
             <div className="ob-chips">
@@ -291,9 +339,16 @@ export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, p
         {step === 'private' && <>
           {kicker('Coming from XTU')}{title('Your private details')}
           {lead('These came over from XTU too. Check they’re still right: Wizards use them to send you packages.')}
-          <div className="ob-panel ob-private"><dl>{privateRows?.map(([label,value]) => <div className="ob-fr" key={label}><div><dt className="ob-src">{label}</dt><dd>{value}</dd></div>
-            <button type="button" className="ob-ed" aria-label={`Edit ${label}`} onClick={onEditDetails}>Edit</button></div>)}</dl>
+          <div className="ob-fields ob-private">{privateRows?.map(([label,value]) => label === 'Personal email'
+            ? <FieldCard key={label} icon={<MailIcon size={16}/>} label={label} value={value === 'Not saved' ? '' : value} priv source="Moved over from XTU" onSave={onSavePersonalEmail}/>
+            : <div className="ob-fld" key={label}><div className="rw"><span className="ob-hint">{label === 'Phone' ? <PhoneIcon/> : label === 'Tax ID' ? <LockIcon size={16}/> : <PlaceIcon size={16}/>}</span><span className="sp"/>
+                <button type="button" className="ob-ed" aria-label={`Edit ${label}`} onClick={event => setShippingOpener(event.currentTarget)}>Edit</button></div>
+              <b>{value}</b><span className="ob-src">{label} · moved over from XTU</span></div>)}</div>
+          <div className="ob-panel">
             <p className="ob-vis priv ob-private-note"><LockIcon size={11}/>Only you, admins, Wizards and the Vault team see these.</p></div>
+          {shippingOpener && <Sheet title="Your private details" returnFocus={shippingOpener} onClose={() => setShippingOpener(null)} className="release-sheet ob-shipping">
+            <ShippingForm saved={shipping} onCancel={() => setShippingOpener(null)} onSave={details => { const error = onSaveShipping(details); if (!error) setShippingOpener(null); return error }}/>
+          </Sheet>}
           <div className="ob-stays"><b>What we didn’t bring</b><p>Payment details, rates, invoices and nationality. They stay in XHQ.</p></div>
           <div className="ob-foot">{primary('All good',() => complete())}</div>
         </>}
@@ -464,7 +519,6 @@ export function WizardBooking({ wizard, wizardProfile, viewer, viewerZone, opene
   const dayLabel = (date:Date) => new Intl.DateTimeFormat('en',{weekday:'short',month:'short',day:'numeric'}).format(date)
   const zoneCity = viewerZone?.split('/').at(-1)?.replace(/_/g,' ')
   const theirTime = at && wizardProfile?.timeZone ? new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:wizardProfile.timeZone}).format(at) : ''
-  const email = (person:Person) => `${person.displayName.toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/ +/g,'.')}@x-team.com`
   return <Sheet title={confirming ? 'Book it?' : `Book your call with ${wizardName}`} returnFocus={opener} onClose={onClose} className="release-sheet ob-booking">
     {!confirming ? <div className="ob-booking-body">
       <p className="ob-hint">30 minutes on Google Meet. Times in your time zone{zoneCity ? `, ${zoneCity}` : ''}.</p>
@@ -477,7 +531,7 @@ export function WizardBooking({ wizard, wizardProfile, viewer, viewerZone, opene
       <div className="ob-rows ob-booking-summary">
         <div className="ob-fr"><span className="ico"><CalendarIcon size={17}/></span><div><b>{at && dayLabel(at)} · {time} to {at && new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(new Date(at.getTime()+30*60_000))}</b><small>Your time.{theirTime && ` ${theirTime} for ${wizardName}${wizardProfile?.city ? ` in ${wizardProfile.city}` : ''}.`}</small></div></div>
         <div className="ob-fr"><span className="ico"><PlayIcon/></span><div><b>Google Meet</b><small>The link is created with the invite.</small></div></div>
-        <div className="ob-fr"><span className="ico"><PersonIcon size={17}/></span><div><b>In both calendars</b><small>{email(viewer)} and {email(wizard)}</small></div></div>
+        <div className="ob-fr"><span className="ico"><PersonIcon size={17}/></span><div><b>In both calendars</b><small>{workEmail(viewer.displayName)} and {workEmail(wizard.displayName)}</small></div></div>
       </div>
       <label className="ob-k" htmlFor="ob-booking-note">A note for {wizardName} (optional)</label>
       <textarea id="ob-booking-note" className="ob-inp ob-textarea" maxLength={300} value={note} onChange={event => setNote(event.target.value)} placeholder="Anything you want to cover?"/>

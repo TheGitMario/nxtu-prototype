@@ -948,6 +948,13 @@ function profilePrivateRecord(state: SocialState, ownerUid: string) {
     location: [saved?.city ?? imported?.city, saved?.country ?? imported?.country].filter(Boolean).join(', '),
   }
 }
+/** The shipping form prefilled with what came over from XTU, until the person saves their own. */
+export function importedShipping(state: SocialState, uid: string, name: string): ShippingDetails | undefined {
+  if (state.shipping[uid]) return state.shipping[uid]
+  const imported = privateDetailsSeed[uid]
+  if (!imported) return undefined
+  return { name, country: imported.country, postalCode: '', addressLines: imported.street, number: '', extras: '', neighborhood: '', city: imported.city, region: '', phone: imported.phone, taxId: imported.taxId }
+}
 export function ownPrivateDetails(world: SocialWorld, state: SocialState, viewer: Viewer) {
   const account = spaceAccount(world,viewer)
   return canAccessCommunityData(viewer) && canAccessCommunityData(account) ? profilePrivateRecord(state,viewer.uid) : null

@@ -4,7 +4,7 @@ import { avatarAssetFor } from '../services/avatarAssets'
 import { cardColours, type CardColour } from '../services/onboarding'
 
 export interface XTeamerCardData {
-  uid: string; name: string; role?: string; since?: string; house?: string | null
+  uid: string; photo?: string; name: string; role?: string; since?: string; house?: string | null
   wizard?: string | null; helps?: string | null; into?: string | null
 }
 
@@ -27,7 +27,7 @@ export default function XTeamerCard({ data, size = 'std', dim = false, colour = 
   filled: { person: boolean; tags: boolean; house: boolean; wizard: boolean }
   lit?: ('tags' | 'wizard')[]; label?: string
 }) {
-  const photo = avatarAssetFor(data.uid)
+  const photo = data.photo ?? avatarAssetFor(data.uid)
   const cell = (key: string, title: string, value: string | null | undefined, ok: boolean, placeholder: string, glow: boolean) =>
     <div key={key} className={glow ? 'lit' : ok && value ? '' : 'gh'}><small>{title}</small><b>{ok && value ? value : placeholder}</b></div>
   const style = dim ? undefined : { background: cardBackground(colour) } as CSSProperties
@@ -65,7 +65,7 @@ function nextYear(since?: string) {
 
 /** The small card used in the New at X-Team post. */
 export function XTeamerMini({ data, colour = 'violet' }: { data: XTeamerCardData; colour?: CardColour }) {
-  const photo = avatarAssetFor(data.uid)
+  const photo = data.photo ?? avatarAssetFor(data.uid)
   return <div className="xmini" aria-hidden="true" style={{ background: cardBackground(colour) }}>
     <div className="xmini-top"><span>X-Teamer</span><span>{data.house ?? ''}</span></div>
     {photo && <ReleaseImage name={photo} alt="" className="xmini-photo" objectPosition="50% 30%" />}

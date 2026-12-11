@@ -20,7 +20,7 @@ import RewardSheet from './components/RewardSheet'
 import ThanksMoment from './components/ThanksMoment'
 import Admin, { BannerForm, type AdminTab } from './components/Admin'
 import { AdminNavigation, BannerNavigation, RewardNavigation } from './components/adminNavigation'
-import { administer, directorySpaces, itemsFor, testItemBalance, isAdmin, type AdminAction } from './services/socialState'
+import { importedShipping, administer, directorySpaces, itemsFor, testItemBalance, isAdmin, type AdminAction } from './services/socialState'
 import { mockData, previewPersonas, publicVisitor, demoCandidate, spaceMaker, type DemoData } from './mock/mockData'
 import { loadDemoData, type DataSource } from './services/dataService'
 import { castPollVote, sharedReactionCounts, DEMO_NOW, firstName, toggleKey } from './services/feedLogic'
@@ -1024,12 +1024,14 @@ export default function App() {
     const parseTags = (text?:string) => text?.split(',').map(tag => tag.trim()).filter(Boolean).slice(0,12)
     const headStart = progress.answers.copyHeadStart ? headStarts[hiredLinks[uid]] : undefined
     const houseName = progress.answers.house ?? profile?.house
+    const roleTitle = progress.answers.role ?? profile?.roleTitle
+    const cityName = progress.answers.city?.split(',')[0] ?? profile?.city
     const helps = parseTags(headStart?.helps ?? progress.answers.helps) ?? []
     const into = parseTags(headStart?.into ?? progress.answers.into) ?? []
     const wizardFirst = data.people.find(person => person.uid === progress.wizardUid)?.displayName.split(' ')[0]
     const listWords = (words:string[]) => words.length < 2 ? words.join('') : `${words.slice(0,-1).join(', ')} and ${words.at(-1)}`
     setProfileChoices(rows => ({...rows,[uid]:{...rows[uid],helpsWith:parseTags(headStart?.helps ?? progress.answers.helps),
-      into:parseTags(headStart?.into ?? progress.answers.into),photo:headStart?.photo ?? rows[uid]?.photo}}))
+      into:parseTags(headStart?.into ?? progress.answers.into),photo:progress.answers.photo ?? headStart?.photo ?? rows[uid]?.photo}}))
     if (progress.answers.house) setHouseOverrides(rows => ({...rows,[uid]:progress.answers.house!}))
     if (progress.answers.calendar) changePreference('allEventsToGoogle',true)
     if (progress.answers.slack) setDeliveryOverrides(rows => ({...rows,[uid]:{...rows[uid],repliesAndMentionsSlack:true}}))
@@ -1040,8 +1042,8 @@ export default function App() {
       ledger:reward ? [...current.ledger,{id:'welcome:'+uid,uid,itemTypeId:'xcoin',delta:reward,why:'reward',reason:'Arrived',balanceAfter:balance.xcoin+reward,refType:'admin',refId:'welcome',otherUid:'nxtu',publishedAt:at}] : current.ledger,
       posts:[...current.posts,{id:'new-at:'+uid,type:'auto',authorUid:uid,body:'',publishedAt:at,groupId:null,
         reactionCounts:{high_five:0,heart:0,check:0},edited:false,replyCount:0,photos:0,linkPreview:null,
-        auto:{kind:'new_member',refId:uid,headline:`${viewer.displayName} joined X-Team`,detail:[profile?.roleTitle,profile?.city,houseName && `House ${houseName}`].filter(Boolean).join(' · '),
-          buttonText:'Say hi',countLine:'Be the first to welcome them',card:{colour:progress.answers.cardColour,house:houseName,role:[profile?.roleTitle,profile?.city].filter(Boolean).join(' · '),
+        auto:{kind:'new_member',refId:uid,headline:`${viewer.displayName} joined X-Team`,detail:[roleTitle,cityName,houseName && `House ${houseName}`].filter(Boolean).join(' · '),
+          buttonText:'Say hi',countLine:'Be the first to welcome them',card:{colour:progress.answers.cardColour,photo:progress.answers.photo,house:houseName,role:[roleTitle,cityName].filter(Boolean).join(' · '),
             blurb:[helps.length ? `Helps with ${listWords(helps).toLowerCase()}.` : '',into.length ? `Into ${listWords(into).toLowerCase()}.` : '',wizardFirst ? `Wizard: ${wizardFirst}.` : ''].filter(Boolean).join(' ')}}}]})
   }
   const exportMyData = () => {
@@ -1113,7 +1115,13 @@ export default function App() {
             wizard={data.people.find(person => person.uid===progress.wizardUid)} wizardProfile={data.profiles.find(person => person.uid===progress.wizardUid)} preview={!!welcomePreview} headStart={headStarts[hiredLinks[uid]]}
             privateRows={Object.entries(ownPrivateDetails(world,social,viewer) ?? {}).filter(([key]) => ['street','location','phone','taxId','personalEmail'].includes(key)).map(([key,value]) => [
               {street:'Address',location:'City and country',phone:'Phone',taxId:'Tax ID',personalEmail:'Personal email'}[key] ?? key,value || 'Not saved'])}
-            onChange={updateWelcome} onEditDetails={() => openOrders(document.activeElement as HTMLElement, true)} onFinish={finishWelcome} hello={greetings[uid]}
+            onChange={updateWelcome} onFinish={finishWelcome}
+            shipping={importedShipping(social,uid,viewer.displayName)} onSaveShipping={saveDetails} onSavePersonalEmail={value => {
+              const result = savePersonalEmail(world, socialRef.current, viewer, value)
+              if (!result.ok) return result.error.message
+              commit(result.state)
+              return null
+            }} hello={greetings[uid]}
             onBook={booking => updateWelcome({...progress,booking})}
             onFeed={() => {if (welcomePreview) {setWelcomePreview(null);returnTo('/admin/onboarding')} else navigate('home')}}/>}
           {screen === 'wizard' && <WizardNewcomers actor={viewer} people={data.people} records={welcomeRecords} greetings={greetings}

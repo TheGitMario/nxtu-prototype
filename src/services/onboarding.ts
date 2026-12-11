@@ -10,7 +10,11 @@ export const cardColours: Record<CardColour,string> = { violet:'#7B3BF0', gold:'
 export interface WelcomeProgress {
   version: WelcomeVersion; case: WelcomeCase; completed: WelcomeStep[]; finished?: boolean
   answers: { slack?: boolean; calendar?: boolean; weeklyEmail?: boolean; noticeAt?: string; helps?: string; into?: string; birthday?: string; house?: string
-    announce?: boolean; copyHeadStart?: boolean; cardColour?: CardColour; timeZone?: string }
+    announce?: boolean; copyHeadStart?: boolean; cardColour?: CardColour; timeZone?: string
+    /** A photo picked during onboarding, as an image data URL. */
+    photo?: string
+    /** Corrections to the HR record made on Is this you? */
+    role?: string; city?: string }
   wizardUid: string; booking?: string
   /** Set when the newcomer reaches the Wizard step: the sixth piece lights up then, booked or not. */
   metWizard?: boolean
