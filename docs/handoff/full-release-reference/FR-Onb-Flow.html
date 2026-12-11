@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board FR-Onb-Flow (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Onboarding, the flow (new X-Teamer)</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B997FF}a:hover{color:#D7C4FF}
+button{font-family:inherit;cursor:default;border:0}
+.an{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mono{font-family:"Space Mono",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#AEAEB8}
+.dk{background:#0B0B0C;color:#F3F3F5}
+.card{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.soft{background:#26262B}
+.mut{color:#AEAEB8}.hint{color:#91919D}.pu{color:#B997FF}.gold{color:#F5C542}.ok{color:#7ADDAD}.bad{color:#FF9D93}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.btn.pri{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.btn.neu{background:#EDEDF0;color:#101012;box-shadow:0 3px 0 #8E8E96}
+.btn.gh{background:#26262B;color:#F3F3F5;box-shadow:inset 0 0 0 1.5px #414147}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn.lg{height:54px;padding:0 26px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:#26262B;color:#F3F3F5;font:700 12.5px Inter,sans-serif}
+.chip.on{background:#EDEDF0;color:#101012}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;background:#26262B;color:#F3F3F5}
+.tag.pu{background:#2A1D47;color:#CDB6FF}.tag.gold{background:#292417;color:#F5C542}.tag.ok{background:#10291E;color:#7ADDAD}.tag.bad{background:#3A1A18;color:#FF9D93}
+.av{border-radius:11px;overflow:hidden;flex:none;display:block;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.cap{font:600 13px Inter,sans-serif;color:#3A3A40;text-align:center;margin:12px 0 0;line-height:1.35}
+.cap b{color:#0B0B0C}
+.ikey{width:52px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;justify-content:center;flex:none}
+.ikey img{width:26px;height:26px;margin:-3px;display:block}
+.ikey .cbk{width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #1E1E22;margin-left:-6px}
+.ikey.d{height:38px;border-radius:11px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#0B0B0C;color:#F3F3F5;box-shadow:0 0 0 8px #0B0B0C,0 0 0 9.5px #3A3A40,0 30px 60px -30px rgba(0,0,0,.6);flex:none}
+.ph.tall{height:auto;min-height:844px}
+.tb{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0B0B0C;position:relative;z-index:3}
+.tb .me{width:36px;height:36px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0B0B0C,0 0 0 3.5px #F3F3F5;flex:none}
+.tb .me img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{display:flex;align-items:center;gap:6px;font:400 21px/1 Anton,sans-serif;letter-spacing:.05em}
+.brand img{width:22px;height:22px;display:block}
+.items{height:32px;border-radius:16px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;font:800 12.5px Inter,sans-serif}
+.items img{width:22px;height:22px;display:block}
+.key{width:36px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center;color:#F3F3F5;flex:none}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0B0B0C;display:flex;gap:8px;padding:8px 12px 20px;z-index:4;box-shadow:0 -1px 0 #26262B}
+.nav b{flex:1;height:50px;border-radius:14px;background:#1A1A1E;display:grid;place-items:center;color:#91919D;position:relative}
+.nav b.on{background:#FFFFFF;color:#0B0B0C}
+.nav i{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:#6D24E5;color:#fff;font:800 10px/18px Inter,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.fab{position:absolute;right:16px;bottom:96px;width:56px;height:56px;border-radius:28px;background:#6D24E5;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #3A1080,0 14px 28px -10px rgba(109,36,229,.7);z-index:5}
+.scr{position:absolute;left:0;right:0;top:58px;bottom:78px;overflow:hidden}
+.scr.full{top:0;bottom:0}
+.shd{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#171719;border-radius:24px 24px 0 0;z-index:7;padding:8px 18px 26px;box-shadow:0 -1.5px 0 #34343A}
+.grab{width:40px;height:5px;border-radius:3px;background:#414147;margin:2px auto 12px}
+.post{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px;margin:10px 12px 0}
+.ob{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px 20px 22px}
+.obtop{display:flex;align-items:center;gap:10px;height:40px}
+.dots{display:flex;gap:5px}
+.dots i{width:22px;height:6px;border-radius:3px;background:#2C2C31}
+.dots i.on{background:#F3F3F5}.dots i.done{background:#6D24E5}
+.skip{margin-left:auto;font:700 14px Inter,sans-serif;color:#AEAEB8}
+.obh{font:400 46px/.92 Anton,sans-serif;text-transform:uppercase;margin:18px 0 0}
+.obp{font:500 15.5px/1.5 Inter,sans-serif;color:#AEAEB8;margin:10px 0 0}
+.obfoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.obfoot .btn{width:100%}
+.idcard{margin-top:18px;border-radius:22px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:16px;display:flex;gap:14px;align-items:center}
+.idcard img{width:74px;height:74px;border-radius:16px;object-fit:cover}
+.idcard .nm{font:400 30px/1 Anton,sans-serif;text-transform:uppercase}
+.src{display:inline-flex;align-items:center;gap:5px;font:600 11.5px Inter,sans-serif;color:#7ADDAD;margin-top:8px}
+.wm{position:relative;height:250px;margin:6px -20px 0;overflow:hidden}
+.wm img{position:absolute;left:50%;top:-6px;width:300px;transform:translateX(-50%)}
+.wm .glow{position:absolute;left:50%;top:30px;width:240px;height:240px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(109,36,229,.45) 0%,rgba(109,36,229,0) 70%)}
+.bub{position:absolute;right:18px;top:18px;max-width:150px;background:#F3F3F5;color:#0B0B0C;border-radius:16px 16px 4px 16px;padding:10px 12px;font:700 13px/1.35 Inter,sans-serif}
+.fld{margin-top:16px}
+.fld .k{display:block;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip .n{color:#91919D;font-weight:600}
+.chip.add{background:none;box-shadow:inset 0 0 0 1.5px #414147;color:#AEAEB8}
+.inp{height:44px;border-radius:12px;background:#171719;box-shadow:inset 0 0 0 1.5px #414147;display:flex;align-items:center;gap:8px;padding:0 12px;color:#91919D;font:500 14px Inter,sans-serif;margin-bottom:10px}
+.house{margin-top:16px;border-radius:24px;overflow:hidden;position:relative;height:300px;background:#1D1430}
+.house img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.85}
+.house .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.96) 10%,rgba(11,11,12,.2) 70%)}
+.house .tx{position:absolute;left:18px;right:18px;bottom:16px}
+.crest{width:62px;height:62px;border-radius:16px;background:#F5C542;color:#0B0B0C;display:grid;place-items:center;font:400 34px/1 Anton,sans-serif;box-shadow:0 4px 0 #8A6A10}
+.faces{display:flex}
+.faces img{width:34px;height:34px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 2.5px #0B0B0C;margin-left:-8px}
+.faces img:first-child{margin-left:0}
+.pcard{margin-top:12px;border-radius:20px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px;display:flex;gap:12px;align-items:center}
+.pcard img{width:54px;height:54px;border-radius:14px;object-fit:cover}
+.evc{margin-top:12px;border-radius:20px;overflow:hidden;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.evc img{width:100%;height:120px;object-fit:cover;display:block;image-rendering:pixelated}
+.tg{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #26262B}
+.tg .ti{width:38px;height:38px;border-radius:11px;background:#26262B;display:grid;place-items:center;flex:none}
+.tg b{display:block;font:700 15px Inter,sans-serif}
+.tg small{display:block;font:500 12.5px/1.35 Inter,sans-serif;color:#91919D;margin-top:2px}
+.sw{width:46px;height:28px;border-radius:14px;background:#414147;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#F3F3F5}
+.sw.on{background:#6D24E5}.sw.on::after{left:21px}
+.sw.lock{background:#2C2C31}.sw.lock::after{left:21px;background:#91919D}
+.nc{margin:10px 12px 0;border-radius:22px;background:#171719;box-shadow:inset 0 0 0 2px #6D24E5;padding:16px;position:relative;overflow:hidden}
+.nc .bar{height:6px;border-radius:3px;background:#2C2C31;margin:12px 0 4px;overflow:hidden}
+.nc .bar i{display:block;height:100%;width:60%;background:#F5C542}
+.step{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #26262B}
+.step .ck{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #414147}
+.step.done .ck{background:#6D24E5;box-shadow:none;color:#fff}
+.step.done b{color:#91919D;text-decoration:line-through;font-weight:600}
+.step b{font:700 14.5px Inter,sans-serif;display:block}
+.step small{font:500 12.5px Inter,sans-serif;color:#91919D}
+.pgx{display:flex;align-items:center;gap:10px;flex:1;max-width:230px}
+.pgm{width:20px;height:28px;border-radius:5px;background:#26262B;position:relative;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1.5px #414147}
+.pgm i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#6D24E5,#B997FF)}
+.pgb{height:6px;border-radius:3px;background:#26262B;overflow:hidden}
+.pgb i{display:block;height:100%;background:linear-gradient(90deg,#6D24E5,#F5C542);border-radius:3px}
+.pgl{font:700 9.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#AEAEB8;margin-top:5px}
+.vis{display:inline-flex;align-items:center;gap:5px;font:700 10px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#91919D}
+.vis.pub{color:#B997FF}.vis.priv{color:#7ADDAD}
+.voice{display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px;background:linear-gradient(135deg,#2A1D47 0%,#171719 70%);box-shadow:inset 0 0 0 1.5px #4A3A73}
+.voice .pl{width:52px;height:52px;border-radius:16px;background:#F5C542;color:#0B0B0C;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 #8A6A10}
+.voice .wv{display:flex;align-items:center;gap:2px;height:20px;margin-top:6px}
+.voice .wv i{width:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.voice .wv i.on{background:#F5C542}
+.voice .wav{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none}
+.fr{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #26262B}
+.fr .ico{width:34px;height:34px;border-radius:10px;background:#1E1E22;display:grid;place-items:center;flex:none;color:#AEAEB8}
+.fr b{display:block;font:700 14.5px Inter,sans-serif}
+.fr small{display:block;margin-top:3px}
+.fr .ed{font:800 13px Inter,sans-serif;color:#B997FF}
+.miss{border-radius:12px;background:#171719;box-shadow:inset 0 0 0 1.5px #6D24E5;padding:10px 12px;margin-top:8px}
+.xcard{position:relative;width:286px;height:420px;border-radius:24px;overflow:hidden;background:linear-gradient(155deg,#7B3BF0 0%,#3A1080 42%,#0B0B0C 100%);box-shadow:0 30px 60px -24px rgba(109,36,229,.75),inset 0 0 0 1.5px rgba(255,255,255,.18);transform:rotate(-3deg);margin:0 auto}
+.xcard.gold{background:linear-gradient(155deg,#F5C542 0%,#8A5A10 42%,#0B0B0C 100%);box-shadow:0 30px 60px -24px rgba(245,197,66,.6),inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.xcard .sheen{position:absolute;top:-20%;bottom:-20%;left:38%;width:30%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));transform:skewX(-18deg)}
+.xcard .wmk{position:absolute;right:-50px;bottom:-40px;width:230px;opacity:.09}
+.xcard .in{position:relative;height:100%;padding:18px;display:flex;flex-direction:column}
+.xcard .top{display:flex;justify-content:space-between;align-items:center;font:700 10px "Space Mono",monospace;letter-spacing:.14em}
+.xcard .ph0{width:104px;height:104px;border-radius:28px;object-fit:cover;margin-top:18px;box-shadow:0 0 0 5px rgba(255,255,255,.16)}
+.xcard .nm{font:400 36px/.95 Anton,sans-serif;text-transform:uppercase;margin-top:14px}
+.xcard .rl{font:600 13px Inter,sans-serif;color:rgba(255,255,255,.85);margin-top:6px}
+.xcard .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.xcard .gr div{border-radius:12px;background:rgba(0,0,0,.3);padding:8px 10px}
+.xcard .gr small{display:block;font:700 9px "Space Mono",monospace;letter-spacing:.12em;color:rgba(255,255,255,.7)}
+.xcard .gr b{display:block;font:700 12.5px Inter,sans-serif;margin-top:3px}
+.xcard .bt{margin-top:auto;padding-top:10px;border-top:1px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:space-between;font:700 10px "Space Mono",monospace;letter-spacing:.1em}
+.xcard .bt img{width:26px;border-radius:4px}
+.sws{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.sws i{width:28px;height:28px;border-radius:9px}
+.sws i.on{box-shadow:0 0 0 2px #0B0B0C,0 0 0 4px #F3F3F5}
+.slackp{border-radius:16px;background:#1A1D21;box-shadow:inset 0 0 0 1px #34373C;padding:12px;color:#D1D2D3;font:500 13px/1.45 Inter,sans-serif}
+.slackp .chn{font:800 12px Inter,sans-serif;color:#ABABAD;margin-bottom:8px}
+.slackp .msg{display:flex;gap:10px}
+.slackp .msg img.a{width:34px;height:34px;border-radius:7px}
+.slackp .att{margin-top:8px;border-radius:10px;overflow:hidden;width:150px;height:200px;background:linear-gradient(155deg,#7B3BF0 0%,#3A1080 42%,#0B0B0C 100%);position:relative;padding:12px;color:#fff}
+.keep{display:flex;gap:6px;align-items:center}
+.keep span{height:28px;border-radius:8px;padding:0 10px;display:inline-flex;align-items:center;font:700 12px Inter,sans-serif;background:#26262B}
+.keep span.on{background:#EDEDF0;color:#101012}
+.stays{border-radius:14px;background:#111113;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:12px 14px;margin-top:12px}
+.stays b{font:700 13px Inter,sans-serif}
+.stays p{margin:4px 0 0;font:500 12.5px/1.45 Inter,sans-serif;color:#91919D}
+.rec{width:96px;height:96px;border-radius:48px;background:#FF5A5F;display:grid;place-items:center;margin:20px auto 0;box-shadow:0 0 0 10px rgba(255,90,95,.18),0 0 0 22px rgba(255,90,95,.08)}
+.rec i{width:30px;height:30px;border-radius:8px;background:#fff}
+.nl{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;margin-top:8px}
+.nl img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.nl b{display:block;font:800 14.5px Inter,sans-serif}
+.nl small{display:block;font:500 12px Inter,sans-serif;color:#91919D;margin-top:2px}
+.ok2{display:inline-flex;align-items:center;gap:4px;font:700 11px Inter,sans-serif;color:#7ADDAD}
+.hpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hp{border-radius:18px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:28px 12px 12px;text-align:center;position:relative}
+.hp img{width:70px;height:70px;object-fit:contain;display:block;margin:0 auto;image-rendering:pixelated}
+.hp b{display:block;font:400 22px/1 Anton,sans-serif;text-transform:uppercase;margin-top:8px}
+.hp small{display:block;font:600 11.5px Inter,sans-serif;color:#91919D;margin-top:4px}
+.hp.on{background:#2A1D47;box-shadow:inset 0 0 0 2px #B997FF}
+.hp .tick{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:12px;background:#B997FF;color:#0B0B0C;display:grid;place-items:center}
+.qc{margin-top:16px;border-radius:20px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:16px}
+.qc b{display:block;font:700 17px/1.35 Inter,sans-serif;margin:8px 0 12px}
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo{min-height:64px;border-radius:14px;background:#26262B;box-shadow:inset 0 0 0 1.5px #414147;display:flex;align-items:center;padding:10px 12px;font:700 13.5px/1.3 Inter,sans-serif}
+.crs{display:flex}
+.crs img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated;margin-left:-6px;opacity:.7}
+.crs img:first-child{margin-left:0}
+.hp .sug{position:absolute;top:10px;left:10px;height:20px;border-radius:5px;background:#2A1D47;color:#CDB6FF;font:700 9px/20px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:0 6px}
+.hp .ln{color:#CDB6FF !important;font-weight:600 !important}
+.todo2{display:inline-flex;align-items:center;gap:4px;font:700 11px Inter,sans-serif;color:#F5C542}
+
+</style>
+<div style="background:#EDEDEA;padding:40px;display:flex;gap:36px;align-items:flex-start;width:max-content"><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><span class="brand" style="font-size:18px"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span></div>
+<div class="wm" style="height:230px"><div class="glow"></div><img src="../../../public/full-release/original/character-the-watchman.png" alt="The Watchman" style="width:270px"></div>
+<span class="k" style="color:#CDB6FF">Day one · you’re in</span>
+<h1 class="obh" style="margin-top:8px">Eugenia, the crew’s been expecting you.</h1>
+<p class="obp">X-Teamers all over the world, working, learning and playing together. This takes a few minutes. Nothing here is urgent.</p>
+<div class="obfoot"><button class="btn pri lg">Step in</button></div>
+</div></div><p class="cap"><b>1 · Arrival.</b> A warm hello and one key. No Wizard yet: that comes in step 7, where it has context. No skip: it takes a few minutes.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><div class="pgx"><span class="pgm"><i style="height:0%"></i></span><div style="flex:1"><div class="pgb"><i style="width:0%"></i></div><div class="pgl">Your card · 0 of 6</div></div></div><span class="skip"></span></div>
+<h1 class="obh" style="font-size:40px;margin-top:10px">Before<br>we start</h1>
+<p class="obp" style="font-size:14px;margin-top:6px">What NXTU keeps about you, and how we reach you.</p>
+<div style="margin-top:6px"><div class="fr" style="padding:8px 0"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div style="flex:1"><b style="font-size:14px">Name, photo, role and city</b><small class="hint" style="font:500 12px/1.35 Inter,sans-serif">From your X-Team account. Everyone at X-Team sees them.</small></div></div><div class="fr" style="padding:8px 0"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div style="flex:1"><b style="font-size:14px">What you add</b><small class="hint" style="font:500 12px/1.35 Inter,sans-serif">Tags, highlights and posts. You can hide or delete them.</small></div></div><div class="fr" style="padding:8px 0"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div style="flex:1"><b style="font-size:14px">Private details</b><small class="hint" style="font:500 12px/1.35 Inter,sans-serif">Address, phone and tax ID. Only you, admins, Wizards and the Vault team see them.</small></div></div></div>
+<span class="k" style="display:block;margin-top:10px">How we reach you · all off until you turn them on</span>
+<div><div class="tg" style="padding:8px 0"><span class="ti" style="width:32px;height:32px;border-radius:9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></span><div style="flex:1"><b style="font-size:14px">Inbox</b><small style="font-size:12px">Replies, thanks and invites. Always on.</small></div><span class="sw lock"></span></div><div class="tg" style="padding:8px 0"><span class="ti" style="width:32px;height:32px;border-radius:9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg></span><div style="flex:1"><b style="font-size:14px">Slack DMs</b><small style="font-size:12px">Replies, mentions and thanks.</small></div><span class="sw "></span></div><div class="tg" style="padding:8px 0"><span class="ti" style="width:32px;height:32px;border-radius:9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><div style="flex:1"><b style="font-size:14px">Weekly email</b><small style="font-size:12px">What you missed, once a week.</small></div><span class="sw "></span></div><div class="tg" style="padding:8px 0"><span class="ti" style="width:32px;height:32px;border-radius:9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><div style="flex:1"><b style="font-size:14px">Google Calendar</b><small style="font-size:12px">Events you say I’m in to.</small></div><span class="sw "></span></div></div>
+<p style="font:600 12.5px Inter,sans-serif;margin:10px 0 0"><a href="#">Full privacy notice</a> · Change it all in Settings.</p>
+<div class="obfoot"><button class="btn pri lg">Got it</button></div>
+</div></div><p class="cap"><b>2 · Before we start.</b> What NXTU keeps and how we reach you, on one screen. Nothing outside NXTU is on until they turn it on; choices are logged with a date. Link to the full notice.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:16%"></i></span><div style="flex:1"><div class="pgb"><i style="width:16%"></i></div><div class="pgl">Your card · 1 of 6</div></div></div><span class="skip"></span></div>
+<h1 class="obh">Is this<br>you?</h1>
+<p class="obp">We filled in what we already know. Fix anything that’s off.</p>
+<div class="row" style="margin-top:14px;gap:12px"><img src="../../../public/full-release/original/persona-eugenia-sosa.png" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover"><div style="flex:1"><b style="font:400 26px/1 Anton,sans-serif;text-transform:uppercase">Eugenia Sosa</b><div style="margin-top:6px"><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></div></div><span class="ed" style="font:800 13px Inter,sans-serif;color:#B997FF">Change photo</span></div>
+<div style="margin-top:10px"><div class="fr"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div style="flex:1"><b>Product Designer</b><small><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></small></div><span class="hint" style="font:600 11px Inter,sans-serif;margin-right:8px">HR record</span><span class="ed">Edit</span></div><div class="fr"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><div style="flex:1"><b>Montevideo, Uruguay</b><small><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></small></div><span class="hint" style="font:600 11px Inter,sans-serif;margin-right:8px">HR record</span><span class="ed">Edit</span></div><div class="fr"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><div style="flex:1"><b>X-Teamer since Dec 7, 2026</b><small><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></small></div><span class="hint" style="display:inline-flex;align-items:center;gap:4px;font:600 11px Inter,sans-serif"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From the HR record</span></div><div class="fr"><span class="ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span><div style="flex:1"><b>eugenia.sosa@x-team.com</b><small><span class="vis priv"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Only you and admins</span></small></div><span class="hint" style="display:inline-flex;align-items:center;gap:4px;font:600 11px Inter,sans-serif"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From your X-Team account</span></div></div>
+<div class="miss"><b style="font:700 13.5px Inter,sans-serif">Missing: your time zone</b><div class="row" style="margin-top:8px"><span class="chip on">Montevideo (UTC−3)</span><span class="chip">Other</span></div></div>
+<div class="obfoot"><button class="btn pri lg">That’s me</button></div>
+</div></div><p class="cap"><b>3 · Is this you?</b> Prefilled fields show their source and who sees them. Email and X-Teamer since are fixed: no Edit. Only what’s missing is asked.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:33%"></i></span><div style="flex:1"><div class="pgb"><i style="width:33%"></i></div><div class="pgl">Your card · 2 of 6</div></div></div><span class="skip">Later</span></div>
+<h1 class="obh">Make<br>your mark</h1>
+<p class="obp">So the right people find you. Tags other X-Teamers use come first.</p>
+<div class="fld"><div class="row"><span class="k">You help with</span><span class="sp"></span><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></div><div class="chips" style="margin-top:8px"><span class="chip on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Product design</span><span class="chip on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Accessibility</span><span class="chip">Figma <span class="n">14</span></span><span class="chip">UX research <span class="n">8</span></span><span class="chip add">+ Add</span></div></div>
+<div class="fld"><div class="row"><span class="k">You’re into</span><span class="sp"></span><span class="vis pub"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Everyone at X-Team</span></div><div class="chips" style="margin-top:8px"><span class="chip on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Drawing</span><span class="chip">Football <span class="n">12</span></span><span class="chip">Coffee <span class="n">9</span></span><span class="chip">Reading <span class="n">7</span></span><span class="chip add">+ Add</span></div></div>
+<div class="fld"><div class="row"><span class="k">Birthday</span><span class="sp"></span><span class="vis">Optional</span></div><div class="inp" style="margin-top:8px">Day and month only, for a birthday post</div></div>
+<div class="obfoot"><button class="btn pri lg">Find my House</button></div>
+</div></div><p class="cap"><b>4 · Make your mark.</b> Tags with counts. Birthday is optional, day and month only.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:50%"></i></span><div style="flex:1"><div class="pgb"><i style="width:50%"></i></div><div class="pgl">Your card · 3 of 6</div></div></div><span class="skip"></span></div>
+<h1 class="obh">Find<br>your House</h1>
+<p class="obp">Your team for games, Arena seasons and XForest. Three quick questions, then pick any.</p>
+<div class="qc"><span class="k" style="color:#B997FF">Question 1 of 3</span><b>A deadline moves up two days. You:</b><div class="qg"><span class="qo">Ship a thin version tonight</span><span class="qo">Re-plan the week, calmly</span><span class="qo">Try three approaches at once</span><span class="qo">Build the tool that fixes it for good</span></div></div>
+<div class="row" style="margin-top:14px;gap:10px"><div class="crs"><img src="../../../public/landing/original/house-chronos.png" alt=""><img src="../../../public/landing/original/house-forge.png" alt=""><img src="../../../public/landing/original/house-quantum.png" alt=""><img src="../../../public/landing/original/house-tachyon.png" alt=""></div><span class="hint" style="font:600 12px Inter,sans-serif">Answer to get a suggestion, or just pick</span></div>
+<div class="obfoot"><button class="btn gh">Skip the questions</button></div>
+</div></div><p class="cap"><b>5 · Find your House.</b> The three questions from the earlier build, one at a time. Each answer leans toward a House. They can skip the questions and just pick.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:50%"></i></span><div style="flex:1"><div class="pgb"><i style="width:50%"></i></div><div class="pgl">Your card · 3 of 6</div></div></div><span class="skip"></span></div>
+<h1 class="obh">Find<br>your House</h1>
+<p class="obp" style="color:#CDB6FF;font-weight:700">Leaning Chronos. Pick any.</p>
+<div class="hpick"><div class="hp on"><span class="sug">Suggested</span><span class="tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><img src="../../../public/landing/original/house-chronos.png" alt=""><b>Chronos</b><small class="ln">Time is on our side</small><small>58 X-Teamers</small></div><div class="hp"><img src="../../../public/landing/original/house-forge.png" alt=""><b>Forge</b><small class="ln">Built, not born</small><small>61 X-Teamers</small></div><div class="hp"><img src="../../../public/landing/original/house-quantum.png" alt=""><b>Quantum</b><small class="ln">Every outcome, at once</small><small>55 X-Teamers</small></div><div class="hp"><img src="../../../public/landing/original/house-tachyon.png" alt=""><b>Tachyon</b><small class="ln">Where energy becomes light</small><small>60 X-Teamers</small></div></div>
+<p class="hint" style="font:500 12px/1.45 Inter,sans-serif;margin:12px 0 0">Want to switch later? An admin can do it, usually between seasons.</p>
+<div class="obfoot"><button class="btn pri lg">Join Chronos</button></div>
+</div></div><p class="cap"><b>5 · Pick it.</b> The suggestion is marked; they can pick any House. People coming from XTU keep theirs and skip this step. Switching later goes through an admin, usually between seasons.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob" style="background:radial-gradient(420px 460px at 50% 40%,#2A1450 0%,#0B0B0C 70%)">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:66%"></i></span><div style="flex:1"><div class="pgb"><i style="width:66%"></i></div><div class="pgl">Your card · 4 of 6</div></div></div><span class="skip"></span></div>
+<div style="text-align:center;margin-top:4px"><span class="k" style="color:#CDB6FF">Your X-Teamer card</span><h1 class="obh" style="font-size:34px;margin-top:6px">This is you.</h1></div>
+<div style="margin-top:14px"><div class="xcard "><span class="sheen"></span><img class="wmk" src="../../../public/landing/original/brand-x-mark-white.png" alt=""><div class="in"><div class="top"><span>X-Teamer</span><span>House Chronos</span></div><img class="ph0" src="../../../public/full-release/original/persona-eugenia-sosa.png" alt=""><div class="nm">Eugenia Sosa</div><div class="rl">Product Designer · Montevideo</div><div class="gr"><div><small>Since</small><b>Dec 2026</b></div><div><small>Wizard</small><b>Rafa</b></div><div><small>Helps with</small><b>Product design</b></div><div><small>Into</small><b>Drawing</b></div></div><div class="bt"><span>Keep moving forward</span><span style="opacity:.7">Year 1 · Dec 2027</span></div></div></div></div>
+<div class="sws"><i class="on" style="background:#7B3BF0"></i><i class="" style="background:#F5C542"></i><i class="" style="background:#3DD68C"></i><i class="" style="background:#FF7A6B"></i><i class="" style="background:#4FB3FF"></i></div>
+<p class="mut" style="font:500 13px/1.45 Inter,sans-serif;text-align:center;margin:14px 0 0">Your card goes up in the feed as your hello. Everyone at X-Team sees it.</p>
+<div class="tg" style="border:0;padding:10px 0 0"><span class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg></span><div style="flex:1"><b>Also post it in #xhq</b><small>Links back to your post in NXTU.</small></div><span class="sw"></span></div>
+<div class="obfoot"><button class="btn pri lg">Share my card</button></div>
+</div></div><p class="cap"><b>6 · Your card.</b> Flashy on purpose. It goes up in the NXTU feed as the New at X-Team post. Posting it to #xhq too is a choice, off by default.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="ob">
+<div class="obtop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><div class="pgx"><span class="pgm"><i style="height:83%"></i></span><div style="flex:1"><div class="pgb"><i style="width:83%"></i></div><div class="pgl">Your card · 5 of 6</div></div></div><span class="skip"></span></div>
+<span class="k" style="margin-top:10px;color:#CDB6FF">Your person here</span>
+<h1 class="obh" style="margin-top:6px">Meet Rafa,<br>your Wizard</h1>
+<div class="row" style="margin-top:14px;gap:12px"><img src="../../../public/full-release/original/persona-rafa-alves.png" alt="" style="width:76px;height:76px;border-radius:20px;object-fit:cover;box-shadow:0 0 0 3px #F5C542"><div><b style="font:400 26px/1 Anton,sans-serif;text-transform:uppercase">Rafa Alves</b><div class="mut" style="font:500 13px Inter,sans-serif;margin-top:5px">Wizard · Porto Alegre · 06:45 there</div></div></div>
+<p style="font:500 14.5px/1.5 Inter,sans-serif;margin:14px 0 0">“Questions about X-Team, a milestone to celebrate, or just a weird week: come to me first.”</p>
+<div style="margin-top:14px"><div class="voice"><span class="pl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg></span><div style="flex:1;min-width:0"><b style="font:800 14px Inter,sans-serif">A hello from Rafa, your Wizard</b><div class="wv"><i class="on" style="height:6px"></i><i class="on" style="height:10px"></i><i class="on" style="height:15px"></i><i class="on" style="height:8px"></i><i class="on" style="height:17px"></i><i class="on" style="height:12px"></i><i class="on" style="height:5px"></i><i class="on" style="height:9px"></i><i class="on" style="height:16px"></i><i class="on" style="height:11px"></i><i class="on" style="height:7px"></i><i class="" style="height:14px"></i><i class="" style="height:18px"></i><i class="" style="height:9px"></i><i class="" style="height:6px"></i><i class="" style="height:12px"></i><i class="" style="height:15px"></i><i class="" style="height:8px"></i><i class="" style="height:10px"></i><i class="" style="height:5px"></i><i class="" style="height:13px"></i><i class="" style="height:16px"></i><i class="" style="height:9px"></i><i class="" style="height:6px"></i><i class="" style="height:11px"></i><i class="" style="height:15px"></i><i class="" style="height:7px"></i><i class="" style="height:10px"></i><i class="" style="height:13px"></i><i class="" style="height:8px"></i><i class="" style="height:5px"></i><i class="" style="height:12px"></i><i class="" style="height:9px"></i><i class="" style="height:6px"></i></div><div class="hint" style="font:500 11.5px Inter,sans-serif;margin-top:4px">0:24 · recorded for you · <span class="pu">Read it</span></div></div><img class="wav" src="../../../public/full-release/original/persona-rafa-alves.png" alt=""></div></div>
+<div class="stays"><b>Rafa helps with</b><p>Your first weeks, Unleash, events, who to ask about what.</p></div>
+<div class="obfoot"><button class="btn pri lg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Book your call with Rafa</button><button class="btn gh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg>Message Rafa on Slack</button></div>
+</div></div><p class="cap"><b>7 · Your Wizard.</b> Who they are, their voice hello (the only place it plays, with a text version), then book the onboarding call.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-eugenia-sosa.png" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="scr">
+<div class="nc"><div class="row"><span class="k" style="color:#CDB6FF">Only you see this</span><span class="sp"></span><span class="an" style="font-size:22px">2 of 5</span></div>
+<div class="an" style="font-size:32px;margin-top:8px">Your first steps</div><div class="bar"><i style="width:40%"></i></div><div class="step done"><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div style="flex:1"><b>Make your mark</b></div></div><div class="step done"><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div style="flex:1"><b>Meet your Wizard</b></div></div><div class="step "><span class="ck"></span><div style="flex:1"><b>Book your call with Rafa</b></div><button class="btn pri sm">Book</button></div><div class="step "><span class="ck"></span><div style="flex:1"><b>Join the New at X-Team call</b></div><button class="btn gh sm">I’m in</button></div><div class="step "><span class="ck"></span><div style="flex:1"><b>Say hi in the feed</b></div><button class="btn gh sm">Write</button></div>
+</div>
+<div class="post"><div class="row"><span class="tag pu">New at X-Team</span><span class="sp"></span><span class="hint" style="font:500 12px Inter,sans-serif">just now</span></div><div class="row" style="margin-top:10px;gap:12px"><img src="../../../public/full-release/original/persona-eugenia-sosa.png" alt="" style="width:52px;height:52px;border-radius:14px"><div><b style="font:800 15px Inter,sans-serif">Eugenia Sosa joined X-Team</b><div class="hint" style="font:500 12.5px Inter,sans-serif;margin-top:3px">Product Designer · Montevideo · House Chronos</div></div></div><button class="btn neu sm" style="margin-top:12px">Say hi</button></div>
+</div><span class="fab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div class="nav"><b class="on" aria-label="Feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></b><b aria-label="Hub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"/></svg></b><b aria-label="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg><i>1</i></b></div></div><p class="cap"><b>Then: Feed.</b> First steps card, then the card as the New at X-Team post with Say hi.</p></div></div>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board FR-Story-Desktop (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Profile Story, desktop</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B997FF}a:hover{color:#D7C4FF}
+button{font-family:inherit;cursor:default;border:0}
+.an{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mono{font-family:"Space Mono",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#AEAEB8}
+.dk{background:#0B0B0C;color:#F3F3F5}
+.card{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.soft{background:#26262B}
+.mut{color:#AEAEB8}.hint{color:#91919D}.pu{color:#B997FF}.gold{color:#F5C542}.ok{color:#7ADDAD}.bad{color:#FF9D93}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.btn.pri{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.btn.neu{background:#EDEDF0;color:#101012;box-shadow:0 3px 0 #8E8E96}
+.btn.gh{background:#26262B;color:#F3F3F5;box-shadow:inset 0 0 0 1.5px #414147}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn.lg{height:54px;padding:0 26px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:#26262B;color:#F3F3F5;font:700 12.5px Inter,sans-serif}
+.chip.on{background:#EDEDF0;color:#101012}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;background:#26262B;color:#F3F3F5}
+.tag.pu{background:#2A1D47;color:#CDB6FF}.tag.gold{background:#292417;color:#F5C542}.tag.ok{background:#10291E;color:#7ADDAD}.tag.bad{background:#3A1A18;color:#FF9D93}
+.av{border-radius:11px;overflow:hidden;flex:none;display:block;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.cap{font:600 13px Inter,sans-serif;color:#3A3A40;text-align:center;margin:12px 0 0;line-height:1.35}
+.cap b{color:#0B0B0C}
+.ikey{width:52px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;justify-content:center;flex:none}
+.ikey img{width:26px;height:26px;margin:-3px;display:block}
+.ikey .cbk{width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #1E1E22;margin-left:-6px}
+.ikey.d{height:38px;border-radius:11px}
+.dsk{width:100%;min-height:100%;background:#0B0B0C;color:#F3F3F5}
+.hdr{height:68px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:1px solid #26262B;background:#0B0B0C}
+.hdr .brand{font-size:24px}
+.hdr .brand img{width:26px;height:26px}
+.sbox{flex:1;max-width:520px;margin:0 auto;height:42px;border-radius:21px;background:#1A1A1E;box-shadow:inset 0 0 0 1.5px #2C2C31;display:flex;align-items:center;gap:10px;padding:0 16px;color:#91919D;font:500 14px Inter,sans-serif}
+.hdr .me{width:38px;height:38px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 2px #0B0B0C,0 0 0 3.5px #F3F3F5}
+.hdr .me img{width:100%;height:100%;object-fit:cover;display:block}
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;padding:22px 28px 60px;max-width:1440px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:2px}
+.side .ni{height:42px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font:700 15px Inter,sans-serif;color:#D6D6DC}
+.side .ni.on{background:#EDEDF0;color:#101012}
+.side .k{margin:16px 12px 6px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#0B0B0C;color:#F3F3F5;box-shadow:0 0 0 8px #0B0B0C,0 0 0 9.5px #3A3A40,0 30px 60px -30px rgba(0,0,0,.6);flex:none}
+.ph.tall{height:auto;min-height:844px}
+.pf{position:absolute;inset:0;overflow:hidden}
+.cover{position:relative;height:150px;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.cover .f{position:absolute;inset:0;background:linear-gradient(0deg,#0B0B0C 0%,rgba(11,11,12,.1) 70%)}
+.cover .bk{position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:10px;background:rgba(11,11,12,.7);display:grid;place-items:center}
+.who{display:flex;gap:14px;align-items:flex-end;padding:0 16px;margin-top:-46px;position:relative}
+.who .ph1{width:92px;height:92px;border-radius:22px;object-fit:cover;box-shadow:0 0 0 4px #0B0B0C}
+.who .yr{position:absolute;left:84px;top:52px;width:44px;height:44px;border-radius:12px;background:#0B0B0C;box-shadow:0 0 0 2px #F5C542;overflow:hidden}
+.who .yr img{width:100%;height:100%;object-fit:cover}
+.nm{font:400 36px/.95 Anton,sans-serif;text-transform:uppercase;margin:12px 16px 0}
+.sub{font:500 13.5px Inter,sans-serif;color:#AEAEB8;margin:6px 16px 0}
+.since{display:inline-flex;align-items:center;gap:8px;margin:10px 16px 0;padding:6px 10px 6px 6px;border-radius:10px;background:#292417;color:#F5C542;font:700 12.5px Inter,sans-serif}
+.since img{width:22px;height:22px;border-radius:5px;object-fit:cover}
+.acts{display:flex;gap:8px;padding:12px 16px 0}
+.acts .btn{flex:1}
+.tabs{display:flex;gap:4px;margin:14px 16px 0;padding:4px;border-radius:13px;background:#1A1A1E}
+.tabs b{flex:1;height:36px;border-radius:10px;display:grid;place-items:center;font:700 11px "Space Mono",monospace;letter-spacing:.08em;color:#91919D}
+.tabs b.on{background:#EDEDF0;color:#101012}
+.sh2{display:flex;align-items:baseline;gap:8px;margin:20px 16px 10px}
+.sh2 .an{font-size:22px}
+.sh2 a{margin-left:auto;font:700 13px Inter,sans-serif;text-decoration:none}
+.hl{display:flex;gap:10px;padding:0 16px;overflow:hidden}
+.hc{width:244px;height:300px;flex:none;border-radius:20px;overflow:hidden;position:relative;background:#171719}
+.hc img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.hc .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.96) 0%,rgba(11,11,12,.5) 45%,rgba(11,11,12,0) 70%)}
+.hc .tx{position:absolute;left:14px;right:14px;bottom:14px}
+.hc .an{font-size:26px;margin-top:8px;line-height:.98}
+.hc p{margin:6px 0 0;font:500 12.5px/1.4 Inter,sans-serif;color:#D6D6DC}
+.hc .pinned{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;background:rgba(11,11,12,.72);display:grid;place-items:center;color:#F5C542}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.nums div{border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px 8px}
+.nums b{display:block;font:400 28px/1 Anton,sans-serif}
+.nums small{display:block;font:600 11px/1.25 Inter,sans-serif;color:#AEAEB8;margin-top:4px}
+.nums i{display:block;font:700 9px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;margin-top:5px}
+.tq{margin:0 16px 8px;border-radius:16px;background:#292417;box-shadow:inset 0 0 0 1.5px #5C4A1A;padding:12px 14px}
+.tq p{margin:0;font:600 14px/1.45 Inter,sans-serif;color:#F7EBC8}
+.tq .by{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 12px Inter,sans-serif;color:#C9B47A}
+.tq .by img{width:22px;height:22px;border-radius:7px}
+.tl{position:relative;margin:0 16px;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:0;width:2px;background:#2C2C31}
+.yr2{position:relative;display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.yr2::before{content:"";position:absolute;left:-23px;top:9px;width:12px;height:12px;border-radius:4px;background:#F3F3F5}
+.yr2 .an{font-size:26px}
+.yr2 img{width:30px;height:30px;border-radius:7px;object-fit:cover}
+.mi{display:flex;gap:12px;align-items:center;border-radius:16px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px;margin-bottom:8px}
+.mi img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none;image-rendering:pixelated}
+.mi b{display:block;font:800 14px Inter,sans-serif}
+.mi small{display:block;font:500 12px/1.35 Inter,sans-serif;color:#AEAEB8;margin-top:3px}
+.mi .tag{margin-bottom:5px}
+.shelf{display:flex;gap:8px;padding:0 16px;align-items:flex-end}
+.shelf img{width:54px;border-radius:6px;display:block}
+.shelf .bd{width:54px;height:54px;border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;display:grid;place-items:center}
+.shelf .bd img{width:40px;height:40px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.tgs span{height:26px;padding:0 10px;border-radius:13px;background:#26262B;color:#F3F3F5;font:700 11.5px/26px Inter,sans-serif}
+.tgs span.pu{background:#2A1D47;color:#CDB6FF}
+.pcov{position:relative;height:300px;overflow:hidden}
+.pcov img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.pcov .f{position:absolute;inset:0;background:linear-gradient(0deg,#0B0B0C 0%,rgba(11,11,12,.25) 60%,rgba(11,11,12,.1) 100%)}
+.phd{max-width:1180px;margin:-120px auto 0;padding:0 28px;position:relative;display:flex;gap:28px;align-items:flex-end}
+.phd .ph1{width:180px;height:180px;border-radius:36px;object-fit:cover;box-shadow:0 0 0 6px #0B0B0C}
+.phd .nm{margin:0;font-size:84px}
+.pb{max-width:1180px;margin:0 auto;padding:28px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px}
+.dhl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dhl .hc{width:auto;height:340px}
+.dnums{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dnums div{border-radius:18px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:16px}
+.dnums b{display:block;font:400 46px/1 Anton,sans-serif}
+.dnums small{display:block;font:600 13px Inter,sans-serif;color:#AEAEB8;margin-top:6px}
+.dnums i{display:block;font:700 10px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;margin-top:8px}
+.years{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px 22px;align-items:start}
+.years .y{display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:sticky;top:0}
+.years .y .an{font-size:44px}
+.years .y img{width:78px;border-radius:7px}
+.ycards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.yc{border-radius:18px;overflow:hidden;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.yc img{width:100%;height:150px;object-fit:cover;display:block;image-rendering:pixelated}
+.yc div{padding:12px 14px}
+.yc b{display:block;font:800 15px Inter,sans-serif;margin-top:6px}
+.yc small{display:block;font:500 13px Inter,sans-serif;color:#AEAEB8;margin-top:4px}
+.side2{display:flex;flex-direction:column;gap:14px}
+.box{border-radius:20px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:18px}
+.pins9{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.pins9 img{width:100%;border-radius:5px;display:block}
+.pins9 .lk{aspect-ratio:370/545;border-radius:5px;background:#1A1A1E;box-shadow:inset 0 0 0 1.5px #2C2C31;display:grid;place-items:center;color:#5C5C66;font:400 18px Anton,sans-serif}
+.items{height:32px;border-radius:16px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;font:800 12.5px Inter,sans-serif}.items img{width:22px;height:22px;display:block}.key{width:38px;height:38px;border-radius:11px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center;color:#F3F3F5;flex:none}.brand{display:flex;align-items:center;gap:6px;font:400 24px/1 Anton,sans-serif;letter-spacing:.05em}.brand img{width:26px;height:26px;display:block}
+</style>
+<main class="dk" style="min-height:2280px">
+<header class="hdr"><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><div class="sbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search people, posts, pages</div><span class="ikey d" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></span><span class="me"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt=""></span></header>
+<div class="pcov"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div class="f"></div></div>
+<div class="phd"><img class="ph1" src="../../../public/full-release/original/persona-nadia-khan.png" alt="Nadia Khan"><div style="flex:1;padding-bottom:6px"><div class="nm an">Nadia Khan</div><div class="mut" style="font:500 16px Inter,sans-serif;margin-top:8px">Mobile Engineer <span style="color:#CDB6FF;font-weight:700">@ Riot Games</span> · Lagos · 10:45 there · House Quantum</div>
+<div class="row" style="margin-top:12px"><span class="since" style="margin:0"><img src="../../../public/full-release/original/pin-anniversary-year-7-art.png" alt="">7 years as a member · since Aug 2019</span><span class="chip">Helps with Mobile</span><span class="chip">Build pipelines</span><span class="chip">Into Coffee</span><span class="chip">Reading</span></div></div>
+<div class="row" style="padding-bottom:10px"><button class="btn neu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg>Message on Slack</button><button class="btn pri"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg>Thank Nadia</button></div></div>
+<div class="pb"><section>
+<div class="tabs" style="margin:0 0 22px;max-width:420px"><b class="on">Story</b><b>Posts</b></div>
+<div class="row" style="margin-bottom:12px"><span class="an" style="font-size:30px">Highlights</span><span class="hint" style="font:600 13px Inter,sans-serif">Pinned by Nadia</span></div>
+<div class="dhl"><div class="hc"><img class="bg" src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div class="sh"></div><span class="pinned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></span><div class="tx"><span class="tag gold">Was there</span><div class="an" style="font-size:30px">Lisbon Outpost 2026</div><p style="font-size:13.5px">Four days, one house in Lisbon, 22 X-Teamers. Given by Ana.</p></div></div><div class="hc"><img class="bg" src="../../../public/full-release/original/space-x-academy-banner.jpg" alt=""><div class="sh"></div><span class="pinned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></span><div class="tx"><span class="tag ok">Certified</span><div class="an" style="font-size:30px">Claude Certified</div><p style="font-size:13.5px">Passed with the Claude Certified, together crew. May 2026.</p></div></div><div class="hc"><img class="bg" src="../../../public/landing/original/row-arena.jpg" alt=""><div class="sh"></div><span class="pinned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></span><div class="tx"><span class="tag pu">Competition</span><div class="an" style="font-size:30px">Arena S12 · House Quantum</div><p style="font-size:13.5px">Second place. 14 matches, last one standing twice.</p></div></div></div>
+<div class="row" style="margin:34px 0 12px"><span class="an" style="font-size:30px">By the numbers</span></div>
+<div class="dnums"><div><b>7</b><small>years as a member</small><i class="gold">Since 2019</i></div><div><b>31</b><small>thanks received</small><i style="color:#FF9D93">Servant heart</i></div><div><b>18</b><small>thanks given</small><i class="gold">Grateful mind</i></div><div><b>12</b><small>events and Outposts</small><i class="pu">KMF</i></div></div>
+<div class="row" style="margin:34px 0 14px"><span class="an" style="font-size:30px">Her years as a member</span></div>
+<div class="years">
+<div class="y"><span class="an">2026</span><img src="../../../public/full-release/original/pin-anniversary-year-7.png" alt="Year 7 pin"><span class="gold" style="font:700 12px Inter,sans-serif">Year 7 · Aug</span></div>
+<div class="ycards"><div class="yc"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div><span class="tag gold">Was there</span><b>Lisbon Outpost 2026</b><small>With Ana, Lucía and 19 others</small></div></div><div class="yc"><img src="../../../public/full-release/original/space-x-academy-banner.jpg" alt=""><div><span class="tag ok">Certified</span><b>Claude Certified</b><small>Group goal reached with 9 X-Teamers</small></div></div><div class="yc"><img src="../../../public/landing/original/row-xhq-live.png" alt=""><div><span class="tag pu">Spoke</span><b>XHQ Live: mobile CI in 20 minutes</b><small>Hosted on the December show</small></div></div><div class="yc"><img src="../../../public/full-release/original/badge-teacher.png" alt="" style="object-fit:contain;padding:22px;background:#111113"><div><span class="tag bad">Helped</span><b>Answered 40 questions</b><small>Most in Mobile and Build pipelines</small></div></div></div>
+<div class="y"><span class="an">2025</span><img src="../../../public/full-release/original/pin-anniversary-year-6.png" alt="Year 6 pin"><span class="gold" style="font:700 12px Inter,sans-serif">Year 6 · Aug</span></div>
+<div class="ycards"><div class="yc"><img src="../../../public/landing/original/row-arena.jpg" alt=""><div><span class="tag pu">Competition</span><b>Arena S12 · second place</b><small>House Quantum</small></div></div><div class="yc"><img src="../../../public/full-release/original/badge-servant-heart.png" alt="" style="object-fit:contain;padding:22px;background:#111113"><div><span class="tag bad">Servant heart</span><b>25 thanks received</b><small>“Unblocked my release build” and 24 more</small></div></div></div>
+<div class="y"><span class="an">2019</span><img src="../../../public/full-release/original/pin-anniversary-year-1.png" alt="Year 1 pin"><span class="gold" style="font:700 12px Inter,sans-serif">Became a member · Aug</span></div>
+<div class="ycards"><div class="yc"><img src="../../../public/full-release/original/event-new-at-x-team.png" alt=""><div><span class="tag">Joined</span><b>Welcome to X-Team</b><small>First call: New at X-Team, Aug 2019</small></div></div></div>
+</div>
+<p class="hint" style="font:600 13px Inter,sans-serif;margin:16px 0 0 142px">Show 2020 to 2024 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></p>
+</section>
+<aside class="side2">
+<div class="box"><span class="k">Thanked for</span><div class="tq" style="margin:12px 0 8px"><p>“Stayed after hours to unblock my release build. Saved my Friday.”</p><div class="by"><img src="../../../public/full-release/original/persona-rafa-alves.png" alt="">Rafa · Dec 2026</div></div><div class="tq" style="margin:0"><p>“Walked me through Gradle on CI. Twice.”</p><div class="by"><img src="../../../public/full-release/original/persona-teo-benitez.png" alt="">Teo · Nov 2026</div></div><a href="#" style="display:block;margin-top:12px;font:700 13px Inter,sans-serif;text-decoration:none">All 31 thanks</a></div>
+<div class="box"><div class="row"><span class="k">Anniversary pins</span><span class="sp"></span><span class="gold" style="font:700 12px Inter,sans-serif">7 of 9</span></div><div class="pins9"><img src="../../../public/full-release/original/pin-anniversary-year-1.png" alt="Year 1"><img src="../../../public/full-release/original/pin-anniversary-year-2.png" alt="Year 2"><img src="../../../public/full-release/original/pin-anniversary-year-3.png" alt="Year 3"><img src="../../../public/full-release/original/pin-anniversary-year-4.png" alt="Year 4"><img src="../../../public/full-release/original/pin-anniversary-year-5.png" alt="Year 5"><img src="../../../public/full-release/original/pin-anniversary-year-6.png" alt="Year 6"><img src="../../../public/full-release/original/pin-anniversary-year-7.png" alt="Year 7"><span class="lk">8</span><span class="lk">9</span><span class="lk" style="font-size:12px">10+</span></div></div>
+<div class="box"><span class="k">You’re both into</span><div class="chips" style="display:flex;gap:6px;margin-top:10px"><span class="chip">Coffee</span></div></div>
+</aside></div></main>
+</body>
+</html>

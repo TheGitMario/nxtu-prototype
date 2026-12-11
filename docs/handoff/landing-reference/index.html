@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NXTU landing reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* ===== Tokens (match src/index.css; --lp-* are new) ===== */
+:root{
+  --color-page:#0B0B0C;--color-card:#171719;--color-ink:#F3F3F5;--color-muted:#AEAEB8;--color-hint:#91919D;
+  --color-line:#414147;--color-line-soft:#26262B;--color-accent:#B997FF;--color-purple:#6D24E5;--purple-dk:#3A1080;
+  --lp-hero:#6D24E5;--lp-hero-wm:#7A33EE;--lp-gold:#F5C542;--lp-gold-wm:#EDB92A;--lp-lilac:#B997FF;--lp-lilac-wm:#AC86FA;
+  --lp-frame:#F3F3F5;--lp-err:#FF9D93;--lp-ok:#7ADDAD;
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-pop:cubic-bezier(.34,1.56,.64,1);--ease-io:cubic-bezier(.445,.05,.55,.95);
+  --dur-press:80ms;--dur-hover:180ms;--dur-reveal:700ms;--stagger:60ms;
+  --f-title:'Anton',sans-serif;--f-label:'Space Mono',monospace;--f-body:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html[data-theme=light]{
+  --color-page:#F6F5F1;--color-card:#FFFFFF;--color-ink:#0B0B0C;--color-muted:#6B6B73;--color-hint:#6B6B73;
+  --color-line:#E7E6E1;--color-line-soft:#F3F2EE;--color-accent:#6D24E5;--lp-frame:#0B0B0C;--lp-err:#D7263D;--lp-ok:#0B7A47;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--color-page);color:var(--color-ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+.mono{font:700 12px/1.2 var(--f-label);letter-spacing:.14em;text-transform:uppercase}
+.k2{color:var(--color-accent)}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:#0B0B0C;padding:10px 14px;border-radius:10px;font:700 14px var(--f-body)}
+.skip:focus{top:12px}
+
+/* ===== Buttons (80ms tactile press-in) ===== */
+.go{--sh:5px;--shc:var(--purple-dk);height:58px;border-radius:29px;border:0;background:#0B0B0C;color:#fff;display:inline-flex;align-items:center;gap:12px;padding:0 28px;
+  font:700 13px var(--f-label);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+  box-shadow:0 var(--sh) 0 var(--shc);transition:transform var(--dur-hover) var(--ease-io),box-shadow var(--dur-hover) var(--ease-io)}
+.go svg{width:16px;height:16px}
+@media(hover:hover){.go:hover{transform:translateY(-2px);box-shadow:0 calc(var(--sh) + 2px) 0 var(--shc)}}
+.go:active{transform:translateY(var(--sh));box-shadow:0 0 0 var(--shc);transition:transform var(--dur-press) linear,box-shadow var(--dur-press) linear}
+.go.lt{background:#F3F3F5;color:#0B0B0C;--shc:#8E8E96}
+.go.on-gold{color:var(--lp-gold)}
+.go.ghost{background:transparent;color:var(--color-ink);box-shadow:inset 0 0 0 1.5px var(--color-line)}
+html[data-theme=light] .go.ghost{box-shadow:inset 0 0 0 1.5px #0B0B0C}
+.go.ghost:active{transform:scale(.97)}
+.go[disabled]{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none}
+.go.busy{pointer-events:none}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Nav ===== */
+.nav{position:fixed;left:40px;right:40px;top:24px;height:64px;border-radius:32px;background:#0B0B0C;color:#F3F3F5;display:flex;align-items:center;gap:28px;padding:0 9px 0 26px;z-index:20;
+  transition:transform 300ms var(--ease-io),box-shadow 300ms var(--ease-io)}
+.nav.hide{transform:translateY(-130%)}
+.nav.past{box-shadow:0 0 0 1px #26262B,0 18px 40px -20px rgba(0,0,0,.6)}
+.nav .logo{height:26px}
+.nav .links{display:flex;gap:26px;margin:0 auto}
+.nav .links a{font:700 14px var(--f-body);text-decoration:none;position:relative}
+.nav .links a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:2px;background:currentColor;transition:right var(--dur-hover) var(--ease-out)}
+@media(hover:hover){.nav .links a:hover::after{right:0}}
+.nav .links a.cur::after{right:0}
+.nav .in{height:46px;border-radius:23px;background:#F3F3F5;color:#0B0B0C;border:0;display:inline-flex;align-items:center;gap:8px;padding:0 20px;font:800 14px var(--f-body);cursor:pointer;transition:transform var(--dur-press) linear}
+.nav .in:active{transform:translateY(2px)}
+.nav .menu{display:none;width:40px;height:40px;border:0;background:transparent;color:#fff}
+
+/* ===== Hero ===== */
+.hero{position:relative;height:940px;background:var(--lp-hero);overflow:hidden;color:#fff}
+.hero .wm{position:absolute;left:-20px;right:-20px;bottom:-70px;font:400 330px/1 var(--f-title);color:var(--lp-hero-wm);text-align:center;white-space:nowrap;will-change:transform}
+.stage{position:absolute;inset:0;perspective:1200px;z-index:3}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.fc{position:absolute;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 30px 50px -20px rgba(20,0,60,.7),0 0 0 4px #F3F3F5;will-change:transform,opacity}
+.fc img{width:100%;height:100%;object-fit:cover}
+.fc .shine{position:absolute;inset:0;background:radial-gradient(circle at var(--sx,30%) var(--sy,20%),rgba(255,255,255,.22),rgba(255,255,255,0) 55%);pointer-events:none}
+.fc .lb{position:absolute;left:10px;bottom:10px;height:26px;border-radius:13px;background:rgba(11,11,12,.85);color:#fff;display:flex;align-items:center;padding:0 10px;font:700 10px var(--f-label);letter-spacing:.08em;text-transform:uppercase}
+.xxb{position:absolute;right:20px;top:578px;width:120px;height:120px;border-radius:60px;background:#0B0B0C;display:grid;place-items:center;box-shadow:0 0 0 4px #F3F3F5;z-index:4}
+.xxb img{width:84px}
+.hc{position:absolute;left:0;right:0;top:190px;text-align:center;z-index:5;padding:0 20px}
+.hc .mono{color:#E4D6FF}
+.hc h1{font:400 150px/.9 var(--f-title);text-transform:uppercase;margin:20px 0 0}
+.ln{display:block;overflow:hidden;padding-bottom:.04em}
+.ln>span{display:inline-block}
+.ln.open{overflow:visible}
+.pill{position:relative;display:inline-block;padding:6px 34px 14px;margin-top:10px;transform:rotate(-2deg)}
+.pill::before{content:"";position:absolute;inset:0;background:#0B0B0C;border-radius:26px;box-shadow:0 10px 0 var(--purple-dk);z-index:-1}
+.pill span{position:relative}
+.hc p{font:500 20px/1.5 var(--f-body);color:#F1EBFF;max-width:660px;margin:34px auto 0}
+.ctas{display:flex;gap:18px;justify-content:center;align-items:center;margin-top:30px;flex-wrap:wrap}
+.txtlink{color:#fff;font:700 15px var(--f-body);text-decoration:underline;text-underline-offset:4px;transition:text-underline-offset var(--dur-hover)}
+@media(hover:hover){.txtlink:hover{text-underline-offset:2px}}
+.band{position:absolute;left:-60px;right:-60px;bottom:40px;height:64px;background:#0B0B0C;transform:rotate(-2deg);z-index:6;overflow:hidden;display:flex;align-items:center}
+.track{display:flex;white-space:nowrap;animation:marq 60s linear infinite;will-change:transform}
+.track span{display:inline-flex;align-items:center;gap:22px;padding-right:22px;font:400 34px/1 var(--f-title);text-transform:uppercase;color:#fff}
+.track img{width:22px;height:22px}
+@keyframes marq{to{transform:translateX(-50%)}}
+.band:hover .track,.band.paused .track{animation-play-state:paused}
+.bandkey{position:absolute;right:76px;top:50%;transform:translateY(-50%) rotate(2deg);width:34px;height:34px;border-radius:17px;border:0;background:#F3F3F5;color:#0B0B0C;display:grid;place-items:center;cursor:pointer;transition:transform 80ms linear}
+.bandkey:active{transform:translateY(-45%) rotate(2deg)}
+@media(max-width:767px){.bandkey{right:66px;width:28px;height:28px}}
+
+/* ===== Sections ===== */
+.sec{padding:100px 0 0}
+.sech{font:400 84px/.92 var(--f-title);text-transform:uppercase;margin:14px 0 0}
+.lead{font:500 19px/1.55 var(--f-body);color:var(--color-muted);max-width:560px;margin:18px 0 0}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:14px;margin-top:40px}
+.tile{position:relative;border-radius:20px;overflow:hidden;background:var(--color-card)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile.w2{grid-column:span 2}.tile.h2{grid-row:span 2}
+.cap2{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:rgba(11,11,12,.85);color:#fff;font:700 12.5px var(--f-body)}
+.cap2 small{font:700 10px var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:#B997FF}
+
+.gold{position:relative;overflow:hidden;background:var(--lp-gold);color:#0B0B0C;margin-top:100px;padding:90px 0}
+.gold .wm2{position:absolute;right:-40px;top:-30px;font:400 300px/1 var(--f-title);color:var(--lp-gold-wm);white-space:nowrap;will-change:transform}
+.gold .lead{color:#3D3420}
+.gold .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center;position:relative}
+.s13{border-radius:24px;overflow:hidden;box-shadow:0 0 0 5px #0B0B0C,14px 14px 0 5px #0B0B0C}
+.s13 img{width:100%;aspect-ratio:16/9;object-fit:cover}
+
+.rows{display:flex;flex-direction:column;gap:80px;padding:100px 0}
+.row{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;align-items:center}
+.row.flip{grid-template-columns:1.15fr 1fr}
+.row.flip .vis{order:-1}
+.row.flip .houses{order:-1;margin-left:0}
+.row h3{font:400 72px/.92 var(--f-title);text-transform:uppercase;margin:14px 0 0}
+.row .lead{font-size:18px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.chips span{height:34px;border-radius:17px;box-shadow:inset 0 0 0 1.5px var(--color-line);display:inline-flex;align-items:center;gap:8px;padding:0 14px;font:700 13px var(--f-body)}
+.vis{position:relative;height:437px}
+.vis .s{position:absolute;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.7),0 0 0 3px var(--lp-frame);transition:transform var(--dur-hover) var(--ease-out)}
+.vis .s img{width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.js .vis.in .s:hover,.vis .s:hover{transform:translateY(-6px) rotate(calc(var(--r,0deg) * .7))}}
+.mini{position:absolute;background:var(--color-card);color:var(--color-ink);border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--color-line-soft),0 30px 50px -20px rgba(0,0,0,.6);padding:14px 16px;display:flex;gap:12px;align-items:center;text-decoration:none;transition:transform var(--dur-hover) var(--ease-out)}
+a.mini:active{transform:translateY(2px)!important;transition:transform var(--dur-press) linear}
+@media(hover:hover){a.mini:hover{transform:translateY(-4px)}}
+.mini b{display:block;font:800 15px var(--f-body)}
+.mini small{display:block;font:500 12.5px var(--f-body);color:var(--color-muted);margin-top:3px}
+.ic2{width:46px;height:46px;border-radius:13px;background:#2A1D47;color:#CDB6FF;display:grid;place-items:center;flex:none}
+.ic2 svg{width:22px;height:22px}
+.houses{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:440px;margin-left:auto}
+.house{aspect-ratio:1/1;border-radius:24px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#F3F3F5}
+.house img{width:62%}
+.house span{font:700 12px var(--f-label);letter-spacing:.14em;text-transform:uppercase}
+
+.values{position:relative;overflow:hidden;background:var(--lp-lilac);color:#0B0B0C;text-align:center;padding:90px 0 100px}
+.values .wm3{position:absolute;left:0;right:0;top:40px;font:400 260px/1 var(--f-title);color:var(--lp-lilac-wm);white-space:nowrap;text-align:center;will-change:transform}
+.values .wrap{position:relative}
+.values .line{display:block;font:400 64px/1 var(--f-title);text-transform:uppercase;max-width:1000px;margin:26px auto 0;position:relative}
+.vls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px;text-align:left;position:relative}
+.vl{background:#0B0B0C;color:#F3F3F5;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.vl img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+.vl h4{font:400 30px/1 var(--f-title);text-transform:uppercase;margin:6px 0 0}
+.vl p{margin:0;font:500 15px/1.5 var(--f-body);color:#AEAEB8}
+
+.end{padding:100px 0 0;text-align:center}
+.end h2{font:400 120px/.9 var(--f-title);text-transform:uppercase;margin:16px 0 0}
+.end h2 em{font-style:normal;color:var(--color-accent)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:48px 0 80px;text-align:left}
+.door{border-radius:24px;background:var(--color-card);box-shadow:inset 0 0 0 1.5px var(--color-line-soft);padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-height:250px}
+.door h4{font:400 34px/1 var(--f-title);text-transform:uppercase;margin:0}
+.door p{margin:0;font:500 15px/1.5 var(--f-body);color:var(--color-muted);flex:1}
+.door.on{background:var(--color-purple);color:#fff;box-shadow:none}
+.door.on p{color:#E4D6FF}
+.code{display:flex;gap:8px;width:100%}
+.code input{flex:1;min-width:0;height:48px;border-radius:12px;background:var(--color-page);border:1.5px solid var(--color-line);color:var(--color-ink);padding:0 14px;font:500 15px var(--f-body);outline:none;transition:border-color var(--dur-hover)}
+@media(hover:hover){.code input:hover{border-color:#91919D}}
+.code input:focus{border:2px solid var(--color-accent)}
+.code input.err{border:2px solid var(--lp-err)}
+.code .go{height:48px;padding:0 18px;letter-spacing:.08em;--sh:4px}
+.code .go.ok{background:var(--lp-ok);color:#0B0B0C}
+.msg{min-height:20px;font:600 13px/1.4 var(--f-body);color:var(--lp-err)}
+.msg.sent{color:var(--color-ink);font-weight:500}
+.msg.sent b{font-weight:700}
+.shake{animation:shake 240ms linear 1}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.foot2{border-top:1px solid var(--color-line-soft);padding:44px 0 0;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px;text-align:left}
+.foot2 div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.foot2 .mono{color:var(--color-hint);font-size:11px}
+.foot2 a{text-decoration:none;font:600 15px var(--f-body)}
+.foot2 .logo{height:24px}
+html[data-theme=light] .foot2 .logo{background:#0B0B0C;padding:4px 8px;border-radius:6px;box-sizing:content-box}
+.foot2 p{margin:6px 0 0;font:400 28px/1 var(--f-title);text-transform:uppercase;color:var(--color-accent)}
+.foot{margin-top:44px;border-top:1px solid var(--color-line-soft);padding:24px 0 40px;display:flex;gap:26px;font:500 13.5px var(--f-body);color:var(--color-hint);flex-wrap:wrap}
+.foot a{text-decoration:none;color:var(--color-muted)}
+.toast{position:fixed;left:50%;bottom:24px;visibility:hidden;transform:translate(-50%,220%);background:#0B0B0C;color:#fff;border-radius:14px;padding:14px 18px;font:600 14px var(--f-body);z-index:40;transition:transform 300ms var(--ease-out);box-shadow:0 0 0 1px #26262B}
+.toast.on{visibility:visible;transform:translate(-50%,0)}
+.refbar{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;gap:6px}
+.refbar{opacity:.85}
+@media(max-width:767px){.refbar{right:6px;bottom:6px}.refbar button{height:26px;font-size:9px}}
+.refbar button{height:32px;border-radius:16px;border:0;background:#26262B;color:#F3F3F5;font:700 11px var(--f-label);letter-spacing:.08em;text-transform:uppercase;padding:0 12px;cursor:pointer}
+
+/* phone-only blocks */
+.m-copy{display:none}
+.pstrip{display:none}
+.swipe,.houses-m{display:none}
+
+/* ===== Entrance + reveal states (JS adds .ready / .in) ===== */
+.js .hero [data-in]{opacity:0;transform:translateY(16px)}
+.js .hero .ln>span{transform:translateY(110%)}
+.js .hero .pill::before{clip-path:inset(0 100% 0 0)}
+.js .hero .fc{opacity:0;transform:translate3d(0,30px,var(--z)) scale(.86) rotate(0deg)}
+.js .hero .xxb{transform:rotate(-40deg) scale(.6);opacity:0}
+.js .hero .band{transform:rotate(-2deg) translateX(40%);opacity:0}
+.ready .hero [data-in]{opacity:1;transform:none;transition:opacity 500ms var(--ease-out) var(--d,0ms),transform 500ms var(--ease-out) var(--d,0ms)}
+.ready .hero .ln>span{transform:none;transition:transform 700ms var(--ease-out) var(--d,0ms)}
+.ready .hero .pill::before{clip-path:inset(0 0 0 0);transition:clip-path 520ms var(--ease-pop) 650ms}
+.ready .hero .fc{opacity:1;transform:translate3d(var(--px,0px),var(--py,0px),var(--z)) rotate(var(--r));transition:opacity 700ms var(--ease-out) var(--d),transform 700ms var(--ease-out) var(--d)}
+.ready.settled .hero .fc{transition:none}
+.js .hero .pstrip .t{opacity:0;transform:translateY(16px)}
+.ready .hero .pstrip .t{opacity:1;transform:none;transition:opacity 500ms var(--ease-out) var(--d,0ms),transform 500ms var(--ease-out) var(--d,0ms)}
+.ready .hero .xxb{transform:rotate(8deg) scale(1);opacity:1;transition:transform 400ms var(--ease-pop) 1100ms,opacity 200ms 1100ms}
+.ready .hero .band{transform:rotate(-2deg);opacity:1;transition:transform 600ms var(--ease-out) 900ms,opacity 300ms 900ms}
+
+.js [data-r]{opacity:0;transform:translateY(20px)}
+.js [data-r].in{opacity:1;transform:none;transition:opacity var(--dur-reveal) var(--ease-out) var(--d,0ms),transform var(--dur-reveal) var(--ease-out) var(--d,0ms)}
+.js .sech .ln>span,.js .row h3 .ln>span,.js .end h2 .ln>span{transform:translateY(110%)}
+.js [data-r].in .ln>span,.js .ln.in>span{transform:none;transition:transform 700ms var(--ease-out) var(--d,0ms)}
+.js .tile[data-r]{transform:scale(.96)}
+.js .tile[data-r].in,.js .house[data-r].in{transform:none}
+.js .tile[data-r] img{transform:scale(1.08)}
+.js .tile[data-r].in img{transform:none;transition:transform 900ms var(--ease-out) var(--d,0ms)}
+.js .vis[data-r] .s{opacity:0;transform:translateX(var(--from,48px)) rotate(0deg)}
+.js .vis[data-r].in .s{opacity:1;transform:rotate(var(--r,0deg));transition:opacity 800ms var(--ease-out),transform 800ms var(--ease-out)}
+.js .vis[data-r] .mini{opacity:0;transform:scale(.8) rotate(var(--r,0deg))}
+.js .vis[data-r].in .mini{opacity:1;transform:rotate(var(--r,0deg));transition:opacity 400ms var(--ease-pop) 200ms,transform 500ms var(--ease-pop) 200ms}
+.js .vis[data-r]{opacity:1;transform:none}
+.js .s13[data-r]{box-shadow:0 0 0 5px #0B0B0C,0 0 0 5px #0B0B0C}
+.js .s13[data-r].in{box-shadow:0 0 0 5px #0B0B0C,14px 14px 0 5px #0B0B0C;transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out),box-shadow 700ms var(--ease-out) 200ms}
+.js .house[data-r]{transform:scale(.9)}
+.js .house[data-r] img{transform:rotate(-8deg)}
+.js .house[data-r].in img{transform:none;transition:transform 600ms var(--ease-pop) var(--d)}
+.js .vl[data-r].in img{animation:pop 400ms var(--ease-pop) calc(var(--d) + 500ms) both}
+@keyframes pop{50%{transform:scale(1.15)}}
+
+/* ===== Phone (<768) ===== */
+@media(max-width:767px){
+  .wrap{padding:0 18px}
+  .nav{left:12px;right:12px;top:12px;height:52px;padding:0 6px 0 18px;gap:8px}
+  .nav .logo{height:18px}.nav .links{display:none}.nav .in{height:40px;margin-left:auto;padding:0 16px;font-size:13px}.nav .menu{display:grid;place-items:center}
+  .nav.past{top:8px;height:44px;padding:0 4px 0 16px}.nav.past .logo{height:16px}.nav.past .in{height:34px;padding:0 14px;font-size:12.5px}.nav.past .menu{width:36px;height:36px}
+  .nav{transition:transform 300ms var(--ease-io),box-shadow 300ms var(--ease-io),top 300ms var(--ease-io),height 300ms var(--ease-io)}
+  .hero{height:auto;padding:88px 0 64px}
+  .hc{position:relative;top:auto}
+  .stage{display:none}
+  .pstrip{display:grid;grid-template-columns:1fr 3.84fr 1fr;gap:6px;margin:28px 0 0}
+  .pstrip .t{border-radius:8px;overflow:hidden;aspect-ratio:1/1;background:#4B17A8;box-shadow:0 14px 24px -14px rgba(20,0,60,.8)}
+  .pstrip .t.big{grid-row:span 2;aspect-ratio:auto}
+  .pstrip img{width:100%;height:100%;object-fit:cover;display:block}
+  .d-copy{display:none}.m-copy{display:inline!important}
+  .hero .wm{font-size:118px;bottom:-24px}
+  .hc{padding:0 18px}.hc h1{font-size:66px}.pill{padding:4px 16px 8px}.pill::before{border-radius:16px;box-shadow:0 6px 0 var(--purple-dk)}
+  .hc p{font-size:15px;margin-top:18px}.ctas{flex-direction:column;gap:14px;margin-top:20px}
+  .go{height:52px;font-size:11.5px;padding:0 22px}
+  .xxb{display:none}
+  .band{height:44px;bottom:-6px}.track span{font-size:22px;gap:14px;padding-right:14px}.track img{width:16px;height:16px}
+  .sec{padding-top:56px}.sech{font-size:40px}.lead{font-size:15px}
+  .wall{grid-template-columns:1fr 1fr;grid-auto-rows:120px;gap:8px;margin-top:20px}
+  .wall .tile:nth-child(n+4){display:none}.wall .tile:first-child{grid-column:span 2;grid-row:auto}.wall .tile.w2:not(:first-child){grid-column:auto}
+  .cap2{display:none}
+  .gold{margin-top:56px;padding:28px 0}.gold .grid{grid-template-columns:1fr;gap:18px}.gold .wm2{font-size:120px}
+  .s13{box-shadow:0 0 0 3px #0B0B0C,6px 6px 0 3px #0B0B0C!important}
+  .rows{display:none}
+  .swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:18px;padding:24px 18px 4px;scrollbar-width:none}
+  .swipe::-webkit-scrollbar{display:none}
+  .swipe .c{flex:none;width:220px;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--color-card);box-shadow:inset 0 0 0 1.5px var(--color-line-soft);text-decoration:none}
+  .swipe .c img{width:100%;height:140px;object-fit:cover}
+  .swipe .c div{padding:12px}.swipe .c b{display:block;font:400 22px/1 var(--f-title);text-transform:uppercase}.swipe .c small{display:block;font:500 12.5px/1.4 var(--f-body);color:var(--color-muted);margin-top:6px}
+  .houses-m{display:block;padding:26px 18px 40px}.houses-m h3{font:400 40px/.92 var(--f-title);text-transform:uppercase;margin:8px 0 14px}
+  .houses-m .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.houses-m .g div{aspect-ratio:1/1;border-radius:14px;background:#000;display:grid;place-items:center}.houses-m img{width:70%}
+  .values{padding:48px 0}.values .wm3{font-size:110px}.values .line{font-size:32px}.vls{grid-template-columns:1fr;gap:12px;margin-top:24px}.vl img{width:56px;height:56px}.vl h4{font-size:24px}
+  .end{padding-top:56px}.end h2{font-size:56px}.doors{grid-template-columns:1fr;margin:28px 0 48px}.door{min-height:0}.door h4{font-size:26px}
+  .foot2{grid-template-columns:1fr;gap:24px}.foot{flex-direction:column;gap:8px}
+}
+
+/* ===== Reduced motion ===== */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .track{animation:none}
+  .js .hero [data-in],.js .hero .ln>span,.js .hero .fc,.js .hero .pstrip .t,.js .hero .xxb,.js .hero .band,.js [data-r],.js .ln>span,.js .tile[data-r] img,.js .vis[data-r] .s,.js .vis[data-r] .mini,.js .house[data-r] img{opacity:1!important;transform:none!important}
+  .js .hero .fc{transform:translate3d(0,0,var(--z)) rotate(var(--r))!important}
+  .js .hero .xxb{transform:rotate(8deg)!important}.js .hero .band{transform:rotate(-2deg)!important}
+  .js .vis[data-r] .s,.js .vis[data-r] .mini{transform:rotate(var(--r,0deg))!important}
+  .js .hero .pill::before{clip-path:none!important}
+  .js .s13[data-r]{box-shadow:0 0 0 5px #0B0B0C,14px 14px 0 5px #0B0B0C!important}
+  *{transition-duration:0ms!important;animation-duration:0ms!important}
+  .go:active,.nav .in:active,a.mini:active{transition:transform 80ms linear!important}
+  body{animation:fadein 200ms both}
+}
+@keyframes fadein{from{opacity:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#signin">Skip to sign in</a>
+
+<header class="nav" id="nav">
+  <img class="logo" src="../../../public/landing/original/brand-x-team-logo-white.png" alt="X-Team">
+  <nav class="links" aria-label="Sections">
+    <a href="#seasons">Seasons</a><a href="#every-day">Events</a><a href="#meet-up">Outposts</a><a href="#wizards">Wizards</a><a href="#apparel">Apparel</a><a href="#unleash">Unleash</a><a href="#houses">Houses</a>
+  </nav>
+  <button class="in" data-signin type="button">Sign in <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button class="menu" type="button" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="wm" aria-hidden="true" data-drift="hero">KEEP MOVING FORWARD</div>
+  <div class="stage"><div class="tilt" id="tilt">
+    <!-- x,y,w,h,rotate,z(depth),delay. Right column anchored with right: -->
+    <div class="fc" data-i="0" style="left:40px;top:170px;width:320px;height:180px;--r:-6deg;--z:42px;--d:280ms"><img src="../../../public/landing/original/hero-xtv-community-updates.jpg" alt="XTV episode with three X-Team hosts" style="object-position:50% 40%"><i class="shine"></i><span class="lb">XTV · Community updates</span></div>
+    <div class="fc" data-i="1" style="right:50px;top:150px;width:300px;height:200px;--r:5deg;--z:56px;--d:340ms"><img src="../../../public/landing/original/hero-from-anywhere.jpg" alt="An X-Teamer working from the X-Outpost house in Barcelona" style="object-position:55% 40%"><i class="shine"></i><span class="lb">From anywhere</span></div>
+    <div class="fc" data-i="2" style="left:140px;top:670px;width:260px;height:150px;--r:-3deg;--z:56px;--d:520ms"><img src="../../../public/landing/original/hero-trivia-dungeon.jpg" alt="Trivia Dungeon, an X-Team online event" style="object-position:50% 45%"><i class="shine"></i><span class="lb">Trivia Dungeon · Online events</span></div>
+    <div class="fc" data-i="3" style="left:70px;top:420px;width:250px;height:180px;--r:4deg;--z:28px;--d:400ms"><img src="../../../public/landing/original/hero-xsummit-2022-brazil.jpg" alt="X-Teamers celebrating on a court at the X-Summit 2022 in Brazil" style="object-position:55% 45%"><i class="shine"></i><span class="lb">X-Summit · Brazil</span></div>
+    <div class="fc d-only" data-i="4" style="right:40px;top:410px;width:270px;height:152px;--r:-5deg;--z:28px;--d:460ms"><img src="../../../public/landing/original/hero-the-idol.jpg" alt="The Idol, an X-Team competition"><i class="shine"></i><span class="lb">The Idol · Competitions</span></div>
+    <div class="fc d-only" data-i="5" style="right:140px;top:640px;width:250px;height:170px;--r:3deg;--z:42px;--d:580ms"><img src="../../../public/landing/original/hero-xoutpost-merida.jpg" alt="X-Teamers at Chichen Itza on the Merida X-Outpost" style="object-position:50% 72%"><i class="shine"></i><span class="lb">X-Outpost · Mérida</span></div>
+  </div></div>
+  <div class="xxb"><img src="../../../public/landing/original/brand-xx-20-years.png" alt="XX, twenty years of X-Team"></div>
+  <div class="hc">
+    <span class="mono" data-in style="--d:800ms">The X-Team community · since 2006</span>
+    <h1 id="h1" aria-label="Builders. Explorers. X-Teamers.">
+      <span class="ln" aria-hidden="true"><span style="--d:100ms">Builders.</span></span>
+      <span class="ln" aria-hidden="true"><span style="--d:190ms">Explorers.</span></span>
+      <span class="ln open" aria-hidden="true"><span style="--d:280ms"><span class="pill"><span>X-Teamers.</span></span></span></span>
+    </h1>
+    <p data-in style="--d:860ms"><span class="d-copy">We write great software from anywhere in the world, and we don’t do it alone. Online events all year, a Wizard in your corner, and every year the X-Summit and X-Outposts around the world.</span><span class="m-copy">We write great software from anywhere, and we don’t do it alone. Online events all year, a Wizard in your corner, and every year the Summit and the Outposts.</span></p>
+    <div class="ctas" data-in style="--d:920ms">
+      <button class="go" id="signin" data-signin type="button">Sign in with X-Team <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <a class="txtlink" href="https://jobs.x-team.com/" target="_blank" rel="noopener">Not an X-Teamer yet? See open roles</a>
+    </div>
+    <div class="pstrip">
+      <div class="t" style="--d:980ms"><img src="../../../public/landing/original/hero-xsummit-2022-brazil.jpg" alt="X-Teamers celebrating on a court at the X-Summit 2022 in Brazil" style="object-position:58% 40%"></div>
+      <div class="t big" style="--d:940ms"><img src="../../../public/landing/original/hero-xtv-community-updates.jpg" alt="XTV episode with three X-Team hosts" style="object-position:45% 40%"></div>
+      <div class="t" style="--d:1040ms"><img src="../../../public/landing/original/hero-the-idol.jpg" alt="The Idol, an X-Team competition" style="object-position:50% 35%"></div>
+      <div class="t" style="--d:1100ms"><img src="../../../public/landing/original/hero-trivia-dungeon.jpg" alt="Trivia Dungeon, an X-Team online event" style="object-position:40% 45%"></div>
+      <div class="t" style="--d:1160ms"><img src="../../../public/landing/original/hero-xoutpost-merida.jpg" alt="X-Teamers at Chichen Itza on the Merida X-Outpost" style="object-position:50% 72%"></div>
+    </div>
+  </div>
+  <div class="band"><div class="track" id="track" aria-hidden="true"><span>Online events<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>X-Summit<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>X-Outposts<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Wizards<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Unleash<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Apparel<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Houses<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Seasons<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Online events<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>X-Summit<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>X-Outposts<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Wizards<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Unleash<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Apparel<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Houses<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span><span>Seasons<img src="../../../public/landing/original/brand-x-mark-white.png" alt=""></span></div><button class="bandkey" id="bandkey" type="button" aria-pressed="false" aria-label="Pause moving text"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+</section>
+
+<section class="sec" aria-labelledby="h-wall"><div class="wrap">
+  <span class="mono k2" data-r>Remote all year</span>
+  <h2 class="sech" id="h-wall" data-r><span class="ln"><span>Every time zone.</span></span><span class="ln"><span style="--d:90ms">One crew.</span></span></h2>
+  <p class="lead" data-r>Online all year, in person every year. Talks, game nights and community updates keep the crew close. The Summit and the Outposts are where it gets real.</p>
+  <div class="wall">
+    <div class="tile w2 h2" data-r style="--d:0ms"><img loading="lazy" src="../../../public/landing/original/wall-xsummit-2022-group.jpg" alt="The whole crew at the X-Summit 2022 in Brazil" style="object-position:50% 55%"><span class="cap2"><small>X-Summit 2022</small>The whole crew</span></div>
+    <div class="tile w2" data-r style="--d:60ms"><img loading="lazy" src="../../../public/landing/original/wall-what-the-code.jpg" alt="What The Code with Amit Sion and Attekita" style="object-position:50% 40%"><span class="cap2"><small>Talks</small>What The Code</span></div>
+    <div class="tile" data-r style="--d:120ms"><img loading="lazy" src="../../../public/landing/original/wall-sim-league.jpg" alt="Nexus Nights X-Team Sim League"><span class="cap2"><small>Online events</small>Sim League</span></div>
+    <div class="tile" data-r style="--d:180ms"><img loading="lazy" src="../../../public/landing/original/wall-xsummit-2025-volleyball.jpg" alt="Beach volleyball at the X-Summit 2025" style="object-position:60% 50%"><span class="cap2"><small>X-Summit 2025</small>Beach volleyball</span></div>
+    <div class="tile w2" data-r style="--d:240ms"><img loading="lazy" src="../../../public/landing/original/wall-xoutpost-maragogi.jpg" alt="X-Teamers on the beach at the Maragogi X-Outpost" style="object-position:45% 62%"><span class="cap2"><small>X-Outpost</small>Maragogi</span></div>
+    <div class="tile" data-r style="--d:300ms"><img loading="lazy" src="../../../public/landing/original/wall-may-the-email-be-with-you.jpg" alt="May the email be with you, an X-Team online event"><span class="cap2"><small>Online events</small>May the email be with you</span></div>
+    <div class="tile" data-r style="--d:360ms"><img loading="lazy" src="../../../public/landing/original/wall-xsummit-2025-resort.jpg" alt="The X-Summit 2025 resort from above"><span class="cap2"><small>X-Summit 2025</small>Home for a week</span></div>
+  </div>
+</div></section>
+
+<section class="gold" id="seasons" aria-labelledby="h-seasons">
+  <div class="wm2" aria-hidden="true" data-drift="seasons">SEASONS</div>
+  <div class="wrap grid">
+    <div>
+      <span class="mono" data-r>Seasons</span>
+      <h2 class="sech" id="h-seasons" data-r><span class="ln"><span>Every season</span></span><span class="ln"><span style="--d:90ms">is a story</span></span><span class="ln"><span style="--d:180ms">we live</span></span><span class="ln"><span style="--d:270ms">together.</span></span></h2>
+      <p class="lead" data-r>A few months, one theme. Events, challenges and drops that give the year a beginning, a middle and an end. Show up, earn your X-Coins, keep the gear.</p>
+      <div style="margin-top:30px" data-r><a class="go on-gold" href="https://x-team.com/magazine/seasons" target="_blank" rel="noopener">Season 13: the final stretch <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+    <div class="s13" data-r><img loading="lazy" src="../../../public/landing/original/season-13-key-art.jpg" alt="Season 13, Everywhere Together"></div>
+  </div>
+</section>
+
+<div class="wrap rows">
+  <article class="row" id="every-day">
+    <div>
+      <span class="mono k2" data-r>Every day</span>
+      <h3 data-r><span class="ln"><span>Show up from</span></span><span class="ln"><span style="--d:90ms">anywhere.</span></span></h3>
+      <p class="lead" data-r>Community updates on XTV and XHQ Live, online events like Trivia Dungeon, competitions like the Arena and The Idol, challenges in the feed. Ask a question and someone answers. Thank the person who helped you, out loud.</p>
+      <div class="chips" data-r><span>Community updates</span><span>Online events</span><span>Competitions</span><span>Talks</span><span>Challenges</span><span>Thanks</span></div>
+    </div>
+    <div class="vis" data-r style="--from:48px">
+      <div class="s" style="left:34px;top:8px;width:370px;height:208px;--r:-4deg"><img loading="lazy" src="../../../public/landing/original/row-arena.jpg" alt="The Arena, X-Team’s battle royale"></div>
+      <div class="s" style="left:193px;top:176px;width:370px;height:208px;--r:3deg"><img loading="lazy" src="../../../public/landing/original/row-xhq-live.png" alt="XHQ Live"></div>
+      <div class="mini" style="left:0;top:344px;--r:-2deg"><span class="ic2" style="background:#292417;color:#F5C542"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg></span><div><b>Thanked for a code review</b><small>Out loud, in the feed, with X-Coins if you want</small></div></div>
+    </div>
+  </article>
+
+  <article class="row flip" id="meet-up">
+    <div>
+      <span class="mono k2" data-r>X-Summit and X-Outposts</span>
+      <h3 data-r><span class="ln"><span>Then we</span></span><span class="ln"><span style="--d:90ms">meet up.</span></span></h3>
+      <p class="lead" data-r>The X-Summit is our biggest event of the year: everyone you know from Slack, in one place. X-Outposts happen several times a year: a hackerhouse in one of the world’s most beautiful places, where X-Teamers work, explore and get to know each other, without taking days off. X-Team pays for the house. This is where workmates become best friends.</p>
+      <div class="chips" data-r><span>Patagonia</span><span>Hokkaido</span><span>La Fortuna</span><span>Reykjavík</span><span>Sardegna</span><span>Jericoacoara</span></div>
+    </div>
+    <div class="vis" data-r style="--from:-48px">
+      <div class="s" style="left:34px;top:8px;width:353px;height:235px;--r:-4deg"><img loading="lazy" src="../../../public/landing/original/row-xsummit-2025-stage.jpg" alt="On stage at the X-Summit 2025" style="object-position:50% 40%"></div>
+      <div class="s" style="left:193px;top:143px;width:353px;height:235px;--r:3deg"><img loading="lazy" src="../../../public/landing/original/row-xoutpost-santa-marta.jpg" alt="X-Teamers on the beach at the Santa Marta X-Outpost" style="object-position:50% 62%"></div>
+      <a class="mini" href="https://www.outpost.x-team.com/patagonia" target="_blank" rel="noopener" style="left:0;top:344px;--r:-2deg"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><div><b>Next: Patagonia, Argentina</b><small>Jan 31 to Feb 7, 2027 · outpost.x-team.com</small></div></a>
+    </div>
+  </article>
+
+  <article class="row" id="wizards">
+    <div>
+      <span class="mono k2" data-r>Wizards</span>
+      <h3 data-r><span class="ln"><span>Nobody starts</span></span><span class="ln"><span style="--d:90ms">alone.</span></span></h3>
+      <p class="lead" data-r>Every new X-Teamer gets a Wizard: someone who has been around, knows how things work here and has your back from week one. Questions, a quick call, a push when you need it.</p>
+    </div>
+    <div class="vis" data-r style="--from:48px">
+      <div class="s" style="left:17px;top:25px;width:470px;height:320px;--r:-2deg"><img loading="lazy" src="../../../public/landing/original/row-wizards-huddle.jpg" alt="X-Teamers in a huddle at the X-Summit" style="object-position:50% 40%"></div>
+      <div class="mini" style="left:277px;top:310px;--r:3deg"><span class="ic2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg></span><div><b>Meet your Wizard</b><small>A video call in your first week</small></div></div>
+    </div>
+  </article>
+
+  <article class="row flip" id="unleash">
+    <div>
+      <span class="mono k2" data-r>Unleash</span>
+      <h3 data-r><span class="ln"><span>Do what</span></span><span class="ln"><span style="--d:90ms">energizes you.</span></span></h3>
+      <p class="lead" data-r>Unleash is how X-Team backs you to keep learning, growing and doing what you love: up to $2,500 a year. A mechanical keyboard, a conference ticket, a snowboard, a massage. The categories grow every season with your feedback. And X-Academy is free for every X-Teamer.</p>
+      <div class="chips" data-r><span>X-Academy, free</span><span>Keep moving forward</span><span>Stay inspired</span><span>Educate yourself</span><span>Epic adventures</span><span>Your health</span><span>Build the life you want</span></div>
+    </div>
+    <div class="vis" data-r style="--from:-48px">
+      <div class="s" style="left:25px;top:34px;width:470px;height:311px;--r:-3deg"><img loading="lazy" src="../../../public/landing/original/row-unleash-cliff-jump.jpg" alt="X-Teamers jumping into the sea" style="object-position:35% 45%"></div>
+      <a class="mini" href="https://x-team.com/unleash" target="_blank" rel="noopener" style="left:277px;top:319px;--r:2deg"><span class="ic2" style="background:#10291E;color:#7ADDAD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Up to $2,500 a year</b><small>x-team.com/unleash</small></div></a>
+    </div>
+  </article>
+
+  <article class="row" id="apparel">
+    <div>
+      <span class="mono k2" data-r>Apparel and the Vault</span>
+      <h3 data-r><span class="ln"><span>Gear you earn.</span></span><span class="ln"><span style="--d:90ms">Not swag.</span></span></h3>
+      <p class="lead" data-r>X-Coins come from showing up: live shows, challenges, helping someone out. Spend them in the Vault on drops you won’t find anywhere else.</p>
+      <div class="chips" data-r><span>X-Coins, never bought</span><span>Limited drops</span><span>Welcome kit</span></div>
+    </div>
+    <div class="vis" data-r style="--from:48px">
+      <div class="s" style="left:25px;top:17px;width:504px;height:286px;--r:2deg"><img loading="lazy" src="../../../public/landing/original/row-apparel-xlbl.jpg" alt="The XLBL apparel collection" style="object-position:30% 40%"></div>
+      <div class="s" style="left:277px;top:252px;width:252px;height:168px;--r:-4deg"><img loading="lazy" src="../../../public/landing/original/row-welcome-kit.jpg" alt="The X-Team welcome kit"></div>
+    </div>
+  </article>
+
+  <article class="row flip" id="houses">
+    <div>
+      <span class="mono k2" data-r>Houses</span>
+      <h3 data-r><span class="ln"><span>Four Houses.</span></span><span class="ln"><span style="--d:90ms">One cup.</span></span></h3>
+      <p class="lead" data-r>Every X-Teamer joins a House for the year. Arena seasons, trivia nights and a lot of friendly trash talk decide who lifts the cup.</p>
+    </div>
+    <div class="houses">
+      <div class="house" data-r style="--d:0ms"><img src="../../../public/landing/original/house-chronos.png" alt="House Chronos"><span>Chronos</span></div>
+      <div class="house" data-r style="--d:70ms"><img src="../../../public/landing/original/house-forge.png" alt="House Forge"><span>Forge</span></div>
+      <div class="house" data-r style="--d:140ms"><img src="../../../public/landing/original/house-quantum.png" alt="House Quantum"><span>Quantum</span></div>
+      <div class="house" data-r style="--d:210ms"><img src="../../../public/landing/original/house-tachyon.png" alt="House Tachyon"><span>Tachyon</span></div>
+    </div>
+  </article>
+</div>
+
+<!-- phone only -->
+<div class="swipe" aria-label="What X-Team offers">
+  <div class="c"><img loading="lazy" src="../../../public/landing/original/row-arena.jpg" alt=""><div><b>Every day</b><small>Online events, competitions, talks, challenges.</small></div></div>
+  <a class="c" href="https://www.outpost.x-team.com/" target="_blank" rel="noopener"><img loading="lazy" src="../../../public/landing/original/row-xoutpost-santa-marta.jpg" alt=""><div><b>Meet up</b><small>The X-Summit, and X-Outposts: work and explore from a hackerhouse. Next: Patagonia.</small></div></a>
+  <div class="c"><img loading="lazy" src="../../../public/landing/original/row-wizards-huddle.jpg" alt=""><div><b>Wizards</b><small>Someone in your corner from week one.</small></div></div>
+  <a class="c" href="https://x-team.com/unleash" target="_blank" rel="noopener"><img loading="lazy" src="../../../public/landing/original/row-unleash-cliff-jump.jpg" alt="" style="object-position:30% 45%"><div><b>Unleash</b><small>Up to $2,500 a year for what energizes you.</small></div></a>
+  <div class="c"><img loading="lazy" src="../../../public/landing/original/row-apparel-xlbl.jpg" alt="" style="object-position:25% 40%"><div><b>Apparel</b><small>Gear you earn with X-Coins. Not swag.</small></div></div>
+</div>
+<div class="wrap houses-m"><span class="mono k2">Houses</span><h3>Four Houses. One cup.</h3><div class="g"><div><img src="../../../public/landing/original/house-chronos.png" alt="House Chronos"></div><div><img src="../../../public/landing/original/house-forge.png" alt="House Forge"></div><div><img src="../../../public/landing/original/house-quantum.png" alt="House Quantum"></div><div><img src="../../../public/landing/original/house-tachyon.png" alt="House Tachyon"></div></div></div>
+
+<section class="values" aria-labelledby="h-values">
+  <div class="wm3" aria-hidden="true" data-drift="values">KEEP MOVING FORWARD</div>
+  <div class="wrap">
+    <span class="mono" data-r>What we live by</span>
+    <h2 class="line" id="h-values" data-r>Online or in person, it’s the same crew.</h2>
+    <div class="vls">
+      <div class="vl" data-r style="--d:0ms"><img src="../../../public/landing/original/value-grateful-mind.png" alt=""><h4>Grateful mind</h4><p>Thank the people who helped you, out loud.</p></div>
+      <div class="vl" data-r style="--d:80ms"><img src="../../../public/landing/original/value-servant-heart.png" alt=""><h4>Servant heart</h4><p>Ask anything. Answer what you know.</p></div>
+      <div class="vl" data-r style="--d:160ms"><img src="../../../public/landing/original/value-keep-moving-forward.png" alt=""><h4>Keep moving forward</h4><p>Keep learning, keep showing up.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap end" aria-labelledby="h-end">
+  <span class="mono k2" data-r>Keep moving forward</span>
+  <h2 id="h-end" data-r><span class="ln"><span>Your next chapter</span></span><span class="ln"><span style="--d:90ms">starts <em>here.</em></span></span></h2>
+  <div class="doors">
+    <div class="door on" data-r style="--d:0ms"><h4>I’m an X-Teamer</h4><p>Sign in with your X-Team Google account. Everything else is inside: the feed, the Vault, your achievements, your people.</p><button class="go lt" data-signin type="button">Sign in <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    <div class="door" data-r style="--d:80ms"><h4>I want to join</h4><p>We’re always looking for great developers who want more than a job. See what’s open.</p><a class="go ghost" href="https://jobs.x-team.com/" target="_blank" rel="noopener">Open roles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <form class="door" data-r style="--d:160ms" id="candidate" novalidate>
+      <h4>I’m a candidate</h4><p>Your recruiter added your email? Type it here and we’ll send you a link to see X-Team from the inside before you start.</p>
+      <label for="cand-email" class="mono" style="font-size:10px;color:var(--color-hint)">Your email</label>
+      <div class="code"><input id="cand-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@email.com" maxlength="254" aria-describedby="cand-msg"><button class="go" id="go" type="submit" disabled>Send link</button></div>
+      <div class="msg" id="cand-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+  <footer>
+    <div class="foot2">
+      <div><img class="logo" src="../../../public/landing/original/brand-x-team-logo-white.png" alt="X-Team"><p>Keep moving forward.</p></div>
+      <div><span class="mono">Join X-Team</span><a href="https://x-team.com/careers">Why work with us</a><a href="https://jobs.x-team.com/" target="_blank" rel="noopener">Open roles</a></div>
+      <div><span class="mono">Explore</span><a href="https://x-team.com/magazine">Magazine</a><a href="https://x-team.com/kmf-podcast">Podcast</a><a href="https://x-team.com/newsroom">Newsroom</a><a href="https://www.outpost.x-team.com/">X-Outposts</a><a href="https://x-team.com/unleash">Unleash</a></div>
+      <div><span class="mono">Connect</span><a href="https://www.linkedin.com/company/x-team/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.youtube.com/@X-TeamEliteTechTalent" target="_blank" rel="noopener">YouTube</a><a href="https://www.instagram.com/xteam_community/" target="_blank" rel="noopener">Instagram</a></div>
+    </div>
+    <div class="foot"><span>2026 © All rights reserved. X-Team International Pty Ltd.</span><a href="https://x-team.com/privacy-policy">Privacy Policy</a></div>
+  </footer>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="refbar" aria-label="Reference controls (not part of the page)">
+  <button type="button" id="theme">Light mode</button>
+  <button type="button" id="replay">Replay entrance</button>
+</div>
+
+<script>
+(() => {
+  const doc = document.documentElement, body = document.body;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  doc.classList.add('js');
+
+  /* Theme (reference control) */
+  const themeBtn = document.getElementById('theme');
+  themeBtn.onclick = () => {
+    const light = doc.dataset.theme !== 'light';
+    doc.dataset.theme = light ? 'light' : 'dark';
+    themeBtn.textContent = light ? 'Dark mode' : 'Light mode';
+  };
+
+  /* Hero entrance */
+  const play = () => {
+    body.classList.remove('ready', 'settled');
+    void body.offsetWidth;
+    requestAnimationFrame(() => body.classList.add('ready'));
+    setTimeout(() => body.classList.add('settled'), reduce ? 0 : 1500);
+  };
+  document.getElementById('replay').onclick = () => { scrollTo({ top: 0, behavior: 'instant' }); play(); };
+  addEventListener('load', play);
+
+  /* Scroll reveals: once, at 15% visible */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.15 });
+  document.querySelectorAll('[data-r]').forEach(el => io.observe(el));
+
+  /* Hero depth: pointer tilt + parallax, one rAF loop that sleeps off-screen */
+  const hero = document.querySelector('.hero'), tilt = document.getElementById('tilt');
+  const cards = [...document.querySelectorAll('.fc')];
+  let tx = 0, ty = 0, cx = 0, cy = 0, heroOn = true, running = false;
+  const loop = () => {
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    const sy = scrollY;
+    if (body.classList.contains('settled')) {
+      tilt.style.transform = `rotateY(${cx * 4}deg) rotateX(${-cy * 3}deg)`;
+      cards.forEach(c => {
+        const z = parseFloat(c.style.getPropertyValue('--z'));
+        const k = z / 56;
+        const par = sy * (z === 56 ? -0.4 : z === 42 ? -0.25 : -0.15);
+        c.style.setProperty('--px', (cx * 10 * k).toFixed(2) + 'px');
+        c.style.setProperty('--py', (cy * 10 * k + par).toFixed(2) + 'px');
+        c.querySelector('.shine').style.setProperty('--sx', (50 + cx * 40) + '%');
+        c.querySelector('.shine').style.setProperty('--sy', (30 + cy * 40) + '%');
+      });
+    }
+    driftWatermarks();
+    if (heroOn || Math.abs(tx - cx) > 0.001) requestAnimationFrame(loop); else running = false;
+  };
+  const kick = () => { if (!running && !reduce) { running = true; requestAnimationFrame(loop); } };
+  if (fine && !reduce) {
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5; kick();
+    });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+  }
+  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; if (heroOn) kick(); }).observe(hero);
+
+  /* Watermarks drift +6% to -6% while their band is on screen */
+  const wms = [...document.querySelectorAll('[data-drift]')];
+  function driftWatermarks() {
+    if (reduce) return;
+    const vh = innerHeight;
+    wms.forEach(w => {
+      const r = w.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = (vh - r.top) / (vh + r.height);
+      w.style.transform = `translateX(${(6 - p * 12).toFixed(2)}%)`;
+    });
+  }
+
+  /* Word band: 60px/s, 2x while scrolling */
+  const track = document.getElementById('track');
+  let bandAnim, lastY = scrollY, navHidden = false, slowT;
+  requestAnimationFrame(() => {
+    bandAnim = track.getAnimations()[0];
+    if (bandAnim) bandAnim.effect.updateTiming({ duration: (track.scrollWidth / 2) / 60 * 1000 });
+  });
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => {
+    const y = scrollY, down = y > lastY;
+    if (bandAnim && !reduce) { bandAnim.playbackRate = 2; clearTimeout(slowT); slowT = setTimeout(() => bandAnim.playbackRate = 1, 180); }
+    const past = y > hero.offsetHeight - 80;
+    nav.classList.toggle('past', past);
+    const hide = past && down && y - lastY > 4;
+    if (hide !== navHidden && Math.abs(y - lastY) > 4) { navHidden = hide; nav.classList.toggle('hide', hide); }
+    lastY = y; kick();
+  }, { passive: true });
+
+  const bandKey = document.getElementById('bandkey'), bandEl = bandKey.parentElement;
+  bandKey.onclick = () => { const p = bandEl.classList.toggle('paused'); bandKey.setAttribute('aria-pressed', p); bandKey.setAttribute('aria-label', p ? 'Play moving text' : 'Pause moving text'); bandKey.innerHTML = p ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'; };
+
+  /* Sign in (prototype behavior) */
+  const toast = document.getElementById('toast');
+  const say = t => { toast.textContent = t; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 2600); };
+  document.querySelectorAll('[data-signin]').forEach(b => b.addEventListener('click', () => {
+    const label = b.innerHTML; b.classList.add('busy'); b.innerHTML = '<span class="spin"></span>Signing in…';
+    setTimeout(() => { b.classList.remove('busy'); b.innerHTML = label; say('Reference only: this opens Google sign-in, then /welcome or /feed.'); }, 1200);
+  }));
+
+  /* Candidate email link: one neutral message for every valid email, so nobody can check who is a candidate.
+     Demo: any valid email shows the sent state. Switch the browser offline to see the offline message. */
+  const input = document.getElementById('cand-email'), go = document.getElementById('go'), msg = document.getElementById('cand-msg');
+  let sends = [], wait = null;
+  const setMsg = (t, kind, shake) => {
+    msg.className = 'msg' + (kind === 'sent' ? ' sent' : ''); msg.innerHTML = t;
+    input.classList.toggle('err', kind === 'err');
+    input.setAttribute('aria-invalid', kind === 'err' ? 'true' : 'false');
+    if (shake && !reduce) { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); }
+  };
+  input.addEventListener('input', () => { if (!wait) go.disabled = !input.value.trim(); if (input.classList.contains('err')) setMsg(''); });
+  document.getElementById('candidate').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim().toLowerCase(); input.value = v;
+    sends = sends.filter(t => Date.now() - t < 600000);
+    if (sends.length >= 5) { setMsg('Too many tries. Try again in 10 minutes.', 'err'); return; }
+    if (!navigator.onLine) { setMsg('You’re offline. Check your connection and try again.', 'err'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { setMsg('That doesn’t look like an email. Check for typos.', 'err', true); return; }
+    sends.push(Date.now());
+    go.classList.add('busy'); go.innerHTML = '<span class="spin"></span>'; input.readOnly = true; go.disabled = true;
+    setTimeout(() => {
+      go.classList.remove('busy'); input.readOnly = false;
+      go.classList.add('ok'); go.textContent = '✓ Sent';
+      setMsg('<b>Check your inbox.</b> If your recruiter added this email, a sign-in link is on its way. It works for 24 hours. Nothing there? Check spam, or ask your recruiter which email they used.', 'sent');
+      say('Reference only: this asks the server to email a sign-in link. The link opens /candidate.');
+      let n = 30;
+      wait = setInterval(() => {
+        n -= 1;
+        if (n <= 0) { clearInterval(wait); wait = null; go.classList.remove('ok'); go.textContent = 'Send again'; go.disabled = !input.value.trim(); }
+        else if (n < 27) { go.classList.remove('ok'); go.textContent = 'Send again · ' + n; }
+      }, 1000);
+    }, 700);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board FR-Trophies-Phone (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Achievements, phone</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B997FF}a:hover{color:#D7C4FF}
+button{font-family:inherit;cursor:default;border:0}
+.an{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mono{font-family:"Space Mono",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#AEAEB8}
+.dk{background:#0B0B0C;color:#F3F3F5}
+.card{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.soft{background:#26262B}
+.mut{color:#AEAEB8}.hint{color:#91919D}.pu{color:#B997FF}.gold{color:#F5C542}.ok{color:#7ADDAD}.bad{color:#FF9D93}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.btn.pri{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.btn.neu{background:#EDEDF0;color:#101012;box-shadow:0 3px 0 #8E8E96}
+.btn.gh{background:#26262B;color:#F3F3F5;box-shadow:inset 0 0 0 1.5px #414147}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn.lg{height:54px;padding:0 26px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:#26262B;color:#F3F3F5;font:700 12.5px Inter,sans-serif}
+.chip.on{background:#EDEDF0;color:#101012}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;background:#26262B;color:#F3F3F5}
+.tag.pu{background:#2A1D47;color:#CDB6FF}.tag.gold{background:#292417;color:#F5C542}.tag.ok{background:#10291E;color:#7ADDAD}.tag.bad{background:#3A1A18;color:#FF9D93}
+.av{border-radius:11px;overflow:hidden;flex:none;display:block;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.cap{font:600 13px Inter,sans-serif;color:#3A3A40;text-align:center;margin:12px 0 0;line-height:1.35}
+.cap b{color:#0B0B0C}
+.ikey{width:52px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;justify-content:center;flex:none}
+.ikey img{width:26px;height:26px;margin:-3px;display:block}
+.ikey .cbk{width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #1E1E22;margin-left:-6px}
+.ikey.d{height:38px;border-radius:11px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#0B0B0C;color:#F3F3F5;box-shadow:0 0 0 8px #0B0B0C,0 0 0 9.5px #3A3A40,0 30px 60px -30px rgba(0,0,0,.6);flex:none}
+.ph.tall{height:auto;min-height:844px}
+.tb{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0B0B0C;position:relative;z-index:3}
+.tb .me{width:36px;height:36px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0B0B0C,0 0 0 3.5px #F3F3F5;flex:none}
+.tb .me img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{display:flex;align-items:center;gap:6px;font:400 21px/1 Anton,sans-serif;letter-spacing:.05em}
+.brand img{width:22px;height:22px;display:block}
+.items{height:32px;border-radius:16px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;font:800 12.5px Inter,sans-serif}
+.items img{width:22px;height:22px;display:block}
+.key{width:36px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center;color:#F3F3F5;flex:none}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0B0B0C;display:flex;gap:8px;padding:8px 12px 20px;z-index:4;box-shadow:0 -1px 0 #26262B}
+.nav b{flex:1;height:50px;border-radius:14px;background:#1A1A1E;display:grid;place-items:center;color:#91919D;position:relative}
+.nav b.on{background:#FFFFFF;color:#0B0B0C}
+.nav i{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:#6D24E5;color:#fff;font:800 10px/18px Inter,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.fab{position:absolute;right:16px;bottom:96px;width:56px;height:56px;border-radius:28px;background:#6D24E5;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #3A1080,0 14px 28px -10px rgba(109,36,229,.7);z-index:5}
+.scr{position:absolute;left:0;right:0;top:58px;bottom:78px;overflow:hidden}
+.scr.full{top:0;bottom:0}
+.shd{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#171719;border-radius:24px 24px 0 0;z-index:7;padding:8px 18px 26px;box-shadow:0 -1.5px 0 #34343A}
+.grab{width:40px;height:5px;border-radius:3px;background:#414147;margin:2px auto 12px}
+.post{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px;margin:10px 12px 0}
+.tp{position:absolute;inset:0;overflow:hidden;padding:10px 16px 0}
+.th{display:flex;align-items:center;gap:10px}
+.th .bkk{width:36px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center}
+.sumr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sumr div{border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px}
+.sumr b{display:block;font:400 26px/1 Anton,sans-serif}
+.sumr small{display:block;font:600 11.5px Inter,sans-serif;color:#AEAEB8;margin-top:4px}
+.ann{margin-top:16px;border-radius:22px;background:#111113;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px}
+.ann .row .an{font-size:24px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pc img{width:100%;border-radius:7px;display:block;box-shadow:0 8px 16px -8px rgba(0,0,0,.9)}
+.pc.lk img{filter:grayscale(1) brightness(.32) contrast(1.1)}
+.pc span{font:700 10.5px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#AEAEB8}
+.pc.new span{color:#F5C542}
+.pc.lk span{color:#5C5C66}
+.nextb{display:flex;align-items:center;gap:10px;margin-top:12px;border-radius:12px;background:#292417;padding:10px 12px;color:#F5C542;font:700 12.5px Inter,sans-serif}
+.nextb .bar{flex:1;height:6px;border-radius:3px;background:#3D341C;overflow:hidden}
+.nextb .bar i{display:block;height:100%;width:73%;background:#F5C542}
+.big{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.big img{width:210px;border-radius:12px;box-shadow:0 30px 50px -20px rgba(245,197,66,.45),0 0 0 1.5px #3D341C}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.facts div{border-radius:14px;background:#26262B;padding:10px 12px}
+.facts b{display:block;font:800 14px Inter,sans-serif}
+.facts small{display:block;font:600 11.5px Inter,sans-serif;color:#91919D;margin-top:3px}
+.cel{position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 50% 38%,#3A2A0C 0%,#120E06 45%,#050506 80%);display:flex;flex-direction:column;align-items:center;padding:70px 26px 30px;text-align:center}
+.cel img.p{width:230px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 30px 60px -20px rgba(245,197,66,.6),0 0 0 2px #F5C542}
+.cel .ray{position:absolute;left:50%;top:250px;width:620px;height:620px;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(245,197,66,.09) 0 8deg,rgba(245,197,66,0) 8deg 20deg);border-radius:50%}
+.cel h1{font:400 58px/.9 Anton,sans-serif;text-transform:uppercase;margin:28px 0 0;position:relative}
+.cel p{font:500 15px/1.5 Inter,sans-serif;color:#E6D9B0;margin:12px 0 0;position:relative}
+.conf{position:absolute;width:8px;height:14px;border-radius:2px}
+.pg5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.pg5 .pc img{border-radius:4px}
+.pg5 .pc span{font-size:9px;letter-spacing:.04em}
+.opr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.op{border-radius:16px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.op img{width:100%;height:auto;border-radius:5px;display:block}
+.op.lk img{filter:grayscale(1) brightness(.4)}
+.op b{font:400 17px/1 Anton,sans-serif;text-transform:uppercase}
+.op small{font:700 9.5px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#91919D}
+.op.on{box-shadow:inset 0 0 0 2px #C98A4B}
+.sub3{display:flex;align-items:center;gap:8px;margin-top:14px}
+.sub3 .an{font-size:20px}
+.seg2{display:flex;gap:4px;padding:4px;border-radius:12px;background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #414147;margin-top:6px}
+.seg2 b{flex:1;height:36px;border-radius:9px;display:grid;place-items:center;font:700 13px Inter,sans-serif;color:#AEAEB8}
+.seg2 b.on{background:#EDEDF0;color:#101012}
+.arts{display:flex;gap:8px;margin-top:6px}
+.arts img,.arts span{width:70px;height:70px;border-radius:12px;object-fit:cover;flex:none;image-rendering:pixelated}
+.arts img.on{box-shadow:0 0 0 3px #B997FF}
+.arts span{display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px #414147;color:#AEAEB8}
+.fi{height:46px;border-radius:12px;background:#0B0B0C;box-shadow:inset 0 0 0 1.5px #414147;display:flex;align-items:center;gap:8px;padding:0 14px;color:#F3F3F5;font:500 14.5px Inter,sans-serif;margin-top:6px}
+.lbl{display:block;font:700 12.5px Inter,sans-serif;color:#AEAEB8;margin-top:14px}
+.gv{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #26262B}
+.gv img{width:40px;height:40px;border-radius:11px;object-fit:cover}
+.gv b{display:block;font:700 14px Inter,sans-serif}
+.gv small{display:block;font:500 12px Inter,sans-serif;color:#91919D;margin-top:2px}
+.cb{width:26px;height:26px;border-radius:8px;margin-left:auto;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #414147;color:#fff;flex:none}
+.cb.on{background:#6D24E5;box-shadow:none}
+.tro{display:flex;align-items:center;gap:12px;border-radius:14px;background:#111113;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px;margin-top:12px}
+.tro img{width:52px;height:52px;border-radius:12px;object-fit:cover;image-rendering:pixelated}
+.tro b{display:block;font:800 15px Inter,sans-serif}
+
+</style>
+<div style="background:#EDEDEA;padding:40px;display:flex;gap:36px;align-items:flex-start;width:max-content"><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="scr"><div class="tp">
+<div class="th"><span class="bkk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="an" style="font-size:34px">Achievements</span><span class="sp"></span><span class="mut" style="font:700 12.5px Inter,sans-serif">9 of 24</span></div>
+<div class="ann" style="margin-top:12px"><div class="row"><span class="an">Pins</span><span class="sp"></span><span class="tag gold">Series 01</span></div>
+<div class="sub3" style="margin-top:8px"><span class="an">Anniversary</span><span class="hint" style="font:600 11.5px Inter,sans-serif">One for every year as a member</span></div>
+<div class="pg5"><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-1.png" alt="Year 1 anniversary pin"><span>Year 1</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-2.png" alt="Year 2 anniversary pin"><span>Year 2</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-3.png" alt="Year 3 anniversary pin"><span>Year 3</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-4.png" alt="Year 4 anniversary pin"><span>Year 4</span></div><div class="pc new"><img src="../../../public/full-release/original/pin-anniversary-year-5.png" alt="Year 5 anniversary pin"><span>Year 5</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-6.png" alt="Year 6 anniversary pin"><span>Year 6</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-7.png" alt="Year 7 anniversary pin"><span>Year 7</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-8.png" alt="Year 8 anniversary pin"><span>Year 8</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-9.png" alt="Year 9 anniversary pin"><span>Year 9</span></div></div>
+<div class="nextb" style="margin-top:10px">Year 6 in 97 days<div class="bar"><i></i></div>Mar 15</div>
+<div class="sub3"><span class="an">Outposts</span><span class="hint" style="font:600 11.5px Inter,sans-serif">5 Outposts so far · 3 more for Silver</span></div>
+<div class="opr"><div class="op on"><img src="../../../public/full-release/original/pin-outpost-bronze.png" alt="Bronze Outpost pin"><b>Bronze</b><small>3 Outposts</small></div><div class="op lk"><img src="../../../public/full-release/original/pin-outpost-silver.png" alt="Silver Outpost pin"><b>Silver</b><small>8 Outposts</small></div><div class="op lk"><img src="../../../public/full-release/original/pin-outpost-gold.png" alt="Gold Outpost pin"><b>Gold</b><small>12 Outposts</small></div></div>
+</div>
+<div class="sub3" style="margin-top:16px"><span class="an" style="font-size:24px">Was there and results</span></div>
+<div class="tro" style="margin-top:8px"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div><span class="tag gold">Was there</span><b style="margin-top:5px">Lisbon Outpost 2026</b></div></div>
+</div></div><div class="nav"><b aria-label="Feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></b><b class="on" aria-label="Hub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"/></svg></b><b aria-label="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></b></div></div><p class="cap"><b>Achievements, top.</b> All pins in one section: anniversary pins (one per year as a member) and Outpost pins (Bronze 3, Silver 8, Gold 12). Shown in their packaging. Earned in colour, the rest dark. Was there and results, then Values, follow below.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="scr"></div><div class="shd"></div>
+<div class="sheet" style="top:70px"><div class="grab"></div><div class="row"><span class="tag gold">Anniversary pin · Series 01</span><span class="sp"></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+<div class="big" style="margin-top:12px"><img src="../../../public/full-release/original/pin-anniversary-year-5.png" alt="Year 5 anniversary pin"></div>
+<div class="an" style="font-size:40px;text-align:center;margin-top:14px">Five years</div>
+<p class="mut" style="font:500 14px/1.45 Inter,sans-serif;text-align:center;margin:6px 0 0">Celebrates five years as a member of the community.</p>
+<div class="facts"><div><b>Mar 15, 2026</b><small>You got it</small></div><div><b>41 members</b><small>have it</small></div><div><b>Year 6</b><small>Mar 15, 2027</small></div><div><b>Shown</b><small>on your Story</small></div></div>
+<div class="row" style="margin-top:14px;gap:8px"><button class="btn pri" style="flex:1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>Share to the feed</button><button class="btn gh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Pin it</button></div>
+
+</div></div><p class="cap"><b>Tap a pin.</b> The pin big, when you got it, who else has it and when the next one comes. Share posts the celebration to the feed.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="cel"><div class="ray"></div><i class="conf" style="left:40px;top:90px;background:#F5C542;transform:rotate(20deg)"></i><i class="conf" style="left:300px;top:70px;background:#6D24E5;transform:rotate(-30deg)"></i><i class="conf" style="left:80px;top:330px;background:#FF9D93;transform:rotate(50deg)"></i><i class="conf" style="left:330px;top:300px;background:#7ADDAD;transform:rotate(-10deg)"></i><i class="conf" style="left:180px;top:40px;background:#F3F3F5;transform:rotate(70deg)"></i><i class="conf" style="left:20px;top:210px;background:#B997FF;transform:rotate(15deg)"></i><i class="conf" style="left:350px;top:200px;background:#F5C542;transform:rotate(-45deg)"></i><i class="conf" style="left:260px;top:380px;background:#F3F3F5;transform:rotate(30deg)"></i>
+<img class="p" src="../../../public/full-release/original/pin-anniversary-year-5.png" alt="Year 5 anniversary pin" style="position:relative">
+<h1>Five years,<br>Lucía.</h1>
+<p>You’ve been a member since March 15, 2021. Thanks for every one of these years. Keep moving forward.</p>
+<div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:auto;position:relative"><button class="btn pri lg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 9l5-5 5 5"/><path d="M5 14v5h14v-5"/></svg>Share it with everyone</button><button class="btn gh">Just keep it</button></div>
+</div></div><p class="cap"><b>Anniversary day.</b> The first time you open NXTU on the day, the pin lands full screen once. Sharing posts “Lucía celebrates 5 years as a member” with Say congrats.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-ana-silva.png" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="scr"></div><div class="shd"></div>
+<div class="sheet" style="top:70px"><div class="grab"></div><div class="row"><span class="an" style="font-size:28px">New achievement</span><span class="sp"></span><span class="pu" style="font:800 14px Inter,sans-serif">Save</span></div>
+<span class="lbl">How people get it</span><div class="seg2"><b>Automatically</b><b class="on">Admins give it</b></div>
+<span class="lbl">Picture</span><div class="arts"><img class="on" src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><img src="../../../public/full-release/original/pin-xsummit-2026.png" alt=""><img src="../../../public/full-release/original/event-xoutpost-2027-banner.jpg" alt=""><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></div>
+<span class="lbl">Name</span><div class="fi">Lisbon Outpost 2026</div>
+<span class="lbl">Shown under</span><div class="fi">Was there and results<span class="sp"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+<p class="hint" style="font:500 12.5px/1.45 Inter,sans-serif;margin:12px 0 0">For things NXTU can’t see: in-person events, Outposts, a Summit, competition results. You pick who gets it. Only admins can give these. Outpost pins count the Outposts given here.</p>
+<p class="hint" style="font:500 12.5px/1.45 Inter,sans-serif;margin:8px 0 0">Anniversary pins celebrate membership and are automatic. Newcomers count from the day they join NXTU; people who were members before NXTU count from their original join date.</p>
+</div></div><p class="cap"><b>Admins: a new achievement.</b> Automatically (pick what NXTU counts and how many) or given by hand, for things NXTU can’t see, including competition results. From + New achievement on the Achievements page.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-ana-silva.png" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="scr"><div class="tp">
+<div class="th"><span class="bkk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="an" style="font-size:32px">Give it</span></div>
+<div class="tro"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div><span class="tag gold">Was there</span><b style="margin-top:5px">Lisbon Outpost 2026</b></div></div>
+<span class="lbl">Start from an event</span><div class="fi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Lisbon Outpost · Oct 18<span class="sp"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+<p class="mut" style="font:500 12.5px/1.4 Inter,sans-serif;margin:10px 0 2px">22 said I’m in. Untick anyone who didn’t make it.</p>
+<div class="fi" style="color:#5C5C66"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Add someone by name</div>
+<div class="gv"><img src="../../../public/full-release/original/persona-rafa-alves.png" alt=""><div><b>Rafa Alves</b><small>Said I’m in</small></div><span class="cb on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gv"><img src="../../../public/full-release/original/persona-nadia-khan.png" alt=""><div><b>Nadia Khan</b><small>Said I’m in</small></div><span class="cb on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gv"><img src="../../../public/full-release/original/persona-teo-benitez.png" alt=""><div><b>Teo Benítez</b><small>Said I’m in</small></div><span class="cb"></span></div><div class="gv"><img src="../../../public/full-release/original/persona-kwame-owusu.png" alt=""><div><b>Kwame Mensah</b><small>Added by hand</small></div><span class="cb on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+</div></div><div class="nav" style="height:92px;padding:12px 16px 26px"><button class="btn pri lg" style="width:100%">Give to 22</button></div></div><p class="cap"><b>Admins: give it.</b> From the achievement’s ⋮ › Give it. Start from the event’s I’m in list, untick no-shows, add anyone else by name. It lands in their Inbox and on their Story.</p></div></div>
+</body>
+</html>

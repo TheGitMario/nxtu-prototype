@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board FR-Trophies-Desktop (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Achievements, desktop</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B997FF}a:hover{color:#D7C4FF}
+button{font-family:inherit;cursor:default;border:0}
+.an{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mono{font-family:"Space Mono",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#AEAEB8}
+.dk{background:#0B0B0C;color:#F3F3F5}
+.card{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.soft{background:#26262B}
+.mut{color:#AEAEB8}.hint{color:#91919D}.pu{color:#B997FF}.gold{color:#F5C542}.ok{color:#7ADDAD}.bad{color:#FF9D93}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.btn.pri{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.btn.neu{background:#EDEDF0;color:#101012;box-shadow:0 3px 0 #8E8E96}
+.btn.gh{background:#26262B;color:#F3F3F5;box-shadow:inset 0 0 0 1.5px #414147}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn.lg{height:54px;padding:0 26px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:#26262B;color:#F3F3F5;font:700 12.5px Inter,sans-serif}
+.chip.on{background:#EDEDF0;color:#101012}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;background:#26262B;color:#F3F3F5}
+.tag.pu{background:#2A1D47;color:#CDB6FF}.tag.gold{background:#292417;color:#F5C542}.tag.ok{background:#10291E;color:#7ADDAD}.tag.bad{background:#3A1A18;color:#FF9D93}
+.av{border-radius:11px;overflow:hidden;flex:none;display:block;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.cap{font:600 13px Inter,sans-serif;color:#3A3A40;text-align:center;margin:12px 0 0;line-height:1.35}
+.cap b{color:#0B0B0C}
+.ikey{width:52px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;justify-content:center;flex:none}
+.ikey img{width:26px;height:26px;margin:-3px;display:block}
+.ikey .cbk{width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #1E1E22;margin-left:-6px}
+.ikey.d{height:38px;border-radius:11px}
+.dsk{width:100%;min-height:100%;background:#0B0B0C;color:#F3F3F5}
+.hdr{height:68px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:1px solid #26262B;background:#0B0B0C}
+.hdr .brand{font-size:24px}
+.hdr .brand img{width:26px;height:26px}
+.sbox{flex:1;max-width:520px;margin:0 auto;height:42px;border-radius:21px;background:#1A1A1E;box-shadow:inset 0 0 0 1.5px #2C2C31;display:flex;align-items:center;gap:10px;padding:0 16px;color:#91919D;font:500 14px Inter,sans-serif}
+.hdr .me{width:38px;height:38px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 2px #0B0B0C,0 0 0 3.5px #F3F3F5}
+.hdr .me img{width:100%;height:100%;object-fit:cover;display:block}
+.lay{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;padding:22px 28px 60px;max-width:1440px;margin:0 auto}
+.side{display:flex;flex-direction:column;gap:2px}
+.side .ni{height:42px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 12px;font:700 15px Inter,sans-serif;color:#D6D6DC}
+.side .ni.on{background:#EDEDF0;color:#101012}
+.side .k{margin:16px 12px 6px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#0B0B0C;color:#F3F3F5;box-shadow:0 0 0 8px #0B0B0C,0 0 0 9.5px #3A3A40,0 30px 60px -30px rgba(0,0,0,.6);flex:none}
+.ph.tall{height:auto;min-height:844px}
+.tp{position:absolute;inset:0;overflow:hidden;padding:10px 16px 0}
+.th{display:flex;align-items:center;gap:10px}
+.th .bkk{width:36px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center}
+.sumr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sumr div{border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px}
+.sumr b{display:block;font:400 26px/1 Anton,sans-serif}
+.sumr small{display:block;font:600 11.5px Inter,sans-serif;color:#AEAEB8;margin-top:4px}
+.ann{margin-top:16px;border-radius:22px;background:#111113;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px}
+.ann .row .an{font-size:24px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:5px}
+.pc img{width:100%;border-radius:7px;display:block;box-shadow:0 8px 16px -8px rgba(0,0,0,.9)}
+.pc.lk img{filter:grayscale(1) brightness(.32) contrast(1.1)}
+.pc span{font:700 10.5px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#AEAEB8}
+.pc.new span{color:#F5C542}
+.pc.lk span{color:#5C5C66}
+.nextb{display:flex;align-items:center;gap:10px;margin-top:12px;border-radius:12px;background:#292417;padding:10px 12px;color:#F5C542;font:700 12.5px Inter,sans-serif}
+.nextb .bar{flex:1;height:6px;border-radius:3px;background:#3D341C;overflow:hidden}
+.nextb .bar i{display:block;height:100%;width:73%;background:#F5C542}
+.big{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.big img{width:210px;border-radius:12px;box-shadow:0 30px 50px -20px rgba(245,197,66,.45),0 0 0 1.5px #3D341C}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.facts div{border-radius:14px;background:#26262B;padding:10px 12px}
+.facts b{display:block;font:800 14px Inter,sans-serif}
+.facts small{display:block;font:600 11.5px Inter,sans-serif;color:#91919D;margin-top:3px}
+.cel{position:absolute;inset:0;z-index:8;background:radial-gradient(circle at 50% 38%,#3A2A0C 0%,#120E06 45%,#050506 80%);display:flex;flex-direction:column;align-items:center;padding:70px 26px 30px;text-align:center}
+.cel img.p{width:230px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 30px 60px -20px rgba(245,197,66,.6),0 0 0 2px #F5C542}
+.cel .ray{position:absolute;left:50%;top:250px;width:620px;height:620px;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(245,197,66,.09) 0 8deg,rgba(245,197,66,0) 8deg 20deg);border-radius:50%}
+.cel h1{font:400 58px/.9 Anton,sans-serif;text-transform:uppercase;margin:28px 0 0;position:relative}
+.cel p{font:500 15px/1.5 Inter,sans-serif;color:#E6D9B0;margin:12px 0 0;position:relative}
+.conf{position:absolute;width:8px;height:14px;border-radius:2px}
+.pg5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.pg5 .pc img{border-radius:4px}
+.pg5 .pc span{font-size:9px;letter-spacing:.04em}
+.opr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.op{border-radius:16px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.op img{width:100%;height:auto;border-radius:5px;display:block}
+.op.lk img{filter:grayscale(1) brightness(.4)}
+.op b{font:400 17px/1 Anton,sans-serif;text-transform:uppercase}
+.op small{font:700 9.5px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#91919D}
+.op.on{box-shadow:inset 0 0 0 2px #C98A4B}
+.sub3{display:flex;align-items:center;gap:8px;margin-top:14px}
+.sub3 .an{font-size:20px}
+.tm{max-width:1120px}
+.pins-row{display:grid;grid-template-columns:repeat(9,1fr);gap:12px;margin-top:12px}
+.pins-row .pc img{border-radius:7px}
+.dpins{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-top:18px}
+.dpins .op img{width:118px}
+.dpins .op b{font-size:22px}
+.dpins .op small{font-size:10.5px}
+.sumc{border-radius:16px;background:#FFFFFF;display:grid;place-items:center;height:150px}
+.sumc img{max-width:80%;max-height:130px;object-fit:contain}
+.wt{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.wc{border-radius:18px;overflow:hidden;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;position:relative}
+.wc img{width:100%;height:150px;object-fit:cover;display:block;image-rendering:pixelated}
+.wc.no img{filter:grayscale(.85) brightness(.55)}
+.wc div{padding:12px 14px}
+.wc b{display:block;font:800 15px Inter,sans-serif;margin-top:6px}
+.wc small{display:block;font:500 12.5px Inter,sans-serif;color:#AEAEB8;margin-top:3px}
+.vcols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.vc{border-radius:20px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:16px}
+.vh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.vh img{width:26px;height:26px;image-rendering:pixelated}
+.vh .an{font-size:22px}
+.tr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #26262B}
+.tr img{width:46px;height:46px;flex:none}
+.tr.lk img{filter:grayscale(1) brightness(.45)}
+.tr b{display:block;font:700 14px Inter,sans-serif}
+.tr small{display:block;font:500 12px Inter,sans-serif;color:#91919D;margin-top:2px}
+.pb2{height:5px;border-radius:3px;background:#2C2C31;margin-top:6px;overflow:hidden}
+.pb2 i{display:block;height:100%;background:#B997FF}
+.items{height:34px;border-radius:17px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;gap:6px;padding:0 12px 0 5px;font:800 13px Inter,sans-serif}.items img{width:24px;height:24px;display:block}.key{width:38px;height:38px;border-radius:11px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center;color:#F3F3F5;flex:none}.brand{display:flex;align-items:center;gap:6px;font:400 24px/1 Anton,sans-serif;letter-spacing:.05em}.brand img{width:26px;height:26px;display:block}
+</style>
+<main class="dk" style="min-height:1600px">
+<header class="hdr"><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><div class="sbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search people, posts, pages</div><span class="ikey d" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></span><span class="me"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt=""></span></header>
+<div class="lay"><nav class="side"><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l4 6-4 6M11 6l4 6-4 6M17 6l4 6-4 6"/></svg>Feed</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>Spaces</span><span class="k">Community</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>People</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14c2.5 0 4.3 1.3 5 4"/></svg>Groups</span><span class="ni on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>Achievements</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><path d="M18 8v6M15 11h6"/></svg>Refer someone</span></nav><section class="tm">
+<div class="row"><span class="an" style="font-size:56px">Achievements</span><span class="sp"></span><span class="mut" style="font:600 14px Inter,sans-serif">24 in all · you have 9</span></div>
+<div class="ann" style="margin-top:20px;padding:22px"><div class="row"><span class="an" style="font-size:34px">Pins</span><span class="tag gold">Series 01</span></div>
+<div class="row" style="margin-top:16px"><span class="an" style="font-size:24px">Anniversary</span><span class="mut" style="font:500 14px Inter,sans-serif">One for every year as a member, on the day you joined</span><span class="sp"></span><div class="nextb" style="margin:0;width:320px">Year 6 in 97 days<div class="bar"><i></i></div>Mar 15</div></div>
+<div class="pins-row"><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-1.png" alt="Year 1 anniversary pin"><span>Year 1 · Mar 2022</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-2.png" alt="Year 2 anniversary pin"><span>Year 2 · Mar 2023</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-3.png" alt="Year 3 anniversary pin"><span>Year 3 · Mar 2024</span></div><div class="pc"><img src="../../../public/full-release/original/pin-anniversary-year-4.png" alt="Year 4 anniversary pin"><span>Year 4 · Mar 2025</span></div><div class="pc new"><img src="../../../public/full-release/original/pin-anniversary-year-5.png" alt="Year 5 anniversary pin"><span>Year 5 · Mar 2026</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-6.png" alt="Year 6 anniversary pin"><span>Year 6 · Mar 2027</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-7.png" alt="Year 7 anniversary pin"><span>Year 7 · Mar 2028</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-8.png" alt="Year 8 anniversary pin"><span>Year 8 · Mar 2029</span></div><div class="pc lk"><img src="../../../public/full-release/original/pin-anniversary-year-9.png" alt="Year 9 anniversary pin"><span>Year 9 · Mar 2030</span></div></div>
+<div class="dpins"><div><div class="row"><span class="an" style="font-size:24px">Outposts</span><span class="mut" style="font:500 14px Inter,sans-serif">5 so far · 3 more for Silver</span></div><div class="opr" style="margin-top:12px"><div class="op on"><img src="../../../public/full-release/original/pin-outpost-bronze.png" alt="Bronze Outpost pin"><b>Bronze</b><small>3 Outposts</small></div><div class="op lk"><img src="../../../public/full-release/original/pin-outpost-silver.png" alt="Silver Outpost pin"><b>Silver</b><small>8 Outposts</small></div><div class="op lk"><img src="../../../public/full-release/original/pin-outpost-gold.png" alt="Gold Outpost pin"><b>Gold</b><small>12 Outposts</small></div></div></div>
+<div><div class="row"><span class="an" style="font-size:24px">X-Summit</span><span class="mut" style="font:500 14px Inter,sans-serif">Given by admins</span></div><div class="opr" style="grid-template-columns:1fr 1fr;margin-top:12px"><div class="op on" style="box-shadow:inset 0 0 0 2px #F5C542"><div class="sumc" style="width:100%"><img src="../../../public/full-release/original/pin-xsummit-2026.png" alt="X-Summit 2026 pin"></div><b>2026</b><small>Yours</small></div><div class="op lk"><div class="sumc" style="width:100%;opacity:.35"><img src="../../../public/full-release/original/pin-xsummit-2022.png" alt="X-Summit 2022 pin"></div><b>2022</b><small>Before your time</small></div></div></div></div>
+</div>
+<div class="row" style="margin-top:34px"><span class="an" style="font-size:30px">Was there and results</span><span class="mut" style="font:500 14px Inter,sans-serif">Given by admins for things NXTU can’t see</span></div>
+<div class="wt"><div class="wc no"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div><span class="tag gold">Was there</span><b>Lisbon Outpost 2026</b><small>22 have it · not yet yours</small></div></div><div class="wc"><img src="../../../public/landing/original/row-arena.jpg" alt=""><div><span class="tag pu">Result</span><b>Arena S12 · second place</b><small>Given by Ana with House Quantum</small></div></div><div class="wc"><img src="../../../public/landing/original/hero-the-idol.jpg" alt="" style="image-rendering:auto"><div><span class="tag pu">Result</span><b>The Idol 2026 · finalist</b><small>Given by an admin after the final</small></div></div></div>
+<div class="row" style="margin-top:34px"><span class="an" style="font-size:30px">Values</span><span class="mut" style="font:500 14px Inter,sans-serif">Unlocked by doing</span></div>
+<div class="vcols"><div class="vc"><div class="vh"><img src="../../../public/landing/original/value-servant-heart.png" alt=""><span class="an">Servant heart</span></div><div class="tr"><img src="../../../public/full-release/original/badge-servant-heart.png" alt=""><div style="flex:1"><b>10 thanks received</b><small>2 have it</small></div><span class="tag ok">Yours</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-servant-heart.png" alt=""><div style="flex:1"><b>25 thanks received</b><small>1 has it</small><div class="pb2"><i style="width:92%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">23/25</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-servant-heart.png" alt=""><div style="flex:1"><b>50 thanks received</b><small>Nobody yet</small><div class="pb2"><i style="width:46%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">23/50</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-servant-heart.png" alt=""><div style="flex:1"><b>100 thanks received</b><small>Nobody yet</small><div class="pb2"><i style="width:23%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">23/100</span></div></div><div class="vc"><div class="vh"><img src="../../../public/landing/original/value-grateful-mind.png" alt=""><span class="an">Grateful mind</span></div><div class="tr"><img src="../../../public/full-release/original/badge-first.png" alt=""><div style="flex:1"><b>First thanks given</b><small>2 have it</small></div><span class="tag ok">Yours</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-teacher.png" alt=""><div style="flex:1"><b>10 thanks given</b><small>Nobody yet</small><div class="pb2"><i style="width:10%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">1/10</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-teacher.png" alt=""><div style="flex:1"><b>50 thanks given</b><small>Nobody yet</small><div class="pb2"><i style="width:2%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">1/50</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-teacher.png" alt=""><div style="flex:1"><b>100 thanks given</b><small>Nobody yet</small><div class="pb2"><i style="width:1%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">1/100</span></div></div><div class="vc"><div class="vh"><img src="../../../public/landing/original/value-keep-moving-forward.png" alt=""><span class="an">Keep moving forward</span></div><div class="tr"><img src="../../../public/full-release/original/badge-clutch.png" alt=""><div style="flex:1"><b>First challenge</b><small>2 have it</small></div><span class="tag ok">Yours</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-clutch.png" alt=""><div style="flex:1"><b>10 challenges taken</b><small>1 has it</small><div class="pb2"><i style="width:90%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">9/10</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-clutch.png" alt=""><div style="flex:1"><b>25 challenges taken</b><small>Nobody yet</small><div class="pb2"><i style="width:36%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">9/25</span></div><div class="tr lk"><img src="../../../public/full-release/original/badge-ready.png" alt=""><div style="flex:1"><b>5 events attended</b><small>Nobody yet</small><div class="pb2"><i style="width:0%"></i></div></div><span class="mut" style="font:700 12px Inter,sans-serif">0/5</span></div></div></div>
+</section></div></main>
+</body>
+</html>

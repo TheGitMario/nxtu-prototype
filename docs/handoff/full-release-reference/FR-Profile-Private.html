@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board FR-Profile-Private (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Profile, private details for admins and Wizards</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B997FF}a:hover{color:#D7C4FF}
+button{font-family:inherit;cursor:default;border:0}
+.an{font-family:Anton,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.mono{font-family:"Space Mono",monospace;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#AEAEB8}
+.dk{background:#0B0B0C;color:#F3F3F5}
+.card{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31}
+.soft{background:#26262B}
+.mut{color:#AEAEB8}.hint{color:#91919D}.pu{color:#B997FF}.gold{color:#F5C542}.ok{color:#7ADDAD}.bad{color:#FF9D93}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.btn.pri{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.btn.neu{background:#EDEDF0;color:#101012;box-shadow:0 3px 0 #8E8E96}
+.btn.gh{background:#26262B;color:#F3F3F5;box-shadow:inset 0 0 0 1.5px #414147}
+.btn.sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn.lg{height:54px;padding:0 26px;border-radius:14px;font-size:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:#26262B;color:#F3F3F5;font:700 12.5px Inter,sans-serif}
+.chip.on{background:#EDEDF0;color:#101012}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;background:#26262B;color:#F3F3F5}
+.tag.pu{background:#2A1D47;color:#CDB6FF}.tag.gold{background:#292417;color:#F5C542}.tag.ok{background:#10291E;color:#7ADDAD}.tag.bad{background:#3A1A18;color:#FF9D93}
+.av{border-radius:11px;overflow:hidden;flex:none;display:block;object-fit:cover}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.cap{font:600 13px Inter,sans-serif;color:#3A3A40;text-align:center;margin:12px 0 0;line-height:1.35}
+.cap b{color:#0B0B0C}
+.ikey{width:52px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;justify-content:center;flex:none}
+.ikey img{width:26px;height:26px;margin:-3px;display:block}
+.ikey .cbk{width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px #1E1E22;margin-left:-6px}
+.ikey.d{height:38px;border-radius:11px}
+.ph{width:390px;height:844px;border-radius:34px;overflow:hidden;position:relative;background:#0B0B0C;color:#F3F3F5;box-shadow:0 0 0 8px #0B0B0C,0 0 0 9.5px #3A3A40,0 30px 60px -30px rgba(0,0,0,.6);flex:none}
+.ph.tall{height:auto;min-height:844px}
+.tb{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0B0B0C;position:relative;z-index:3}
+.tb .me{width:36px;height:36px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #0B0B0C,0 0 0 3.5px #F3F3F5;flex:none}
+.tb .me img{width:100%;height:100%;object-fit:cover;display:block}
+.brand{display:flex;align-items:center;gap:6px;font:400 21px/1 Anton,sans-serif;letter-spacing:.05em}
+.brand img{width:22px;height:22px;display:block}
+.items{height:32px;border-radius:16px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:flex;align-items:center;gap:6px;padding:0 10px 0 5px;font:800 12.5px Inter,sans-serif}
+.items img{width:22px;height:22px;display:block}
+.key{width:36px;height:36px;border-radius:10px;background:#1E1E22;box-shadow:inset 0 0 0 1.5px #34343A;display:grid;place-items:center;color:#F3F3F5;flex:none}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;background:#0B0B0C;display:flex;gap:8px;padding:8px 12px 20px;z-index:4;box-shadow:0 -1px 0 #26262B}
+.nav b{flex:1;height:50px;border-radius:14px;background:#1A1A1E;display:grid;place-items:center;color:#91919D;position:relative}
+.nav b.on{background:#FFFFFF;color:#0B0B0C}
+.nav i{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:#6D24E5;color:#fff;font:800 10px/18px Inter,sans-serif;font-style:normal;text-align:center;padding:0 4px}
+.fab{position:absolute;right:16px;bottom:96px;width:56px;height:56px;border-radius:28px;background:#6D24E5;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #3A1080,0 14px 28px -10px rgba(109,36,229,.7);z-index:5}
+.scr{position:absolute;left:0;right:0;top:58px;bottom:78px;overflow:hidden}
+.scr.full{top:0;bottom:0}
+.shd{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#171719;border-radius:24px 24px 0 0;z-index:7;padding:8px 18px 26px;box-shadow:0 -1.5px 0 #34343A}
+.grab{width:40px;height:5px;border-radius:3px;background:#414147;margin:2px auto 12px}
+.post{background:#171719;border-radius:18px;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:14px;margin:10px 12px 0}
+.pf{position:absolute;inset:0;overflow:hidden}
+.cover{position:relative;height:150px;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.cover .f{position:absolute;inset:0;background:linear-gradient(0deg,#0B0B0C 0%,rgba(11,11,12,.1) 70%)}
+.cover .bk{position:absolute;left:12px;top:12px;width:36px;height:36px;border-radius:10px;background:rgba(11,11,12,.7);display:grid;place-items:center}
+.who{display:flex;gap:14px;align-items:flex-end;padding:0 16px;margin-top:-46px;position:relative}
+.who .ph1{width:92px;height:92px;border-radius:22px;object-fit:cover;box-shadow:0 0 0 4px #0B0B0C}
+.who .yr{position:absolute;left:84px;top:52px;width:44px;height:44px;border-radius:12px;background:#0B0B0C;box-shadow:0 0 0 2px #F5C542;overflow:hidden}
+.who .yr img{width:100%;height:100%;object-fit:cover}
+.nm{font:400 36px/.95 Anton,sans-serif;text-transform:uppercase;margin:12px 16px 0}
+.sub{font:500 13.5px Inter,sans-serif;color:#AEAEB8;margin:6px 16px 0}
+.since{display:inline-flex;align-items:center;gap:8px;margin:10px 16px 0;padding:6px 10px 6px 6px;border-radius:10px;background:#292417;color:#F5C542;font:700 12.5px Inter,sans-serif}
+.since img{width:22px;height:22px;border-radius:5px;object-fit:cover}
+.acts{display:flex;gap:8px;padding:12px 16px 0}
+.acts .btn{flex:1}
+.tabs{display:flex;gap:4px;margin:14px 16px 0;padding:4px;border-radius:13px;background:#1A1A1E}
+.tabs b{flex:1;height:36px;border-radius:10px;display:grid;place-items:center;font:700 11px "Space Mono",monospace;letter-spacing:.08em;color:#91919D}
+.tabs b.on{background:#EDEDF0;color:#101012}
+.sh2{display:flex;align-items:baseline;gap:8px;margin:20px 16px 10px}
+.sh2 .an{font-size:22px}
+.sh2 a{margin-left:auto;font:700 13px Inter,sans-serif;text-decoration:none}
+.hl{display:flex;gap:10px;padding:0 16px;overflow:hidden}
+.hc{width:244px;height:300px;flex:none;border-radius:20px;overflow:hidden;position:relative;background:#171719}
+.hc img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.hc .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.96) 0%,rgba(11,11,12,.5) 45%,rgba(11,11,12,0) 70%)}
+.hc .tx{position:absolute;left:14px;right:14px;bottom:14px}
+.hc .an{font-size:26px;margin-top:8px;line-height:.98}
+.hc p{margin:6px 0 0;font:500 12.5px/1.4 Inter,sans-serif;color:#D6D6DC}
+.hc .pinned{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:9px;background:rgba(11,11,12,.72);display:grid;place-items:center;color:#F5C542}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px}
+.nums div{border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px 8px}
+.nums b{display:block;font:400 28px/1 Anton,sans-serif}
+.nums small{display:block;font:600 11px/1.25 Inter,sans-serif;color:#AEAEB8;margin-top:4px}
+.nums i{display:block;font:700 9px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;margin-top:5px}
+.tq{margin:0 16px 8px;border-radius:16px;background:#292417;box-shadow:inset 0 0 0 1.5px #5C4A1A;padding:12px 14px}
+.tq p{margin:0;font:600 14px/1.45 Inter,sans-serif;color:#F7EBC8}
+.tq .by{display:flex;align-items:center;gap:8px;margin-top:8px;font:600 12px Inter,sans-serif;color:#C9B47A}
+.tq .by img{width:22px;height:22px;border-radius:7px}
+.tl{position:relative;margin:0 16px;padding-left:26px}
+.tl::before{content:"";position:absolute;left:8px;top:6px;bottom:0;width:2px;background:#2C2C31}
+.yr2{position:relative;display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.yr2::before{content:"";position:absolute;left:-23px;top:9px;width:12px;height:12px;border-radius:4px;background:#F3F3F5}
+.yr2 .an{font-size:26px}
+.yr2 img{width:30px;height:30px;border-radius:7px;object-fit:cover}
+.mi{display:flex;gap:12px;align-items:center;border-radius:16px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;padding:10px;margin-bottom:8px}
+.mi img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none;image-rendering:pixelated}
+.mi b{display:block;font:800 14px Inter,sans-serif}
+.mi small{display:block;font:500 12px/1.35 Inter,sans-serif;color:#AEAEB8;margin-top:3px}
+.mi .tag{margin-bottom:5px}
+.shelf{display:flex;gap:8px;padding:0 16px;align-items:flex-end}
+.shelf img{width:54px;border-radius:6px;display:block}
+.shelf .bd{width:54px;height:54px;border-radius:14px;background:#171719;box-shadow:inset 0 0 0 1.5px #2C2C31;display:grid;place-items:center}
+.shelf .bd img{width:40px;height:40px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+.tgs span{height:26px;padding:0 10px;border-radius:13px;background:#26262B;color:#F3F3F5;font:700 11.5px/26px Inter,sans-serif}
+.tgs span.pu{background:#2A1D47;color:#CDB6FF}
+.pv{margin:14px 16px 0;border-radius:18px;background:#111113;box-shadow:inset 0 0 0 1.5px #4B2F86;padding:12px 14px}
+.pv .hd{display:flex;align-items:center;gap:8px}
+.pr{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid #26262B}
+.pr:first-of-type{border-top:0}
+.pr .l{width:92px;flex:none;font:700 10px "Space Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:#91919D}
+.pr .v{flex:1;font:600 13.5px/1.35 Inter,sans-serif;color:#F3F3F5}
+.pr .v.m{letter-spacing:.12em;color:#AEAEB8}
+.pr .v.no{color:#91919D;font-weight:500}
+.pr .sh{font:800 12.5px Inter,sans-serif;color:#B997FF}
+.lg{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font:500 12px/1.45 Inter,sans-serif;color:#91919D}
+.itc{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px 60px;gap:0;margin-top:6px}
+.itc span{padding:9px 0;border-top:1px solid #26262B;font:700 13.5px Inter,sans-serif;text-align:right}
+.itc span:nth-child(4n+1){text-align:left;display:flex;align-items:center;gap:8px}
+.itc span.h{border-top:0;font:700 9.5px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#91919D;padding:4px 0}
+.itc img{width:20px;height:20px}
+.pf .tabs{margin-top:14px}
+
+</style>
+<div style="background:#EDEDEA;padding:40px;display:flex;gap:36px;align-items:flex-start;width:max-content"><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="pf"><div class="cover"><img src="../../../public/full-release/original/cover-xlbl-hoodie-sunset.jpg" alt=""><div class="f"></div><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></div>
+<div class="who"><img class="ph1" src="../../../public/full-release/original/persona-nadia-khan.png" alt="Nadia Khan"><span class="yr"><img src="../../../public/full-release/original/pin-anniversary-year-7-art.png" alt="Year 7 pin"></span></div>
+<div class="nm">Nadia Khan</div><div class="sub">Mobile Engineer <span style="color:#CDB6FF;font-weight:700">@ Riot Games</span> · Lagos · 10:45 there · House Quantum</div>
+<span class="since"><img src="../../../public/full-release/original/pin-anniversary-year-7-art.png" alt="">7 years as a member · since Aug 2019</span>
+<div class="acts"><button class="btn neu sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg>Message on Slack</button><button class="btn pri sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg>Thank</button></div>
+<div class="tgs"><span class="pu">Mobile</span><span class="pu">Build pipelines</span><span>Coffee</span><span>Reading</span></div>
+<div class="pv"><div class="hd"><span class="tag pu"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private</span><span class="hint" style="font:600 12px Inter,sans-serif">Admins and Wizards see this</span></div><div style="margin-top:6px"><div class="pr"><span class="l">Personal email</span><span class="v ">nadia.k@email.example</span></div><div class="pr"><span class="l">Phone</span><span class="v m">+234 ••• ••• 0142</span><span class="sh">Show</span></div><div class="pr"><span class="l">Address</span><span class="v ">Lagos, Nigeria · street hidden</span><span class="sh">Show</span></div><div class="pr"><span class="l">Tax ID</span><span class="v m">•••• •••• 0001</span><span class="sh">Show</span></div></div><div class="lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Hidden until you tap Show, so nobody reads them over your shoulder. Each Show is logged.</span></div></div><div class="tabs"><b class="on">Story</b><b>Posts</b></div></div><div class="nav"><b aria-label="Feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></b><b class="on" aria-label="Hub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"/></svg></b><b aria-label="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></b></div></div><p class="cap"><b>As a Wizard.</b> Everyone’s profile gets a Private box: contact details, address and tax ID. Phone, street and tax ID stay hidden until Show. Nobody else sees the box.</p></div><div style="display:flex;flex-direction:column;align-items:center;width:390px"><div class="ph"><div class="tb"><span class="me"><img src="../../../public/full-release/original/persona-ana-silva.png" alt="Your menu"></span><span class="brand"><img src="../../../public/landing/original/brand-x-mark-white.png" alt="">NXTU</span><span class="sp"></span><span class="ikey" aria-label="Your items: X-Coins, candy canes"><img src="../../../public/full-release/original/item-x-coin.png" alt=""><span class="cbk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></svg></span></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span class="key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span></div><div class="pf" style="position:absolute;top:58px;left:0;right:0;bottom:78px;overflow:hidden;padding-top:8px"><div class="nm">Nadia Khan</div><div class="sub">Mobile Engineer <span style="color:#CDB6FF;font-weight:700">@ Riot Games</span> · Lagos · 10:45 there · House Quantum</div>
+<span class="since"><img src="../../../public/full-release/original/pin-anniversary-year-7-art.png" alt="">7 years as a member · since Aug 2019</span>
+<div class="acts"><button class="btn neu sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="4" height="8" rx="2"/><rect x="10" y="13" width="4" height="8" rx="2"/><rect x="3" y="10" width="8" height="4" rx="2"/><rect x="13" y="10" width="8" height="4" rx="2"/></svg>Message on Slack</button><button class="btn pri sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></svg>Thank</button></div>
+<div class="pv"><div class="hd"><span class="tag pu"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Private</span><span class="hint" style="font:600 12px Inter,sans-serif">Admins and Wizards see this</span></div><div style="margin-top:6px"><div class="pr"><span class="l">Personal email</span><span class="v ">nadia.k@email.example</span></div><div class="pr"><span class="l">Phone</span><span class="v ">+234 803 555 0142</span></div><div class="pr"><span class="l">Address</span><span class="v ">12 Sample Close, Lekki, Lagos, Nigeria</span></div><div class="pr"><span class="l">Tax ID</span><span class="v ">20-4471935-0001</span></div></div><div class="lg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>You opened these just now. Each Show is logged with who and when.</span></div></div><div class="pv" style="box-shadow:inset 0 0 0 1.5px #2C2C31"><div class="hd"><span class="tag"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 16.4c.9.1 1.8.1 2.6 0 3-.3 5.4-1.3 5.4-2.6"/><ellipse cx="15" cy="12" rx="5.5" ry="2.5"/><path d="M9.5 12v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4"/></svg>Items</span><span class="hint" style="font:600 12px Inter,sans-serif">Admins only</span><span class="sp"></span><a href="#" style="font:700 12.5px Inter,sans-serif;text-decoration:none">Ledger</a></div><div class="itc"><span class="h">Item</span><span class="h">Holds</span><span class="h">Earned</span><span class="h">Spent</span><span><img src="../../../public/full-release/original/item-x-coin.png" alt="">X-Coins</span><span>2,310</span><span class="ok">6,980</span><span class="pu">4,670</span><span><span style="width:20px;height:20px;border-radius:6px;background:#26262B;display:inline-block"></span>Candy canes</span><span>4</span><span class="ok">9</span><span class="pu">5</span><span><span style="width:20px;height:20px;border-radius:6px;background:#26262B;display:inline-block"></span>Arena tokens</span><span>0</span><span class="ok">0</span><span class="pu">0</span></div></div><div class="tabs"><b class="on">Story</b><b>Posts</b></div></div><div class="nav"><b aria-label="Feed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></b><b class="on" aria-label="Hub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"/></svg></b><b aria-label="Inbox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/></svg></b></div></div><p class="cap"><b>As an admin, scrolled, after Show.</b> Same box, plus every item the person holds, with earned and spent, and a link to their ledger. Every Show is logged. All details are fictional.</p></div></div>
+</body>
+</html>

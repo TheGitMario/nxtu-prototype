@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- NXTU design board HS-Calendar (canvas Dec 8, 2026). Static reference: open in a browser; images load from public/. -->
+<meta charset="utf-8">
+<title>Calendar</title>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Anton&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0B0B0C}
+button{font-family:inherit;cursor:default}
+.brand{display:flex;align-items:center;gap:7px;font:400 22px/1 Anton,sans-serif;letter-spacing:.06em}
+.ik{width:40px;height:40px;border-radius:10px;background:#0B0B0C;color:#fff;display:grid;place-items:center;box-shadow:0 3px 0 #000;border:0;position:relative;padding:0;flex:none}
+.ik.pu{background:#6D24E5;box-shadow:0 3px 0 #3A1080}
+.pill{height:40px;border-radius:10px;background:#0B0B0C;color:#fff;display:flex;align-items:center;gap:6px;padding:0 11px 0 4px;font:700 14px Inter,sans-serif;box-shadow:0 3px 0 #000;border:0;flex:none}
+.pill img{width:32px;height:32px}
+.pfp{width:40px;height:40px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 4px #0B0B0C;border:0;padding:0;flex:none}
+.pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#6D24E5;color:#fff;font:700 10px/18px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.k{font:700 10.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73}
+.an{font:400 22px/1 Anton,sans-serif;text-transform:uppercase}
+.post{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px #E7E6E1;padding:16px;margin:10px 12px 0}
+.hd{display:flex;gap:10px;align-items:center}
+.av{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 13px Inter,sans-serif;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.who{font-size:14.5px;line-height:1.3}
+.who b{font-weight:800}
+.meta{font-size:12.5px;color:#6B6B73;margin-top:1px}
+.pt{font:800 18px/1.3 Inter,sans-serif;margin:12px 0 0}
+.pb{font-size:15px;line-height:1.5;margin:10px 0 0}
+.pf{display:flex;align-items:center;gap:6px;margin-top:14px}
+.sp{flex:1}
+.rb{height:36px;padding:0 11px;border-radius:10px;background:#F3F2EE;border:0;display:inline-flex;align-items:center;gap:6px;font:700 13px Inter,sans-serif;color:#0B0B0C}
+.cta{height:38px;padding:0 15px;border-radius:11px;background:#0B0B0C;color:#fff;border:0;font:800 13.5px Inter,sans-serif;box-shadow:0 3px 0 #000;white-space:nowrap}
+.cta.w{background:#fff;color:#0B0B0C;box-shadow:0 3px 0 #8E8E96}
+.cta.pu{background:#6D24E5;box-shadow:0 3px 0 #3A1080}
+.cnt{font-size:12.5px;color:#6B6B73;font-weight:600}
+.reward{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px 10px 8px;border-radius:14px;background:#0B0B0C;color:#fff}
+.reward img{width:48px;height:48px;flex:none}
+.write{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:10px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1}
+.field{flex:1;height:44px;border-radius:12px;background:#F3F2EE;display:flex;align-items:center;padding:0 14px;font:600 15px Inter,sans-serif;color:#6B6B73}
+.bill{position:relative;margin:10px 12px 0;height:168px;border-radius:18px;overflow:hidden;background:#0B0B0C;color:#fff}
+.bill>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.bill .sh{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.92) 0%,rgba(11,11,12,.6) 55%,rgba(11,11,12,.1) 100%)}
+.bill .in{position:absolute;left:16px;top:16px;right:16px;bottom:14px;display:flex;flex-direction:column;align-items:flex-start}
+.live{font:700 10px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#FF8A98}
+.dots{position:absolute;right:14px;bottom:16px;display:flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35)}
+.dots i.on{width:18px;background:#fff}
+.wg{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1.5px #E7E6E1;padding:14px;margin:10px 12px 0}
+.wh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wh .an{font-size:19px}
+.va{font:800 12.5px Inter,sans-serif;color:#6D24E5}
+.row{display:flex;align-items:center;gap:12px}
+.th{width:44px;height:44px;border-radius:11px;overflow:hidden;flex:none}
+.th img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+.t1{font:800 14.5px/1.25 Inter,sans-serif}
+.t2{font-size:12.5px;color:#6B6B73;margin-top:2px}
+.sm{height:34px;padding:0 12px;border-radius:10px;border:0;font:800 12.5px Inter,sans-serif;background:#0B0B0C;color:#fff;box-shadow:0 3px 0 #000;flex:none}
+.sm.pu{background:#6D24E5;box-shadow:0 3px 0 #3A1080}
+.sm.ok{background:#E9F8F0;color:#0B7A47;box-shadow:none}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px Inter,sans-serif;text-align:center}
+.tile .th{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.doors{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
+.doors i{height:8px;border-radius:3px;background:#2A2A2E}
+.doors i.on{background:#F5C542}
+.doors i.now{background:#6D24E5;box-shadow:0 0 0 2px #C9B6FF}
+.gcard{width:150px;flex:none;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #E7E6E1;background:#fff}
+.gcard .im{height:70px;display:grid;place-items:center;color:#fff;font:400 26px/1 Anton,sans-serif;position:relative}
+.gcard .im img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.gcard .bd{padding:9px 10px 10px}
+.nd{width:8px;height:8px;border-radius:4px;background:#6D24E5;display:inline-block;margin-left:6px;vertical-align:middle}
+.ql{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;background:#F3F2EE}
+.qk{width:32px;height:32px;border-radius:9px;color:#fff;display:grid;place-items:center;font:400 17px/1 Anton,sans-serif;box-shadow:0 2px 0 #000;flex:none}
+.qn{font:700 12.5px Inter,sans-serif;display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}
+.sc{background:#fff;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px #E7E6E1}
+.si img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+.hx{font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6D24E5;background:#EFE7FF;padding:2px 5px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.ph{width:390px;height:780px;border-radius:30px;overflow:hidden;position:relative;background:#F6F5F1;box-shadow:0 0 0 1.5px #E7E6E1,0 24px 48px -24px rgba(0,0,0,.3)}
+.cap{font:700 11px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73;margin:14px 0 0;text-align:center}
+.tb{display:flex;align-items:center;gap:7px;padding:14px 16px 10px;background:#fff}
+.tb .brand{margin:0 auto 0 4px}
+.seg{background:#fff;padding:0 16px 12px;box-shadow:0 1.5px 0 #E7E6E1;position:relative;z-index:1}
+.sg{display:flex;gap:4px;padding:4px;border-radius:13px;background:#F3F2EE}
+.sb{flex:1;height:38px;border-radius:10px;border:0;background:none;color:#6B6B73;display:flex;align-items:center;justify-content:center;gap:8px;font:700 11px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.sb.on{background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:#0B0B0C;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px 12px;z-index:3}
+.tab{height:56px;border-radius:12px;background:#1A1A1D;color:#8E8E96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:700 9.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border:0;position:relative}
+.tab.on{background:#fff;color:#0B0B0C;box-shadow:0 3px 0 #8E8E96}
+.tab .dot{top:6px;right:calc(50% - 22px);box-shadow:0 0 0 2px #1A1A1D}
+.chips{display:flex;gap:6px;padding:12px 12px 0}
+.f{height:32px;padding:0 12px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1;display:inline-flex;align-items:center;gap:6px;font:700 12.5px Inter,sans-serif;border:0;color:#0B0B0C;flex:none}
+.f.on{background:#0B0B0C;color:#fff;box-shadow:none}
+.ihd{display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
+.ittl{font:400 34px/1 Anton,sans-serif;text-transform:uppercase;flex:1}
+.lnk{font:700 12.5px Inter,sans-serif;color:#6D24E5}
+.ifl{display:flex;gap:6px;padding:8px 16px 10px;box-shadow:0 1.5px 0 #E7E6E1;background:#fff}
+.ifl .f b{font-weight:800;color:#6D24E5}
+.ifl .f.on b{color:#C9B6FF}
+.ilist{background:#fff}
+.it{display:flex;gap:12px;padding:14px 16px;box-shadow:0 1.5px 0 #EFEEE9;position:relative;background:#fff}
+.it.new{background:#FAF7FF}
+.it.new::before{content:"";position:absolute;left:6px;top:30px;width:6px;height:6px;border-radius:3px;background:#6D24E5}
+.ib{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.itx{font-size:14px;line-height:1.4}
+.itx b{font-weight:800}
+.q{color:#45454B}
+.m{font-size:12px;color:#6B6B73;font-weight:600}
+.irow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bt{height:34px;padding:0 12px;border-radius:10px;border:0;font:800 12.5px Inter,sans-serif;background:#F3F2EE;color:#0B0B0C;display:inline-flex;align-items:center;gap:6px}
+.bt.kk{background:#0B0B0C;color:#fff;box-shadow:0 3px 0 #000}
+.bt.pu{background:#6D24E5;color:#fff;box-shadow:0 3px 0 #3A1080}
+.bt.ok{background:#E9F8F0;color:#0B7A47}
+.reply{flex:1;height:34px;border-radius:10px;background:#F3F2EE;display:flex;align-items:center;padding:0 12px;font:600 13px Inter,sans-serif;color:#8E8E96;min-width:0}
+.reply.typing{background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #6D24E5}
+.coin{width:40px;height:40px;flex:none}
+.fs{display:flex;width:40px;flex:none;padding-top:6px}
+.fs span{width:24px;height:24px;border-radius:7px;box-shadow:0 0 0 2px #fff;margin-left:-6px;display:grid;place-items:center;color:#fff;font:800 8.5px Inter,sans-serif}
+.fs span:first-child{margin-left:0}
+.toast{position:absolute;left:12px;right:12px;bottom:88px;height:48px;border-radius:14px;background:#0B0B0C;color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;font:700 13.5px Inter,sans-serif;z-index:4}
+.isec{display:flex;align-items:center;gap:8px;padding:14px 16px 6px;background:#fff;font:700 10.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73}
+.isec b{min-width:18px;height:18px;border-radius:9px;background:#6D24E5;color:#fff;font:700 10px/18px Inter,sans-serif;text-align:center;letter-spacing:0;padding:0 4px;box-sizing:border-box}
+.empty{padding:22px 16px;text-align:center;color:#6B6B73;font:600 13px Inter,sans-serif}
+.phd{display:flex;align-items:center;gap:10px;padding:6px 16px 4px;background:#fff}
+.back{width:40px;height:40px;border-radius:10px;background:#fff;color:#0B0B0C;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C;border:0;padding:0;flex:none}
+.pttl{font:400 34px/1 Anton,sans-serif;text-transform:uppercase;flex:1}
+.psr{display:flex;align-items:center;gap:10px;height:46px;border-radius:13px;background:#F3F2EE;padding:0 14px;font:600 14.5px Inter,sans-serif;color:#6B6B73}
+.psr.on{background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #0B0B0C}
+.pch{display:flex;gap:6px;overflow:hidden}
+.pfc{height:32px;padding:0 11px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1;display:inline-flex;align-items:center;gap:5px;font:700 12.5px Inter,sans-serif;border:0;color:#0B0B0C;flex:none;white-space:nowrap}
+.pfc.on{background:#0B0B0C;color:#fff;box-shadow:none}
+.prow{display:flex;gap:12px;padding:12px 16px;background:#fff;box-shadow:0 1.5px 0 #EFEEE9;align-items:flex-start}
+.pn{font:800 14.5px Inter,sans-serif}
+.pm{font-size:12.5px;color:#6B6B73;margin-top:2px}
+.tgs{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.th1{font:700 11.5px Inter,sans-serif;padding:4px 7px;border-radius:6px;background:#EFE7FF;color:#3A1080}
+.th1.hit{background:#6D24E5;color:#fff}
+.ta1{font:700 11.5px Inter,sans-serif;padding:4px 7px;border-radius:6px;background:#F3F2EE;color:#45454B}
+.hs{font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6B73;margin-left:6px}
+.newp{display:flex;gap:12px;align-items:center;margin:12px 12px 2px;padding:12px;border-radius:16px;background:#0B0B0C;color:#fff}
+.lbl{font:700 9.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73;margin-right:2px;align-self:center}
+.cdd{position:absolute;right:12px;top:66px;width:300px;background:#fff;border-radius:20px;z-index:6;padding:14px;box-shadow:0 0 0 1.5px #0B0B0C,0 6px 0 #0B0B0C,0 30px 50px -20px rgba(0,0,0,.45);box-sizing:border-box}
+.cdd::before{content:"";position:absolute;left:52px;top:-8px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:-1.5px -1.5px 0 #0B0B0C}
+.lr{display:flex;align-items:center;gap:10px;padding:8px 0;box-shadow:0 1.5px 0 #EFEEE9;font:600 13.5px Inter,sans-serif}
+.lr b{margin-left:auto;font-weight:800}
+.day{font:700 10.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73;padding:16px 16px 8px}
+.ev{display:flex;gap:12px;align-items:center;margin:0 12px 8px;padding:10px;border-radius:16px;background:#fff;border:1.5px solid #E7E6E1}
+.ev .th{width:52px;height:52px;border-radius:12px}
+.wk{display:flex;gap:6px;padding:10px 16px 12px;background:#fff;box-shadow:0 1.5px 0 #E7E6E1}
+.wd{flex:1;height:54px;border-radius:12px;background:#F3F2EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 15px Inter,sans-serif;position:relative}
+.wd small{font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6B73}
+.wd.on{background:#0B0B0C;color:#fff;box-shadow:0 3px 0 #000}
+.wd.on small{color:#C9B6FF}
+.wd i{position:absolute;bottom:6px;width:5px;height:5px;border-radius:3px;background:#6D24E5}
+.tagx{font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:4px;background:#0B0B0C;color:#fff;margin-left:6px;vertical-align:middle}
+.tagx.g{background:#EFE7FF;color:#3A1080}
+.sk{height:78px;border-radius:14px;background:#fff;border:1.5px solid #E7E6E1;box-shadow:0 3px 0 #E7E6E1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font:800 12.5px Inter,sans-serif;position:relative}
+.sk .ico{width:36px;height:36px;border-radius:10px;background:#0B0B0C;color:#fff;display:grid;place-items:center}
+.keb{position:absolute;top:8px;right:6px;width:32px;height:32px;border-radius:16px;background:none;color:#fff;display:grid;place-items:center;border:0;padding:0;z-index:2;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.keb.on{background:rgba(255,255,255,.18)}
+.kmenu{position:absolute;right:20px;top:158px;width:230px;background:#fff;border-radius:16px;z-index:6;padding:6px;box-shadow:0 0 0 1.5px #0B0B0C,0 5px 0 #0B0B0C,0 24px 40px -18px rgba(0,0,0,.45)}
+.km{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font:700 14px Inter,sans-serif}
+.km.hov{background:#F3F2EE}
+.km .t2{margin:0;font-weight:500;font-size:12px}
+.adm{font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6B73;padding:8px 10px 4px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:318px;background:#fff;border-radius:22px 22px 0 0;z-index:6;padding:10px 16px 16px;box-shadow:0 -1.5px 0 #0B0B0C,0 -20px 40px -20px rgba(0,0,0,.4)}
+.hdl{width:40px;height:5px;border-radius:3px;background:#D9D9DE;margin:0 auto 10px}
+.sf{margin-top:9px}
+.sf label{display:block;font:700 9.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#6B6B73;margin-bottom:5px}
+.sfi{height:40px;border-radius:11px;background:#F3F2EE;display:flex;align-items:center;padding:0 12px;font:600 14px Inter,sans-serif;box-sizing:border-box}
+.sfi.foc{background:#fff;box-shadow:inset 0 0 0 2px #0B0B0C}
+.sfi{height:36px}
+.sf{margin-top:7px}
+.sw{display:flex;gap:6px;height:36px;align-items:center}
+.sw span{width:28px;height:28px;border-radius:8px;display:block}
+.sw span.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #0B0B0C}
+.seg3{display:flex;gap:4px;padding:3px;border-radius:11px;background:#F3F2EE}
+.seg3 span{flex:1;height:30px;border-radius:9px;display:grid;place-items:center;font:700 12.5px Inter;color:#6B6B73}
+.seg3 span.on{background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 1.5px #0B0B0C}
+.caret{display:inline-block;width:2px;height:18px;background:#6D24E5;margin-left:1px;vertical-align:middle}
+.cs{position:absolute;left:0;right:0;top:34px;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:7;padding:10px 16px 0;box-shadow:0 -1.5px 0 #0B0B0C,0 -20px 40px -20px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.csd{position:absolute;inset:0;background:rgba(11,11,12,.45);z-index:6}
+.xb{width:38px;height:38px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C;border:0;display:grid;place-items:center;flex:none}
+.pin2{display:flex;gap:6px;align-items:center;margin-top:10px;white-space:nowrap;overflow:hidden}
+.pin2 .gc{flex-wrap:nowrap}
+.pin2 .gc span{flex:none}
+.pin2 .k{font-size:9.5px;margin-right:2px}
+.box{margin-top:10px;border-radius:16px;box-shadow:inset 0 0 0 2px #0B0B0C;padding:12px 14px;font:600 15.5px/1.45 Inter,sans-serif;min-height:64px}
+.box .ph2{color:#A1A1A9}
+.ads{display:flex;gap:6px;flex-wrap:nowrap;margin-top:10px}
+.ad{height:36px;padding:0 12px;flex:1;justify-content:center;border-radius:10px;background:#fff;border:0;box-shadow:inset 0 0 0 1.5px #E7E6E1,0 2px 0 #E7E6E1;display:inline-flex;align-items:center;gap:6px;font:700 12.5px Inter,sans-serif;color:#0B0B0C}
+.ad.on{background:#EFE7FF;box-shadow:inset 0 0 0 2px #6D24E5;color:#3A1080}
+.part{margin-top:10px;border-radius:16px;background:#F6F5F1;padding:12px}
+.ph3{display:flex;align-items:center;justify-content:space-between}
+.ph3 .k{font-size:9.5px;color:#3A1080;display:flex;align-items:center;gap:6px}
+.rm{font:700 12px Inter;color:#6B6B73}
+.prow2{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;box-shadow:0 1.5px 0 #EAE9E4;font:600 13.5px Inter,sans-serif}
+.prow2:last-child{box-shadow:none}
+.mini2{display:flex;gap:3px;padding:3px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1}
+.mini2 span{height:26px;padding:0 9px;border-radius:7px;display:grid;place-items:center;font:700 11.5px Inter;color:#6B6B73}
+.mini2 span.on{background:#0B0B0C;color:#fff}
+.tg3{width:36px;height:22px;border-radius:11px;background:#D9D9DE;position:relative;flex:none}
+.tg3::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#fff}
+.tg3.on{background:#6D24E5}.tg3.on::after{left:auto;right:3px}
+.opt{height:38px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1;display:flex;align-items:center;padding:0 12px;font:600 13.5px Inter;margin-top:6px}
+.opt.add{box-shadow:inset 0 0 0 1.5px #D9D9DE;border:0;color:#6D24E5;font-weight:800;background:transparent;border-style:dashed}
+.cf{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 0 16px;box-shadow:0 -1.5px 0 #EFEEE9}
+.cf .k{font-size:9.5px;flex:1}
+.hint{font:500 12px/1.4 Inter;color:#6B6B73;margin-top:8px}
+.whoz{display:flex;gap:8px;overflow:hidden;margin-top:8px}
+.whoz .p{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 11.5px Inter;width:54px;padding:5px 0;border-radius:11px;flex:none}
+.whoz .p.on{background:#EFE7FF;box-shadow:inset 0 0 0 2px #6D24E5}
+.gc{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.gc span{height:30px;padding:0 10px;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1;display:grid;place-items:center;font:700 12px Inter}
+.gc span.on{background:#0B0B0C;color:#fff;box-shadow:none}
+.pollc{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.po{position:relative;height:40px;border-radius:11px;background:#F3F2EE;overflow:hidden;display:flex;align-items:center;padding:0 12px;font:700 13.5px Inter}
+.po i{position:absolute;left:0;top:0;bottom:0;background:#E3DAF7}
+.po.mine i{background:#C9B6FF}
+.po span{position:relative;flex:1}
+.po b{position:relative;font-weight:800}
+.three{width:1320px;height:900px;box-sizing:border-box;padding:40px 40px 0;display:flex;gap:40px;background:#F6F5F1}
+.tray{margin:10px -16px 0;flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;overflow:hidden;min-height:0}
+.tray .g{position:relative;overflow:hidden;background:#222}
+.tray .g img{width:100%;height:100%;object-fit:cover;display:block}
+.cam{grid-row:span 2;background:#0B0B0C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:800 13px Inter;position:relative;overflow:hidden}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;filter:blur(1px)}
+.cam .shut{position:relative;width:54px;height:54px;border-radius:27px;box-shadow:inset 0 0 0 4px #fff;display:grid;place-items:center}
+.cam .shut i{width:40px;height:40px;border-radius:20px;background:#fff}
+.cam span{position:relative}
+.sel{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 2px #fff;background:rgba(0,0,0,.2)}
+.sel.on{background:#6D24E5;box-shadow:inset 0 0 0 2px #fff;color:#fff;font:800 11px/22px Inter;text-align:center}
+.tbar{display:flex;align-items:center;gap:8px;padding:10px 0 14px;box-shadow:0 -1.5px 0 #EFEEE9;margin-top:auto;background:#fff;position:relative;z-index:2}
+.tk{width:40px;height:40px;border-radius:11px;background:#F3F2EE;border:0;display:grid;place-items:center;color:#0B0B0C;flex:none;font:800 16px Inter}
+.tk.on{background:#0B0B0C;color:#fff;box-shadow:0 3px 0 #000}
+.att{display:flex;gap:6px;margin-top:10px}
+.att .a{width:64px;height:64px;border-radius:10px;overflow:hidden;position:relative}
+.att .a img{width:100%;height:100%;object-fit:cover}
+.att .a b{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:9px;background:#0B0B0C;color:#fff;font:800 10px/18px Inter;text-align:center}
+.emo{margin:0 -16px;background:#F6F5F1;height:300px;display:flex;flex-direction:column}
+.etabs{display:flex;gap:4px;padding:8px 12px}
+.et{flex:1;height:34px;border-radius:9px;display:grid;place-items:center;font:700 12.5px Inter;color:#6B6B73}
+.et.on{background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 1.5px #0B0B0C}
+.esr{margin:0 12px;height:36px;border-radius:10px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 13px Inter;color:#A1A1A9}
+.egrid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:10px 12px;font-size:25px;text-align:center;line-height:36px}
+.ecat{display:flex;gap:14px;padding:0 16px 8px;font-size:16px;opacity:.75}
+.stp{display:flex;align-items:center;gap:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px #E7E6E1;height:32px}
+.stp b{width:30px;text-align:center;font:800 15px Inter;color:#6B6B73}
+.stp span{min-width:56px;height:24px;padding:0 6px;border-radius:6px;background:#F3F2EE;display:grid;place-items:center;font:800 13px Inter}
+.dt{display:flex;gap:6px;margin-top:6px}
+.dt span{flex:1;height:36px;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px #0B0B0C;display:flex;align-items:center;gap:8px;padding:0 10px;font:700 13px Inter}
+.box{display:flex;flex-direction:column;min-height:96px;padding:12px 12px 8px 14px}
+.bk{display:flex;gap:4px;margin-top:auto;padding-top:10px;align-items:center}
+.bk .tk{width:34px;height:34px;border-radius:9px;background:transparent;color:#45454B}
+.bk .tk.on{background:#0B0B0C;color:#fff;box-shadow:0 2px 0 #000}
+.bk .cc{margin-left:auto;font:600 11.5px Inter;color:#A1A1A9}
+.cs.fit{top:auto;max-height:calc(100% - 34px);padding-bottom:18px}
+.cs.fit .hdl{width:40px;height:5px;border-radius:3px;background:#D9D9DE;margin:0 auto 10px}
+.strip{display:flex;gap:6px;margin-top:12px;overflow:hidden;margin-right:-16px}
+.strip .s{width:76px;height:76px;border-radius:12px;overflow:hidden;flex:none;position:relative}
+.strip .s img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .cm{background:#0B0B0C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:800 11px Inter}
+.strip .sel{top:5px;right:5px;width:20px;height:20px}
+.strip .sel.on{font:800 10px/20px Inter}
+.post{position:relative}
+.post.f-thx,.post.f-chal,.post.f-poll,.post.f-lock{padding-top:28px}
+.post.f-thx{box-shadow:inset 0 0 0 2px #F5C542;background:#FFFBEF}
+.post.f-chal{box-shadow:inset 0 0 0 2px #0B0B0C,0 4px 0 #0B0B0C}
+.post.f-poll{box-shadow:inset 0 0 0 2px #6D24E5}
+.post.f-lock{box-shadow:inset 0 0 0 2px #0B0B0C;background:repeating-linear-gradient(135deg,#fff 0 10px,#F6F5F1 10px 20px)}
+.ttab{position:absolute;top:0;right:16px;height:22px;padding:0 9px;border-radius:0 0 8px 8px;display:flex;align-items:center;gap:5px;font:700 9.5px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.ttab.thx{background:#F5C542;color:#0B0B0C}
+.ttab.chal{background:#0B0B0C;color:#fff}
+.ttab.poll{background:#6D24E5;color:#fff}
+.ttab.lock{background:#0B0B0C;color:#fff}
+.thxrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #F1E2B0}
+.thxrow .ar{font:800 18px Inter;color:#B8860B}
+.lockbox{margin-top:12px;border-radius:14px;background:#0B0B0C;color:#fff;padding:14px;display:flex;gap:12px;align-items:center}
+.rxr{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.rxc{height:30px;padding:0 9px;border-radius:9px;background:#F3F2EE;display:inline-flex;align-items:center;gap:5px;font:800 12.5px Inter;color:#45454B;border:0}
+.rxc i{font-style:normal;font-size:15px}
+.rxc.me{background:#EFE7FF;box-shadow:inset 0 0 0 1.5px #6D24E5;color:#3A1080}
+.rxc.zero{background:#fff;box-shadow:inset 0 0 0 1.5px #EAE9E4;padding:0 8px}
+.rxc.add{background:#fff;box-shadow:inset 0 0 0 1.5px #EAE9E4;color:#6B6B73;padding:0 8px}
+.act{display:flex;align-items:center;gap:10px;margin-top:12px}
+.more3{position:absolute;right:8px;top:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#6B6B73;border:0;background:transparent}
+.post.typed .more3{top:24px}
+.pick{position:absolute;left:12px;right:12px;bottom:84px;background:#fff;border-radius:18px;z-index:6;padding:12px;box-shadow:0 0 0 1.5px #0B0B0C,0 5px 0 #0B0B0C,0 24px 40px -18px rgba(0,0,0,.45)}
+.pick .egrid{padding:8px 0 0;font-size:24px;line-height:34px}
+.split{display:flex;border-radius:11px;overflow:hidden;box-shadow:0 3px 0 #3A1080}
+.split b{height:40px;display:grid;place-items:center;background:#6D24E5;color:#fff;font:800 13.5px Inter;padding:0 14px}
+.split b+b{padding:0 10px;border-left:1.5px solid #8D52F0}
+.thd{display:flex;align-items:center;gap:10px;padding:6px 16px 8px;background:#fff;box-shadow:0 1.5px 0 #E7E6E1}
+.rp{display:flex;gap:10px;padding:12px 16px;background:#fff;box-shadow:0 1.5px 0 #EFEEE9}
+.rp .av{width:34px;height:34px;font-size:11px}
+.rpn{font:800 13.5px Inter}.rpn span{font-weight:600;color:#6B6B73;font-size:12px;margin-left:6px}
+.rpt{font:500 14px/1.45 Inter;margin-top:3px}
+.rpq{margin-top:6px;padding:6px 10px;border-left:3px solid #D9D9DE;background:#F6F5F1;border-radius:0 8px 8px 0;font:500 12.5px/1.4 Inter;color:#6B6B73}
+.rpa{display:flex;align-items:center;gap:6px;margin-top:8px}
+.rpa .rxc{height:26px;font-size:11.5px;padding:0 7px}.rpa .rxc i{font-size:13px}
+.rpa .lk{font:800 12px Inter;color:#6B6B73;margin-left:6px}
+.rbar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:10px 12px 22px;box-shadow:0 -1.5px 0 #E7E6E1;z-index:3;display:flex;gap:8px;align-items:flex-end}
+.rbox{flex:1;border-radius:14px;box-shadow:inset 0 0 0 2px #0B0B0C;padding:8px 10px 6px 12px;font:600 14px Inter}
+.rbox .bk{padding-top:6px}.rbox .bk .tk{width:30px;height:30px}
+.need{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.nd2{height:28px;padding:0 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font:700 12px Inter;background:#F3F2EE;color:#45454B}
+.nd2.ok{background:#E9F8F0;color:#0B7A47}
+.nd2.no{background:#FFF1E0;color:#9A5B00}
+.prm{border-radius:14px;background:#0B0B0C;color:#fff;padding:12px 14px;margin-top:10px}
+.off{background:#D9D9DE !important;color:#fff !important;box-shadow:none !important}
+.big{position:absolute;left:24px;right:24px;top:210px;background:#fff;border-radius:24px;z-index:8;padding:22px 20px 20px;text-align:center;box-shadow:0 0 0 2px #0B0B0C,0 8px 0 #0B0B0C,0 40px 60px -20px rgba(0,0,0,.5)}
+.stack{display:flex}.stack .av{width:28px;height:28px;font-size:9.5px;box-shadow:0 0 0 2px #FFFBEF;margin-left:-7px}.stack .av:first-child{margin-left:0}
+.jl{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font:500 13.5px/1.4 Inter}
+.jl .av{width:24px;height:24px;font-size:8.5px;border-radius:7px}
+.subrow{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #E7E6E1;font:700 13px Inter}
+.gcal{display:inline-flex;align-items:center;gap:5px;font:800 11.5px Inter;color:#6D24E5}
+.evd .hero{height:150px;margin:-10px -16px 0;position:relative;overflow:hidden;border-radius:22px 22px 0 0}
+.evd .hero img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.evd .hero .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,12,.85),rgba(11,11,12,0) 70%)}
+.evd .hero .tt{position:absolute;left:16px;bottom:12px;color:#fff}
+.kv{display:flex;gap:10px;align-items:flex-start;padding:9px 0;box-shadow:0 1.5px 0 #EFEEE9;font:600 13.5px/1.4 Inter}
+.kv .ic{width:30px;height:30px;border-radius:9px;background:#F3F2EE;display:grid;place-items:center;flex:none}
+
+.mo{padding:8px 16px 10px;background:#fff;box-shadow:0 1.5px 0 #E7E6E1}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mh b{font:800 14px Inter,sans-serif}
+.mh .sp2{flex:1}
+.mh .ar{width:28px;height:28px;border-radius:8px;background:#F3F2EE;display:grid;place-items:center;font:800 15px Inter,sans-serif}
+.ml{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ml span{text-align:center;font:700 9px "Space Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6B73}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.md{height:30px;border-radius:9px;background:#F3F2EE;display:grid;place-items:center;font:800 13px Inter,sans-serif;position:relative}
+.md.x{background:none;color:#B4B3AE}
+.md.on{background:#0B0B0C;color:#fff;box-shadow:0 2px 0 #000}
+.md i{position:absolute;bottom:3px;width:4px;height:4px;border-radius:2px;background:#6D24E5}
+.md.on i{background:#C9B6FF}
+</style>
+<div class="three"><div><div class="ph"><div class="tb"><button class="pfp" aria-label="Your menu"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt=""></button><div class="brand"><img src="../../../public/full-release/original/brand-x-mark-black.png" alt="" width="22" height="22">NXTU</div><button class="ik" aria-label="Your items: 1,550 X-Coins, 2 candy canes" style="width:52px;display:flex;align-items:center;justify-content:center;gap:0"><img src="../../../public/full-release/original/item-x-coin.png" alt="" style="width:28px;height:28px;margin:-3px;flex:none"><span style="margin-left:-6px"><span style="width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 0 0 2px #0B0B0C"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"></path></svg></span></span></button><button class="ik" aria-label="Calendar" style="background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></button><button class="ik" aria-label="Search" style=""><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button></div><div class="phd" style="padding-top:2px"><span class="pttl">Calendar<span style="color:#6D24E5">.</span></span><span class="m" style="font:600 12px Inter;color:#6B6B73">Lisbon time</span></div><div class="mo"><div class="mh"><b>December 2026</b><span class="sp2"></span><span class="ar">‹</span><span class="ar">›</span></div><div class="ml"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="mg"><div class="md x">30</div><div class="md">1</div><div class="md on">2<i></i></div><div class="md">3<i></i></div><div class="md">4<i></i></div><div class="md">5</div><div class="md">6</div><div class="md">7</div><div class="md">8<i></i></div><div class="md">9</div><div class="md">10<i></i></div><div class="md">11<i></i></div><div class="md">12<i></i></div><div class="md">13</div><div class="md">14</div><div class="md">15</div><div class="md">16</div><div class="md">17</div><div class="md">18<i></i></div><div class="md">19</div><div class="md">20</div><div class="md">21</div><div class="md">22</div><div class="md">23</div><div class="md">24</div><div class="md">25</div><div class="md">26</div><div class="md">27</div><div class="md">28</div><div class="md">29</div><div class="md">30</div><div class="md">31</div><div class="md x">1</div><div class="md x">2</div><div class="md x">3</div></div></div><div class="subrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg><div style="flex:1">Every event in my Google Calendar<div class="t2" style="margin:2px 0 0;font-size:11.5px;font-weight:500">One switch. Invites come with the link.</div></div><span class="tg3"></span></div><div class="day">Today · Wed 2</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-clock-room.jpg" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Practice exam 2<span class="tagx g">Group</span></div><div class="t2">18:00 · Claude Certified</div></div><button class="sm ok">✓ In</button></div><div class="day">Thu 3</div><div class="ev"><div class="th"><img src="../../../public/landing/original/row-xhq-live.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">XHQ Live<span class="tagx">Official</span></div><div class="t2">20:00 · 14 going</div><div style="margin-top:5px"><span class="gcal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg>Add to my calendar</span></div></div><button class="sm ok">✓ In</button></div><div class="day">Fri 4</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-tower-room.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Arena S13 match<span class="tagx">Official</span></div><div class="t2">18:00 · Tachyon plays</div></div><button class="sm pu">I’m in</button></div><div class="tabs"><button class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Home</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"></path></svg>Hub</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path></svg>Inbox<span class="dot">3</span></button></div></div><p class="cap">Calendar · I’m in, then Add to my calendar if you want</p></div><div><div class="ph"><div class="tb"><button class="pfp" aria-label="Your menu"><img src="../../../public/full-release/original/persona-lucia-martin.jpg" alt=""></button><div class="brand"><img src="../../../public/full-release/original/brand-x-mark-black.png" alt="" width="22" height="22">NXTU</div><button class="ik" aria-label="Your items: 1,550 X-Coins, 2 candy canes" style="width:52px;display:flex;align-items:center;justify-content:center;gap:0"><img src="../../../public/full-release/original/item-x-coin.png" alt="" style="width:28px;height:28px;margin:-3px;flex:none"><span style="margin-left:-6px"><span style="width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 0 0 2px #0B0B0C"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"></path></svg></span></span></button><button class="ik" aria-label="Calendar" style="background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></button><button class="ik" aria-label="Search" style=""><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button></div><div class="phd" style="padding-top:2px"><span class="pttl">Calendar<span style="color:#6D24E5">.</span></span><span class="m" style="font:600 12px Inter;color:#6B6B73">Lisbon time</span></div><div class="mo"><div class="mh"><b>December 2026</b><span class="sp2"></span><span class="ar">‹</span><span class="ar">›</span></div><div class="ml"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="mg"><div class="md x">30</div><div class="md">1</div><div class="md on">2<i></i></div><div class="md">3<i></i></div><div class="md">4<i></i></div><div class="md">5</div><div class="md">6</div><div class="md">7</div><div class="md">8<i></i></div><div class="md">9</div><div class="md">10<i></i></div><div class="md">11<i></i></div><div class="md">12<i></i></div><div class="md">13</div><div class="md">14</div><div class="md">15</div><div class="md">16</div><div class="md">17</div><div class="md">18<i></i></div><div class="md">19</div><div class="md">20</div><div class="md">21</div><div class="md">22</div><div class="md">23</div><div class="md">24</div><div class="md">25</div><div class="md">26</div><div class="md">27</div><div class="md">28</div><div class="md">29</div><div class="md">30</div><div class="md">31</div><div class="md x">1</div><div class="md x">2</div><div class="md x">3</div></div></div><div class="subrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg><div style="flex:1">Every event in my Google Calendar<div class="t2" style="margin:2px 0 0;font-size:11.5px;font-weight:500">One switch. Invites come with the link.</div></div><span class="tg3"></span></div><div class="day">Today · Wed 2</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-clock-room.jpg" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Practice exam 2<span class="tagx g">Group</span></div><div class="t2">18:00 · Claude Certified</div></div><button class="sm ok">✓ In</button></div><div class="day">Thu 3</div><div class="ev"><div class="th"><img src="../../../public/landing/original/row-xhq-live.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">XHQ Live<span class="tagx">Official</span></div><div class="t2">20:00 · 14 going</div><div style="margin-top:5px"><span class="gcal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg>Add to my calendar</span></div></div><button class="sm ok">✓ In</button></div><div class="day">Fri 4</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-tower-room.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Arena S13 match<span class="tagx">Official</span></div><div class="t2">18:00 · Tachyon plays</div></div><button class="sm pu">I’m in</button></div><div class="tabs"><button class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Home</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"></path></svg>Hub</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path></svg>Inbox<span class="dot">3</span></button></div><div class="scrim" style="position:absolute;inset:0;background:rgba(11,11,12,.4);z-index:7"></div><div class="sheet evd" style="top:170px;z-index:8;padding-bottom:16px"><div class="hero"><img src="../../../public/landing/original/row-xhq-live.png" alt=""><div class="sh"></div><div class="tt"><span class="tagx" style="margin:0;background:#fff;color:#0B0B0C">Official</span><div class="an" style="font-size:30px;margin-top:6px">XHQ Live</div></div></div><div class="kv"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><div>Thu, Dec 3 · 20:00 your time<div class="t2" style="margin:0">20:00 UTC · about 1 hour</div></div></div><div class="kv"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 12h6M9 16h6"></path></svg></span><div>Monthly show. This time: what we learned shipping the beta.</div></div><div class="kv"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"></path><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"></path></svg></span><div>The link shows here 10 minutes before it starts</div></div><div class="kv" style="box-shadow:none;align-items:center"><div class="stack"><div class="av" style="background:#2F4A3F;width:28px;height:28px;box-shadow:0 0 0 2px #fff">NK</div><div class="av" style="background:#5C4A2F;width:28px;height:28px;box-shadow:0 0 0 2px #fff">PR</div><div class="av" style="background:#5C3A2F;width:28px;height:28px;box-shadow:0 0 0 2px #fff">KO</div><div class="av" style="background:#4A2F4A;width:28px;height:28px;box-shadow:0 0 0 2px #fff">RA</div></div><span>You and 13 others are going</span></div><div class="row" style="gap:8px;margin-top:8px"><button class="sm ok" style="height:42px;flex:1">✓ You’re in</button><button class="sm" style="height:42px;flex:1.4;background:#F3F2EE;color:#0B0B0C;box-shadow:none;gap:6px;display:inline-flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg>Add to my calendar</button></div><div class="t2" style="text-align:center;margin-top:12px;font-weight:700;color:#6D24E5">Open the XHQ Live Space ›</div></div></div><p class="cap">Tap an event · a short detail sheet</p></div><div><div class="ph"><div class="tb"><button class="pfp" aria-label="Your menu"><span style="display:grid;place-items:center;width:100%;height:100%;background:#3F3F2F;color:#fff;font:800 13px Inter">AS</span></button><div class="brand"><img src="../../../public/full-release/original/brand-x-mark-black.png" alt="" width="22" height="22">NXTU</div><button class="ik" aria-label="Your items: 1,550 X-Coins, 2 candy canes" style="width:52px;display:flex;align-items:center;justify-content:center;gap:0"><img src="../../../public/full-release/original/item-x-coin.png" alt="" style="width:28px;height:28px;margin:-3px;flex:none"><span style="margin-left:-6px"><span style="width:16px;height:16px;border-radius:5px;background:#D7263D;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 0 0 2px #0B0B0C"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"></path></svg></span></span></button><button class="ik" aria-label="Calendar" style="background:#fff;color:#0B0B0C;box-shadow:inset 0 0 0 2px #0B0B0C,0 3px 0 #0B0B0C"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></button><button class="ik" aria-label="Search" style=""><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button></div><div class="phd" style="padding-top:2px"><span class="pttl">Calendar<span style="color:#6D24E5">.</span></span><button class="sm pu" style="height:34px">+ Add event</button></div><div class="mo"><div class="mh"><b>December 2026</b><span class="sp2"></span><span class="ar">‹</span><span class="ar">›</span></div><div class="ml"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="mg"><div class="md x">30</div><div class="md">1</div><div class="md on">2<i></i></div><div class="md">3<i></i></div><div class="md">4<i></i></div><div class="md">5</div><div class="md">6</div><div class="md">7</div><div class="md">8<i></i></div><div class="md">9</div><div class="md">10<i></i></div><div class="md">11<i></i></div><div class="md">12<i></i></div><div class="md">13</div><div class="md">14</div><div class="md">15</div><div class="md">16</div><div class="md">17</div><div class="md">18<i></i></div><div class="md">19</div><div class="md">20</div><div class="md">21</div><div class="md">22</div><div class="md">23</div><div class="md">24</div><div class="md">25</div><div class="md">26</div><div class="md">27</div><div class="md">28</div><div class="md">29</div><div class="md">30</div><div class="md">31</div><div class="md x">1</div><div class="md x">2</div><div class="md x">3</div></div></div><div class="subrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg><div style="flex:1">Every event in my Google Calendar<div class="t2" style="margin:2px 0 0;font-size:11.5px;font-weight:500">One switch. Invites come with the link.</div></div><span class="tg3"></span></div><div class="day">Today · Wed 2</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-clock-room.jpg" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Practice exam 2<span class="tagx g">Group</span></div><div class="t2">18:00 · Claude Certified</div></div><button class="sm ok">✓ In</button></div><div class="day">Thu 3</div><div class="ev"><div class="th"><img src="../../../public/landing/original/row-xhq-live.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">XHQ Live<span class="tagx">Official</span></div><div class="t2">20:00 · 14 going</div><div style="margin-top:5px"><span class="gcal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4M10 15h4M12 13v4"></path></svg>Add to my calendar</span></div></div><button class="sm ok">✓ In</button></div><div class="day">Fri 4</div><div class="ev"><div class="th"><img src="../../../public/full-release/original/event-pixel-tower-room.png" alt=""></div><div style="flex:1;min-width:0"><div class="t1">Arena S13 match<span class="tagx">Official</span></div><div class="t2">18:00 · Tachyon plays</div></div><button class="sm pu">I’m in</button></div><div class="tabs"><button class="tab on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Home</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M6.5 6.5l3.4 3.4M17.5 6.5l-3.4 3.4M6.5 17.5l3.4-3.4M17.5 17.5l-3.4-3.4"></path></svg>Hub</button><button class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path></svg>Inbox<span class="dot">3</span></button></div><div class="scrim" style="position:absolute;inset:0;background:rgba(11,11,12,.4);z-index:7"></div><div class="sheet" style="top:150px;z-index:8"><div class="hdl"></div><div class="row"><span class="an" style="font-size:22px">Add event</span><span class="sp"></span><button class="sm pu" style="height:40px">Save</button></div><div class="row" style="margin-top:8px;gap:10px"><div class="th" style="width:90px;height:30px;border-radius:7px"><img src="../../../public/full-release/original/space-xforest-cover.jpg" alt=""></div><button class="sm" style="background:#F3F2EE;color:#0B0B0C;box-shadow:none;height:30px">Add image</button></div><div class="sf"><label>Title</label><div class="sfi foc">Secret Santa unboxing<span class="caret"></span></div></div><div style="display:flex;gap:8px"><div class="sf" style="flex:1"><label>Date</label><div class="sfi">Fri, Dec 18</div></div><div class="sf" style="flex:1"><label>Time (yours)</label><div class="sfi">20:00 Bogotá</div></div></div><div class="sf"><label>Link</label><div class="sfi" style="gap:8px"><span style="color:#A1A1A9">↗</span>youtube.com/live/…</div></div><div class="sf"><label>About</label><div class="sfi">We open every gift live. Bring popcorn.</div></div><div class="prow2" style="margin-top:8px">Also put it in the banner<span class="tg3 on"></span></div><p class="hint">Everyone sees it in their own time zone. People who switched on “every event” get the invite right away.</p></div></div><p class="cap">Admins · + Add event, in place</p></div></div>
+</body>
+</html>
