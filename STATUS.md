@@ -19,6 +19,19 @@
 - December 11: Vale re-ran the acceptance checks (same results, all 192 axe runs). Desktop onboarding designed (7 boards) with a fix prompt ready to run. See Design and QA follow-up.
 - GitHub Pages deployed commit `bbf4460`. [Live NXTU prototype](https://thegitmario.github.io/nxtu-prototype/) · [Deployment run](https://github.com/TheGitMario/nxtu-prototype/actions/runs/48309252472)
 
+## Onboarding rebuilt to the Dec 11 boards (December 11, 2026)
+
+- **What changed:** onboarding on desktop and phone now follows `FR-Onb-D-*` and `FR-Onb-Flow`, from `docs/handoff/onboarding-desktop-fix-prompt.md` plus backlog #20. Branch `nxtu/onboarding-desktop`. Built by Claude at Mario's request (he asked it to act as the dev team for this one).
+  - Desktop: full-width page, 68px top bar with the card meter in the centre, steps on the left (716px), the X-Teamer card building up on the right (380px).
+  - Phone: 20px inset, 46px titles, 54px full-width keys, full-width panels, tag chips, House questions then a 2 by 2 picker. The Make your mark key says "Find my House" on both.
+  - Six pieces (Notice, Details, Tags, House, Card, Wizard). Arrival isn't counted and has no reward. From XTU has five.
+  - The Wizard step comes before "You're in". Booking is optional: "I'll book it later" finishes onboarding. Booking opens a pick-a-time dialog, then "Call booked", then "You're in".
+  - New X-Teamer card component (`src/components/XTeamerCard.tsx`), five colours saved as `cardColour`.
+  - Feed: "Your first steps" with the 5 new steps in two columns, a "Your Wizard" box above Up next, and the New at X-Team post shows the mini card. "Buddy" is gone from the card.
+- **Checks run (cloud Chrome, built app):** 202 unit tests pass, typecheck and build pass. Measured every step at 1440 × 900 Dark against the prompt's table: all boxes within 1px. Phone at 390: inset 20, titles 46px, keys 54px, content 350px wide. axe-core on every step at 1440 Dark and Light and at 390: no findings in onboarding. The Feed still has the three known ones (#17, #18). Keyboard: focus stays in the reward and booking dialogs and returns to the opener. From XTU preview runs 0 to 4 of 5. Screenshots: `docs/verification/onboarding-2026-12-11/` (local).
+- **Not matched on purpose:** the "Missing: your time zone" box only shows when the time zone is missing (Eugenia has one). The voice hello box shows only when the Wizard saved a hello. The New at X-Team post sits in the feed list, not right under the first steps. "Join the New at X-Team call" is already ticked because Eugenia is going to it in the demo data. Onboarding stays dark in Light mode, like Arrival.
+- **Next:** Mario reviews the branch on his Mac (`npm run dev`), then merges and pushes to deploy.
+
 ## Design and QA follow-up (December 11, 2026)
 
 - **Vale's acceptance re-run (Dec 9 to 10):** same failures as the December 9 checks, now with all 192 axe runs on live and local (identical). Light contrast fails on 9 pages (Admin Reports and People are new). The two unnamed "reward" buttons are avatar-only buttons in Feed posts p06 and p07. 3 of 44 screens are within 4px. Real microphone and VoiceOver are still unverified. Report: `docs/verification/vale-acceptance-2026-12-10/` (local only).

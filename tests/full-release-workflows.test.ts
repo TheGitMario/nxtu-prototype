@@ -56,3 +56,18 @@ test('Welcome case steps and Full Release URLs remain scoped', () => {
     assert.deepEqual(readRoute(appPath('/admin/unknown',base),base),{kind:'not-found'})
   }
 })
+
+test('onboarding counts six pieces for a new X-Teamer and five from XTU, without Arrival', async () => {
+  const { welcomePieces, piecesDone, houseLean, newcomerFirstSteps } = await import('../src/services/onboarding.ts')
+  assert.deepEqual(welcomePieces(welcomeSteps(defaultWelcome,'new')),['consent','identity','tags','house','card','wizard'])
+  assert.equal(welcomePieces(welcomeSteps(defaultWelcome,'xtu')).length,5)
+  const progress = { version:defaultWelcome, case:'new' as const, completed:['arrival','consent'] as const, answers:{}, wizardUid:'demo-rafa' }
+  const steps = welcomeSteps(defaultWelcome,'new')
+  assert.equal(piecesDone({...progress,completed:[...progress.completed]},steps),1)
+  assert.equal(piecesDone({...progress,completed:[...steps],metWizard:true},steps),5)
+  assert.equal(piecesDone({...progress,completed:[...steps],booking:'2026-12-14T13:00:00Z'},steps),6)
+  assert.deepEqual(houseLean([]),{ counts:[0,0,0,0], suggested:undefined })
+  assert.equal(houseLean([1,0,1]).suggested,'Forge')
+  const first = newcomerFirstSteps({...progress,completed:[...steps],finished:true},'Rafa',{})
+  assert.deepEqual(first.map(step => [step.label,step.done]),[['Make your mark',true],['Meet your Wizard',true],['Book your call with Rafa',false],['Join the New at X-Team call',false],['Say hi in the feed',false]])
+})

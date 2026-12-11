@@ -43,9 +43,10 @@ import { searchDemo, rememberSearch, type SearchKind, type SearchResult } from '
 import ReleaseSettings, { type Appearance, type DeliveryChoices } from './components/ReleaseSettings'
 import ReleaseState from './components/ReleaseState'
 import { AdminClients, AdminFrame, AdminPeople, Reports, adminSections, type AdminSection, type Report } from './components/AdminRelease'
-import { Onboarding, ReleaseReward, WelcomeEditor, WizardNewcomers, type WizardHello } from './components/Onboarding'
+import { Onboarding, ReleaseReward, WelcomeEditor, WizardBooking, WizardNewcomers, type WizardHello } from './components/Onboarding'
+import WizardBox from './components/WizardBox'
 import { ReportNavigation } from './components/reportNavigation'
-import { defaultWelcome, newcomerAssignments, welcomeSteps, type WelcomeCase, type WelcomeProgress, type WelcomeVersion } from './services/onboarding'
+import { defaultWelcome, newcomerAssignments, newcomerFirstSteps, welcomeSteps, type WelcomeCase, type WelcomeProgress, type WelcomeVersion } from './services/onboarding'
 import { anniversaryDate, memberMonths } from './services/profileStory'
 import { APPEARANCE_KEY, visibleNotifications } from './services/preferences'
 import Inbox from './components/Inbox'
@@ -234,6 +235,7 @@ export default function App() {
   const [incomingShown, setIncomingShown] = useState(false)
   const showIncoming = useCallback(() => setIncomingShown(true), [])
   const [newcomerOpen, setNewcomerOpen] = useState(true)
+  const [feedBooking, setFeedBooking] = useState<HTMLElement | null>(null)
   const [bannerLikes, setBannerLikes] = useState<Record<string, string[]>>({})
   const [resetKey, setResetKey] = useState(0)
   // Replies, thanks joins, challenge entries and coin moves. Memory only, shared by every persona, cleared by Reset demo.
@@ -993,6 +995,20 @@ export default function App() {
   const progress = welcomePreview ?? (savedWelcome && (savedWelcome.completed.length || savedWelcome.finished)
     ? savedWelcome
     : { ...savedWelcome, version:welcomeVersion, case:savedWelcome?.case ?? 'new', completed:[], answers:{}, wizardUid:savedWelcome?.wizardUid ?? 'demo-rafa' })
+  const newcomerWizard = data.people.find(person => person.uid === (savedWelcome?.wizardUid ?? data.newcomer.buddyUid))
+  const newcomerWizardProfile = data.profiles.find(person => person.uid === newcomerWizard?.uid)
+  const newcomerCall = accessibleEvents.find(event => event.title === 'New at X-Team call')
+  const firstSteps = newcomerFirstSteps(savedWelcome, newcomerWizard?.displayName.split(' ')[0] ?? 'your Wizard', {
+    call: !!(newcomerCall && going[newcomerCall.id]),
+    hello: social.posts.some(post => post.authorUid === uid && !post.auto) || social.replies.some(reply => reply.authorUid === uid),
+  })
+  const showFirstSteps = !!viewer.newcomer && firstSteps.some(step => !step.done)
+  const firstStep = (key:string, opener:HTMLElement) => {
+    if (key === 'book') setFeedBooking(opener)
+    else if (key === 'call' && newcomerCall && !going[newcomerCall.id]) toggleEvent(newcomerCall.id)
+    else if (key === 'hello') openFreshComposer(opener)
+    else if (key === 'mark' || key === 'wizard') openWelcome()
+  }
   const updateWelcome = (value:WelcomeProgress) => {
     if (welcomePreview) setWelcomePreview(value)
     else if (canReadCommunity) setWelcomeRecords(rows => ({...rows,[uid]:value}))
@@ -1007,6 +1023,11 @@ export default function App() {
     const reward = progress.version.reward
     const parseTags = (text?:string) => text?.split(',').map(tag => tag.trim()).filter(Boolean).slice(0,12)
     const headStart = progress.answers.copyHeadStart ? headStarts[hiredLinks[uid]] : undefined
+    const houseName = progress.answers.house ?? profile?.house
+    const helps = parseTags(headStart?.helps ?? progress.answers.helps) ?? []
+    const into = parseTags(headStart?.into ?? progress.answers.into) ?? []
+    const wizardFirst = data.people.find(person => person.uid === progress.wizardUid)?.displayName.split(' ')[0]
+    const listWords = (words:string[]) => words.length < 2 ? words.join('') : `${words.slice(0,-1).join(', ')} and ${words.at(-1)}`
     setProfileChoices(rows => ({...rows,[uid]:{...rows[uid],helpsWith:parseTags(headStart?.helps ?? progress.answers.helps),
       into:parseTags(headStart?.into ?? progress.answers.into),photo:headStart?.photo ?? rows[uid]?.photo}}))
     if (progress.answers.house) setHouseOverrides(rows => ({...rows,[uid]:progress.answers.house!}))
@@ -1019,8 +1040,9 @@ export default function App() {
       ledger:reward ? [...current.ledger,{id:'welcome:'+uid,uid,itemTypeId:'xcoin',delta:reward,why:'reward',reason:'Arrived',balanceAfter:balance.xcoin+reward,refType:'admin',refId:'welcome',otherUid:'nxtu',publishedAt:at}] : current.ledger,
       posts:[...current.posts,{id:'new-at:'+uid,type:'auto',authorUid:uid,body:'',publishedAt:at,groupId:null,
         reactionCounts:{high_five:0,heart:0,check:0},edited:false,replyCount:0,photos:0,linkPreview:null,
-        auto:{kind:'new_member',refId:uid,headline:`${viewer.displayName} is new at X-Team`,detail:[progress.answers.house ?? profile?.house,progress.answers.into].filter(Boolean).join(' · '),
-          buttonText:'Say hi',countLine:null}}]})
+        auto:{kind:'new_member',refId:uid,headline:`${viewer.displayName} joined X-Team`,detail:[profile?.roleTitle,profile?.city,houseName && `House ${houseName}`].filter(Boolean).join(' · '),
+          buttonText:'Say hi',countLine:'Be the first to welcome them',card:{colour:progress.answers.cardColour,house:houseName,role:[profile?.roleTitle,profile?.city].filter(Boolean).join(' · '),
+            blurb:[helps.length ? `Helps with ${listWords(helps).toLowerCase()}.` : '',into.length ? `Into ${listWords(into).toLowerCase()}.` : '',wizardFirst ? `Wizard: ${wizardFirst}.` : ''].filter(Boolean).join(' ')}}}]})
   }
   const exportMyData = () => {
     const payload = { profile, choices:profileChoices[uid], preferences, delivery:deliveryOverrides[uid],
@@ -1088,7 +1110,7 @@ export default function App() {
             onDelivery={(key,value) => setDeliveryOverrides(rows => ({...rows,[uid]:{...rows[uid],[key]:value}}))}
             onShare={value => setShareAnniversary(rows => ({...rows,[uid]:value}))}/>}
           {screen === 'welcome' && <Onboarding key={uid + ':' + (welcomePreview?.case ?? 'live')} viewer={viewer} profile={profile} progress={progress}
-            wizard={data.people.find(person => person.uid===progress.wizardUid)} preview={!!welcomePreview} headStart={headStarts[hiredLinks[uid]]}
+            wizard={data.people.find(person => person.uid===progress.wizardUid)} wizardProfile={data.profiles.find(person => person.uid===progress.wizardUid)} preview={!!welcomePreview} headStart={headStarts[hiredLinks[uid]]}
             privateRows={Object.entries(ownPrivateDetails(world,social,viewer) ?? {}).filter(([key]) => ['street','location','phone','taxId','personalEmail'].includes(key)).map(([key,value]) => [
               {street:'Address',location:'City and country',phone:'Phone',taxId:'Tax ID',personalEmail:'Personal email'}[key] ?? key,value || 'Not saved'])}
             onChange={updateWelcome} onEditDetails={() => openOrders(document.activeElement as HTMLElement, true)} onFinish={finishWelcome} hello={greetings[uid]}
@@ -1121,6 +1143,7 @@ export default function App() {
             onVote={votePost}
             onHide={postId => setHidden(previous => ({ ...previous, [uid]: [...(previous[uid] ?? []), postId] }))}
             onShowIncoming={showIncoming} onToggleNewcomer={() => setNewcomerOpen(open => !open)} onWelcome={openWelcome}
+            firstSteps={showFirstSteps ? firstSteps : null} onFirstStep={firstStep}
             banners={feedBanners} postedTick={postedTick} bannerEditor={inlineBannerId && isAdministrator(viewer) && feedBanners.some(b=>b.id===inlineBannerId) ? <BannerForm inline key={inlineBannerId} banner={feedBanners.find(b=>b.id===inlineBannerId)!} create={false} opener={null} world={world} state={social} onClose={()=>setInlineBannerId(null)} onSave={banner=>{const error=adminAction({kind:'save_banner',banner,create:false},crypto.randomUUID());if(!error)setInlineBannerId(null);return error}}/> : null} onCompose={opener => { setSheet(null); openFreshComposer(opener) }} /></div>
           <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onAchievements={() => navigate('achievements')} onRefer={() => navigate('refer')} onNotice={setToast} onSubmit={sendSpace} /></div>
           </div>
@@ -1171,7 +1194,8 @@ export default function App() {
           </Activity>
           <div hidden={screen !== 'inbox' || !!activeSpace || profilePage || ordersOpen}><Inbox onFeed={() => navigate('home')} viewerUid={uid} key={`${uid}-${resetKey}`} balances={balance} eventCounts={eventCounts} eventGoing={going} rows={inboxRows} done={social.inboxDone[uid] ?? []} read={social.inboxRead[uid] ?? []} people={data.people} itemNames={itemNames} onRead={ids => commit(markInboxRead(socialRef.current, uid, ids))} onLedger={openLedger} onOpen={openInboxItem} onReply={replyInbox} onRespond={(row,wantsGoing) => { if (row.eventId && !!going[row.eventId] !== wantsGoing) toggleEvent(row.eventId); commit(markInboxDone(socialRef.current,uid,[row.id])) }} /></div>
         </main>
-        {feedEvents.length > 0 && <aside aria-label="Up next" hidden={!!(activeSpace || thread || profilePage || ordersOpen || screen !== 'home')} className="feed-rail sticky top-0 shrink-0 self-start"><UpNext timeZone={zone} events={feedEvents} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} /></aside>}
+        {feedEvents.length > 0 && <aside aria-label="Up next" hidden={!!(activeSpace || thread || profilePage || ordersOpen || screen !== 'home')} className="feed-rail sticky top-0 shrink-0 self-start">{showFirstSteps && newcomerWizard && <WizardBox wizard={newcomerWizard} profile={newcomerWizardProfile} booked={!!savedWelcome?.booking}
+          onBook={opener => setFeedBooking(opener)} onMessage={() => {setToast('Message on Slack is simulated in this prototype. Nothing was sent.')}}/>}<UpNext timeZone={zone} events={feedEvents} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} /></aside>}
       </div>
     </div>
     <Activity mode={ordersOpen || suspendedPage ? 'hidden' : 'visible'}>{suspendedPage ? suspendedPage.thread : threadContent}</Activity>
@@ -1206,6 +1230,8 @@ export default function App() {
         return null
       }} />}
     {standin && standin.id !== 'standin-1' && <Sheet title={standin.name} returnFocus={standin.opener} onClose={leaveSpace}><p className="text-sm leading-6">{data.spaces.find(s=>s.name===standin.name)?.fictionalSubmission ? `${standin.name} is an approved fictional preview. No app is connected and no data access is granted.` : `${standin.name} is a real X-Team Space. It isn’t part of this prototype.`}</p></Sheet>}
+    {feedBooking && newcomerWizard && <WizardBooking wizard={newcomerWizard} wizardProfile={newcomerWizardProfile} viewer={viewer} viewerZone={profile?.timeZone} opener={feedBooking}
+      onClose={() => setFeedBooking(null)} onBook={at => {setFeedBooking(null);updateWelcome({...progress,booking:at});setToast(`Call booked with ${newcomerWizard.displayName.split(' ')[0]}. It’s in both calendars.`)}}/>}
     {thanksMoment&&<ThanksMoment name={thanksMoment} onClose={()=>setThanksMoment(null)}/>}
     {screen==='home' && !activeSpace && !profilePage && !ordersOpen && !detailStack.length && <MobileComposeKey onCompose={opener => openFreshComposer(opener)} />}
     {toast && <Toast key={toastState.id} message={toast} />}

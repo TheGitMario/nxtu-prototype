@@ -83,7 +83,9 @@ export interface Post {
   reward?: RewardConfig & { paidCount: number }
   milestone?: Milestone
   lock?: Lock
-  auto?: { participantUids?: string[]; refId?: string; kind: AutoKind; headline: string; detail: string; buttonText: string; countLine: string | null }
+  auto?: { participantUids?: string[]; refId?: string; kind: AutoKind; headline: string; detail: string; buttonText: string; countLine: string | null
+    /** New at X-Team posts made by onboarding carry the newcomer's card. */
+    card?: { colour?: 'violet' | 'gold' | 'green' | 'coral' | 'blue'; house?: string; role?: string; blurb?: string } }
 }
 export interface Group { badge?: string; removed?: boolean; status?: 'open' | 'closed'; endsAt?: string | null; goal?: string; managerUids?: string[]; invitedUids?: string[]; mutedUids?: string[]; closedHow?: 'date' | 'goal' | 'manual'; picture?: string; removedPostIds?: string[]; tags?: string[]; id: string; name: string; about: string; access: 'open' | 'invite_only'; lifetime: 'forever' | 'until_date' | 'until_goal'; memberUids: string[]; managerUid: string; hasNewFor: string[] }
 export interface BannerFocalPoint { x: number; y: number }

@@ -38,8 +38,8 @@ Items 1 to 5 of Vale's list were never posted, so ask her for them.
 | 16 | Light-mode contrast under 4.5:1 on 9 pages (red keys and tags, grey on violet): pick new tokens | Design, then Dev |
 | 17 | Avatar-only buttons in Feed posts have no name. The Feed behind the reward isn't inert | Dev |
 | 18 | ARIA fixes: Inbox unread dots, Pinned items, Admin filter tabs, definition lists, unreachable scrollers, separator in the Feed list | Dev |
-| 19 | Onboarding on desktop: designed Dec 11, fix prompt ready (`docs/handoff/onboarding-desktop-fix-prompt.md`) | Dev |
-| 20 | Onboarding on phone: 20px inset, 46px titles, 54px keys, full-width panel, tag chips on Make your mark, key says "Find my House" (decided Dec 11) | Dev |
+| 19 | Onboarding on desktop: built Dec 11 on branch `nxtu/onboarding-desktop`, not merged yet | QA |
+| 20 | Onboarding on phone: 20px inset, 46px titles, 54px keys, full-width panel, tag chips on Make your mark, key says "Find my House" (decided Dec 11). Built Dec 11 on branch `nxtu/onboarding-desktop` | QA |
 | 21 | Admin and Recruiting: table and pane widths, row and key heights, filter chips on the right, Candidates detail below the table, Economy with two charts. For each, the app changes or Mario approves the difference | Design decision, then Dev |
 | 22 | Smaller fixes: Your items tiles, Settings rows on phone, Calendar desktop cells, Candidate tiles and keys | Dev |
 | 23 | Home + Hub structure: Hub, Groups, Orders, Search and People on phone too tall or reshaped, missing nav labels, extra filter chip row on the Feed | Design check, then Dev |

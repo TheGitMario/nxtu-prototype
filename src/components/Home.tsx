@@ -8,6 +8,7 @@ import Avatar from './Avatar'
 import IncomingPostsNotice from './IncomingPostsNotice'
 import BannerStrip from './Banner.tsx'
 import NewcomerCard from './NewcomerCard.tsx'
+import type { NewcomerStepState } from '../services/onboarding.ts'
 import PostCard from './PostCard.tsx'
 
 interface HomeProps {
@@ -21,12 +22,13 @@ interface HomeProps {
   onTakeChallenge(postId: string, opener: HTMLElement | null): void; onAutoAction(postId: string, opener: HTMLElement | null): void
   onReaction(postId: string, key: string): void; onVote(postId: string, option: number): void; onHide(postId: string): void
   onShowIncoming(): void; onToggleNewcomer(): void; onWelcome(): void
+  firstSteps: NewcomerStepState[] | null; onFirstStep(key: string, opener: HTMLElement): void
   banners: Banner[]; postedTick: number; onCompose(opener: HTMLElement | null): void
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
 export default function Home(props: HomeProps) {
-  const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, newcomerOpen, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, onToggleNewcomer, onWelcome, banners, postedTick, onCompose } = props
+  const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, firstSteps, onFirstStep, banners, postedTick, onCompose } = props
   const active = props.active !== false
   const heading = useRef<HTMLHeadingElement>(null)
   const feed = useRef<HTMLDivElement>(null)
@@ -84,8 +86,6 @@ export default function Home(props: HomeProps) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     scrollRef.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
-  const buddy = data.people.find(person => person.uid === data.newcomer.buddyUid)
-  const showNewcomer = viewer.newcomer && viewer.uid === data.newcomer.uid
 
   const card = (postId: string) => {
     const post = shown.find(item => item.id === postId)!
@@ -102,7 +102,7 @@ export default function Home(props: HomeProps) {
       <button type="button" aria-label="Write a post" onClick={event => onCompose(event.currentTarget)} className="composer-prompt min-w-0 flex-1 bg-page px-3 py-3 text-left text-sm text-muted">What’s on your mind?</button>
       <button type="button" onClick={event => onCompose(event.currentTarget)} className="primary-button shrink-0 px-4 py-3 text-sm font-semibold">+ Post</button>
     </section>
-    {showNewcomer && <NewcomerCard person={viewer} profile={data.profiles.find(item => item.uid === viewer.uid)} buddy={buddy} steps={data.newcomer.steps} open={newcomerOpen} onToggle={onToggleNewcomer} onWelcome={onWelcome} />}
+    {firstSteps && <NewcomerCard steps={firstSteps} onStep={onFirstStep} />}
     <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={isAdministrator(viewer)} people={data.people} onNotice={setNotice} />
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">

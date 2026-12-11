@@ -17,6 +17,7 @@ import Body from './Body.tsx'
 import Avatar from './Avatar'
 import BrandMark from './BrandMark'
 import ItemIcon from './ItemIcon'
+import { XTeamerMini } from './XTeamerCard'
 import PersonLink from './PersonLink.tsx'
 import { DotsIcon, LockIcon, PollIcon, ChallengeIcon, FlagIcon, CloseIcon, LinkIcon, EditIcon, TrashIcon, GiftIcon, PhotoIcon, CheckIcon, HeartIcon } from './icons.tsx'
 import ReactionBar from './Reactions.tsx'
@@ -222,7 +223,9 @@ export default function PostCard(props: PostCardProps) {
   const autoPerson = post.auto && (people.find(person=>person.uid===post.auto?.refId)??people.find(person=>post.auto!.headline.startsWith(person.displayName)))
   const autoBlock = post.auto && <div className="auto-post-content">
     <div className="auto-post-label"><BrandMark/><span>{autoLabel[post.auto.kind]}</span><time className="sr-only" dateTime={post.publishedAt}>{relativeTime(post.publishedAt)}</time></div>
-    <div className="auto-person-row">{autoPerson&&<PersonLink uid={autoPerson.uid} className="shrink-0"><Avatar uid={autoPerson.uid} name={autoPerson.displayName}/></PersonLink>}<div><p className="auto-headline">{autoPerson?<><PersonLink uid={autoPerson.uid}>{autoPerson.displayName}</PersonLink>{post.auto.headline.startsWith(autoPerson.displayName)?post.auto.headline.slice(autoPerson.displayName.length):` ${post.auto.headline}`}</>:post.auto.headline}</p>{post.auto.kind !== 'challenge_closed' && <p className="auto-detail">{post.auto.detail}</p>}</div></div>
+    {post.auto.kind === 'new_member' && post.auto.card && autoPerson ? <div className="auto-newmember"><XTeamerMini data={{uid:autoPerson.uid,name:autoPerson.displayName,role:post.auto.card.role,house:post.auto.card.house}} colour={post.auto.card.colour}/>
+      <div className="min-w-0"><p className="auto-newmember-title"><PersonLink uid={autoPerson.uid}>{autoPerson.displayName}</PersonLink> joined X-Team</p><p className="auto-detail">{post.auto.detail}</p>{post.auto.card.blurb && <p className="auto-newmember-blurb">{post.auto.card.blurb}</p>}</div></div>
+    : <div className="auto-person-row">{autoPerson&&<PersonLink uid={autoPerson.uid} className="shrink-0"><Avatar uid={autoPerson.uid} name={autoPerson.displayName}/></PersonLink>}<div><p className="auto-headline">{autoPerson?<><PersonLink uid={autoPerson.uid}>{autoPerson.displayName}</PersonLink>{post.auto.headline.startsWith(autoPerson.displayName)?post.auto.headline.slice(autoPerson.displayName.length):` ${post.auto.headline}`}</>:post.auto.headline}</p>{post.auto.kind !== 'challenge_closed' && <p className="auto-detail">{post.auto.detail}</p>}</div></div>}
     {post.auto.kind === 'challenge_closed' && social.participantUids.length > 0 && <div className="closed-participants" aria-label="Challenge participants">{social.participantUids.slice(0,5).map(uid => <PersonLink key={uid} uid={uid} label={`View ${nameOf(uid)}’s profile`}><Avatar uid={uid} name={nameOf(uid)} size={38} title={nameOf(uid)} className="border-2 border-card" /></PersonLink>)}</div>}
   </div>
   const autoActions = post.auto && <div className="auto-actions"><button type="button" onClick={event=>post.auto?.kind==='group_goal'?onGroup(post.groupId ?? post.auto.refId ?? ''):onAutoAction(post.id,event.currentTarget)} className="post-reply tactile-black">{post.auto.kind === 'birthday' ? 'Wish him well' : post.auto.buttonText}</button>{social.autoCountLine ? <span>{social.autoCountLine}</span> : post.auto.kind === 'challenge_closed' ? <span>{post.auto.detail}</span> : null}</div>

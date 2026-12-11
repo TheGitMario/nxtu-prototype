@@ -313,13 +313,13 @@ export const spaces: SpaceDefinition[] = [
 export const forest = { Tachyon:5, Chronos:3, Forge:2, Quantum:2 }
 export const treePrice = 200
 export const newcomerSteps = [
-  { key: 'profile', label: 'Make your card', line: 'Add a photo and what you can help with.', trigger: 'profile_photo_and_help_tag' },
-  { key: 'house', label: 'Meet your House', line: 'See who else is in {House}.', trigger: 'open_house_search' },
-  { key: 'hello', label: 'Say hi in the feed', line: 'Post anything, or reply to someone.', trigger: 'first_home_post_or_reply' },
+  { key: 'mark', label: 'Make your mark', line: 'Tags on your card, picked during onboarding.', trigger: 'onboarding_tags' },
+  { key: 'wizard', label: 'Meet your Wizard', line: 'Reach the Wizard step in onboarding.', trigger: 'onboarding_wizard' },
+  { key: 'book', label: 'Book your call with Rafa', line: 'Pick a time from your Wizard’s free times.', trigger: 'wizard_call_booked' },
   { key: 'call', label: 'Join the New at X-Team call', line: "Say I’m in to the next one.", trigger: 'rsvp_newcomer_call' },
-  { key: 'thanks', label: 'Thank someone', line: 'Anyone who helped you this week.', trigger: 'first_thanks' },
+  { key: 'hello', label: 'Say hi in the feed', line: 'Post anything, or reply to someone.', trigger: 'first_home_post_or_reply' },
 ]
-export const newcomer = { uid: 'demo-eugenia', buddyUid: 'demo-rafa', steps: newcomerSteps.map(step => ({ ...step, doneAt: ['house', 'call'].includes(step.key) ? '2026-12-03T12:00:00Z' : null })) }
+export const newcomer = { uid: 'demo-eugenia', buddyUid: 'demo-rafa', steps: newcomerSteps.map(step => ({ ...step, doneAt: null })) }
 export const trophies: Trophy[] = [
   ...[10,25,50,100].map(n => ({ id: `received-${n}`, name: `${n} thanks received`, value: 'servant_heart' as const, kind: 'automatic' as const, metric: 'thanks_received', threshold: n })),
   ...[1,10,50,100].map(n => ({ id: `given-${n}`, name: n === 1 ? 'First thanks given' : `${n} thanks given`, value: 'grateful_mind' as const, kind: 'automatic' as const, metric: 'thanks_given', threshold: n })),
