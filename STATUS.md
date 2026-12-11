@@ -30,7 +30,9 @@
   - Feed: "Your first steps" with the 5 new steps in two columns, a "Your Wizard" box above Up next, and the New at X-Team post shows the mini card. "Buddy" is gone from the card.
 - **Checks run (cloud Chrome, built app):** 202 unit tests pass, typecheck and build pass. Measured every step at 1440 × 900 Dark against the prompt's table: all boxes within 1px. Phone at 390: inset 20, titles 46px, keys 54px, content 350px wide. axe-core on every step at 1440 Dark and Light and at 390: no findings in onboarding. The Feed still has the three known ones (#17, #18). Keyboard: focus stays in the reward and booking dialogs and returns to the opener. From XTU preview runs 0 to 4 of 5. Screenshots: `docs/verification/onboarding-2026-12-11/` (local).
 - **Not matched on purpose:** the "Missing: your time zone" box only shows when the time zone is missing (Eugenia has one). The voice hello box shows only when the Wizard saved a hello. The New at X-Team post sits in the feed list, not right under the first steps. "Join the New at X-Team call" is already ticked because Eugenia is going to it in the demo data. Onboarding stays dark in Light mode, like Arrival.
-- **Next:** Mario reviews the branch on his Mac (`npm run dev`), then merges and pushes to deploy.
+- **Live:** merged and deployed as `4ec411d`.
+- **Follow-up fix (`1670408`):** Change photo uploads a picture in place, and every Edit stays inside onboarding. Address, phone and tax ID open the shipping form in a dialog, prefilled from XTU. Work emails fold accents.
+- **Decided (Mario, Dec 11):** role and city stay editable by the person in onboarding, even though they come from the HR record. For now the edit reaches the card and the New at X-Team post, not the People profile.
 
 ## Design and QA follow-up (December 11, 2026)
 
