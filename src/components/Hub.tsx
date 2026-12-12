@@ -1,6 +1,6 @@
 import { isAdministrator } from '../services/permissions'
 import ReleaseImage from './ReleaseImage'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { DemoData } from '../mock/mockData'
 import type { Person, SpaceSubmission } from '../types'
 import { canSubmitSpace, returnedSubmissions, submissionsFor, type SocialState } from '../services/socialState'
@@ -11,33 +11,12 @@ import ExternalQuickLink from './ExternalQuickLink'
 import { PersonIcon, PeopleIcon as GroupIcon, TrophyIcon, HandshakeIcon } from './icons'
 
 
-export default function Hub({ active, data, viewer, state, onSpace, onPeople, onGroups, onAchievements, onRefer, onNotice, onSubmit, favoriteIds = [], onToggleFavorite, focusFavorite = 0 }: {
+export default function Hub({ active, data, viewer, state, onSpace, onPeople, onGroups, onAchievements, onRefer, onNotice, onSubmit, favoriteIds = [], onToggleFavorite }: {
   favoriteIds?: string[]; onToggleFavorite?(spaceId: string): void
-  /** Bumped by the Feed's ★ Favorites chip: scroll to the first starred Space and focus it. */
-  focusFavorite?: number
   active: boolean; data: DemoData; viewer: Person; state: SocialState; onSpace(id: string, opener: HTMLElement): void; onPeople(): void; onGroups(): void; onAchievements(): void; onRefer(): void; onNotice(text: string): void
   onSubmit(input: Omit<SpaceSubmission, 'id' | 'uid' | 'status'>, key: string, revisionId?: string): string | null
 }) {
   const [all, setAll] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!focusFavorite) return
-    let frame = 0, timer = 0
-    // Two frames: let the route change and its scroll restore finish first.
-    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => {
-      const wrap = root.current?.querySelector<HTMLElement>('.space-card-wrap[data-favorite]')
-      const target = wrap ?? root.current?.querySelector<HTMLElement>('#spaces-title')
-      if (!target) return
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      target.scrollIntoView({ block: wrap ? 'center' : 'start', behavior: reduced ? 'auto' : 'smooth' })
-      if (wrap) {
-        wrap.querySelector<HTMLElement>('.space-card')?.focus({ preventScroll: true })
-        wrap.classList.add('is-arrived')
-        timer = window.setTimeout(() => wrap.classList.remove('is-arrived'), 1600)
-      }
-    }) })
-    return () => { cancelAnimationFrame(frame); clearTimeout(timer) }
-  }, [focusFavorite])
   const pending = submissionsFor(data,state).filter(submission => !state.reviews[submission.id] && (submission.uid === viewer.uid || isAdministrator(viewer)))
   // Keep the fixture/service contracts intact; this is the requested Hub presentation order.
   const order = ['vault', 'standin-0', 'xforest', 'standin-1', 'standin-2', 'standin-3']
@@ -45,7 +24,7 @@ export default function Hub({ active, data, viewer, state, onSpace, onPeople, on
   // Starred Spaces (up to two) come first, so phone Hub needs no extra section for them.
   const spaces = sortFavoritesFirst(ordered, favoriteIds)
   const unreadGroups = data.groups.filter(group => group.memberUids.includes(viewer.uid) && group.hasNewFor.includes(viewer.uid)).length
-  return <div ref={root} className="hub-view">
+  return <div className="hub-view">
     {active && <><h1 className="screen-title hub-title">Hub.</h1><h1 className="spaces-title sr-only">Spaces</h1></>}
     <section aria-labelledby="quick-links" className="quick-links-panel"><div className="section-heading"><h2 id="quick-links">Quick links</h2><button type="button" className="text-accent text-sm font-semibold" onClick={() => onNotice(isAdministrator(viewer) ? 'Quick link editing is a later build.' : 'Admins pick Quick links. Editing is a later build.')}>Edit</button></div><div className="quick-links-grid">
       {data.quickLinks.map(link => <ExternalQuickLink key={link.label} label={link.label} target={link.target} mobile />)}

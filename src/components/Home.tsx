@@ -25,8 +25,6 @@ interface HomeProps {
   onShowIncoming(): void; onToggleNewcomer(): void; onWelcome(): void
   firstSteps: NewcomerStepState[] | null; onFirstStep(key: string, opener: HTMLElement): void
   banners: Banner[]; postedTick: number; onCompose(opener: HTMLElement | null): void
-  /** The ★ Favorites chip opens Spaces at the viewer's first starred Space. */
-  onFavorites?(opener: HTMLElement): void
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
@@ -110,11 +108,8 @@ export default function Home(props: HomeProps) {
     <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={isAdministrator(viewer)} people={data.people} onNotice={setNotice} />
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">
-      {POST_FILTERS.map(item => [<button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Prompts' ? 'Polls' : item}</button>,
-        // Not a filter: a shortcut that opens Spaces at your first favorite.
-        item === 'All' && props.onFavorites && <button key="favorites" type="button" className="favorites-shortcut shrink-0 border-2 border-line bg-card text-ink hover:border-ink"
-          onClick={event => props.onFavorites?.(event.currentTarget)}><span aria-hidden="true" className="filter-star">★</span>Favorites</button>])}
+      {POST_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
+        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Prompts' ? 'Polls' : item}</button>)}
     </div>
     {/* Only a filtered feed gets a summary line, so All doesn't reserve an empty row above the first post. */}
     <p className={`feed-filter-summary ${filter==='All'?'is-empty':''}`} aria-hidden={filter==='All'} aria-live="polite">{filter === 'Prompts' ? 'Polls' : filter}, newest first · {shown.length}</p></div>

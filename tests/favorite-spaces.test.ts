@@ -24,8 +24,8 @@ test('starred Spaces come first in the order they were starred; the rest keep th
   assert.deepEqual(sortFavoritesFirst(spaces, []).map(space => space.id), spaces.map(space => space.id))
 })
 
-test('Favorites is a shortcut to Spaces, not a feed filter', () => {
-  assert.ok(!(POST_FILTERS as string[]).includes('Favorites'))
+test('the Feed filters are post types only: no Favorites chip (Mario, Dec 12)', () => {
+  assert.deepEqual(POST_FILTERS, ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups'])
   const feed = visiblePosts(mockData.posts, mockData.groups, 'demo-lucia')
   assert.equal(applyFilter(feed, 'All').length, feed.length)
 })
