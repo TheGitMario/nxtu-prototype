@@ -3585,3 +3585,17 @@ img.ob-photo-upload, .xcard img.ph0, img.xmini-photo { object-fit:cover; }
 .your-space-row strong+span {display:block;font-size:12px;color:var(--color-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .your-space-live {font-size:10px;font-weight:800;color:#FF6B81;text-transform:uppercase;letter-spacing:.04em}
 .your-spaces-card .space-star {position:static;width:32px;height:32px;background:none;color:#F5C542}
+/* Desktop sidebar as in HS-Desktop-Feed: a 260px panel pinned to the left edge at every desktop width, outside the
+   centred content. Its background and right rule are painted on the scroller so they run the full height. The logo
+   column is 236px + the 24px header padding, so the wordmark lines up with the panel. */
+@container app (min-width:1024px) {
+ .app-shell {--feed-sidebar-width:260px;--feed-sidebar-offset:0px}
+ .topbar-inner {grid-template-columns:236px minmax(0,1fr) 288px}
+ .app-scroll:has(> .app-layout > .desktop-sidebar) {
+   background:linear-gradient(to right,var(--color-card) 0 258.5px,var(--color-line) 258.5px 260px,transparent 260px) no-repeat;
+ }
+ .app-layout:has(> .desktop-sidebar) {max-width:none!important;margin-inline:0;padding-left:0}
+ .app-layout > .desktop-sidebar {flex:0 0 260px;width:260px;margin:0;padding:0 12px;top:16px}
+ .feed-layout:has(> .desktop-sidebar) > main {margin-left:auto}
+ .feed-layout:has(> .desktop-sidebar) > .feed-rail:not([hidden]) {margin-right:auto}
+}
