@@ -10,6 +10,7 @@ import BannerStrip from './Banner.tsx'
 import NewcomerCard from './NewcomerCard.tsx'
 import type { NewcomerStepState } from '../services/onboarding.ts'
 import PostCard from './PostCard.tsx'
+import { spaceLabel } from '../services/favoriteSpaces.ts'
 
 interface HomeProps {
   bannerEditor?: ReactNode
@@ -24,6 +25,8 @@ interface HomeProps {
   onShowIncoming(): void; onToggleNewcomer(): void; onWelcome(): void
   firstSteps: NewcomerStepState[] | null; onFirstStep(key: string, opener: HTMLElement): void
   banners: Banner[]; postedTick: number; onCompose(opener: HTMLElement | null): void
+  /** The viewer's starred Spaces (up to two), for the Favorites filter. */
+  favoriteSpaceIds?: string[]
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
@@ -47,7 +50,9 @@ export default function Home(props: HomeProps) {
 
   const everything = [...social.posts.filter(post => !social.removedByModeration?.includes(post.id)), ...(incomingShown ? [...data.incomingPosts, ...data.posts] : data.posts)]
   const visible = visiblePosts(everything, data.groups, viewer.uid, hidden)
-  const shown = applyFilter(visible, filter)
+  const favoriteSpaceIds = props.favoriteSpaceIds ?? []
+  const shown = applyFilter(visible, filter, favoriteSpaceIds)
+  const spaceNames = Object.fromEntries(data.spaces.map(space => [space.id, spaceLabel(space)]))
   const { fresh, older } = splitCaughtUp(shown)
   const incoming = !incomingShown && arrivalsReady
     ? visiblePosts(data.incomingPosts, data.groups, viewer.uid, hidden).filter(post => !everything.some(row => row.id === post.id))
@@ -89,7 +94,7 @@ export default function Home(props: HomeProps) {
 
   const card = (postId: string) => {
     const post = shown.find(item => item.id === postId)!
-    return <li key={post.id}><PostCard profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames}
+    return <li key={post.id}><PostCard spaceName={post.spaceId ? spaceNames[post.spaceId] : undefined} profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames}
       mine={mineFor(post.id)} counts={countsFor(post)} pollVotes={pollVotesFor(post.id)} vote={votes[post.id] ?? null} social={postSocial(world, social, post, viewer, countsFor(post))}
       onReaction={onReaction} onVote={onVote} onHide={onHide} onNotice={setNotice}
       onOpenThread={onOpenThread} onSayThanks={onSayThanks} onTakeChallenge={onTakeChallenge} onAutoAction={onAutoAction} /></li>
@@ -107,10 +112,11 @@ export default function Home(props: HomeProps) {
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">
       {POST_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Prompts' ? 'Polls' : item}</button>)}
+        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Favorites' && <span aria-hidden="true" className="filter-star">★</span>}{item === 'Prompts' ? 'Polls' : item}</button>)}
     </div>
+    {/* Only a filtered feed gets a summary line, so All doesn't reserve an empty row above the first post. */}
     <p className={`feed-filter-summary ${filter==='All'?'is-empty':''}`} aria-hidden={filter==='All'} aria-live="polite">{filter === 'Prompts' ? 'Polls' : filter}, newest first · {shown.length}</p></div>
-    {shown.length === 0 && <p className="border border-line bg-card p-6 text-sm text-muted">Nothing here yet. Try another filter.</p>}
+    {shown.length === 0 && <p className="border border-line bg-card p-6 text-sm text-muted">{filter === 'Favorites' ? favoriteSpaceIds.length ? 'Your favorite Spaces haven’t posted yet.' : 'Star up to 2 Spaces to see their posts here. Find the star on each Space in Spaces.' : 'Nothing here yet. Try another filter.'}</p>}
     <ul ref={postList} className="flex flex-col gap-4" aria-label="Feed">
       {fresh.map(post => card(post.id))}
       {fresh.length > 0 && older.length > 0 && <li role="separator" className="caught-up-divider"><p><span aria-hidden="true">✓ </span>You're all caught up</p><p>That's everything from the last 3 days. Older posts keep coming below.</p></li>}

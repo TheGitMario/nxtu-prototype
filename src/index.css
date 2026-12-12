@@ -3541,3 +3541,47 @@ picture { --release-image-focal: var(--release-image-desktop); }
 .ob-shipping { color:var(--color-ink); }
 img.ob-photo-upload, .xcard img.ph0, img.xmini-photo { object-fit:cover; }
 .sheet-panel.ob-shipping, .sheet-panel.ob-booking { padding:12px 20px 20px!important; }
+
+/* Favorite Spaces and layout fixes (favorite-spaces branch, Dec 11 review). */
+/* Desktop widths from the Dec 11 shell: sidebar 232, main 672, rail 320. */
+.app-shell {--feed-main-max:672px}
+@container app (min-width:1280px) {.app-shell {--feed-rail-width:320px}}
+/* Feed: no empty summary row under the filters on All; the line shows only while a filter is on. */
+.feed-filter-summary.is-empty {display:none}
+.feed-filters .filter-star {color:#F5C542;margin-right:5px}
+.feed-filters button[aria-pressed=true] .filter-star {color:inherit}
+.post-space-name {font-weight:800;color:var(--color-ink)}
+@container app (max-width:1023px) {
+ /* The floating + leaves with the bottom bar on scroll down and comes back with it, so it never sits alone over a post. */
+ .mobile-compose-float {transform:translateY(calc(var(--mobile-bottom-offset,0px) * 2.4))}
+ .app-shell:has(.mobile-compose-float:not([hidden] *)) .app-scroll {
+   margin-bottom:max(0px,calc(var(--mobile-bottom-height,62px) + 82px - var(--mobile-bottom-offset,0px) * 2.4));
+ }
+}
+/* A star on every Space card; starred Spaces sort first in Hub. */
+.space-card-wrap {position:relative;min-width:0;display:flex}
+.space-card-wrap>.space-card {flex:1;min-width:0}
+.space-star {position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;border:0;background:rgb(11 11 12 / .72);color:#fff;cursor:pointer;transition:transform 80ms linear,background-color 80ms linear}
+.space-star[aria-pressed=true] {color:#F5C542;background:rgb(11 11 12 / .85)}
+.space-star:hover {background:#0B0B0C}
+.space-star[data-pressed] {transform:scale(.92)}
+.space-card-wrap[data-favorite]>.space-card {border-color:#F5C542}
+/* Sidebar: Favorites under Feed and Spaces. */
+.favorites-section .rail-live-dot {width:8px;height:8px;border-radius:50%;background:#FF6B81;flex:none}
+.favorites-hint {margin:2px 12px 0;font-size:12px;line-height:1.45;color:var(--color-muted)}
+/* Feed rail: Your spaces card under Up next. */
+.your-spaces-card {border-radius:16px;padding:16px}
+.your-spaces-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.your-spaces-head h2 {font:400 20px/1.15 var(--font-title);text-transform:uppercase;margin:0}
+.your-spaces-head button,.your-spaces-browse {font-size:12px;font-weight:700;color:var(--color-accent);background:none;border:0;cursor:pointer;min-height:32px}
+.your-spaces-line {margin:2px 0 10px;font-size:12px;color:var(--color-muted)}
+.your-spaces-card ul {list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.your-spaces-card li {display:flex;align-items:center;gap:8px}
+.your-space-row {flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px;border-radius:12px;border:0;background:none;text-align:left;cursor:pointer;color:inherit}
+.your-space-row:hover {background:var(--color-line-soft)}
+.your-space-thumb {width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;background:var(--color-line-soft);display:block}
+.your-space-thumb img {width:100%;height:100%;object-fit:cover;display:block}
+.your-space-row strong {display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.3}
+.your-space-row strong+span {display:block;font-size:12px;color:var(--color-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.your-space-live {font-size:10px;font-weight:800;color:#FF6B81;text-transform:uppercase;letter-spacing:.04em}
+.your-spaces-card .space-star {position:static;width:32px;height:32px;background:none;color:#F5C542}

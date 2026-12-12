@@ -29,6 +29,8 @@ const tab = { thanks: 'bg-gold text-on-gold', challenge: 'bg-action text-on-acti
 
 export interface PostCardProps {
   profiles?: Profile[]
+  /** Name of the Space the post came from, shown as “posted in …”. */
+  spaceName?: string
   post: Post; viewer: Person; people: Person[]; groups: Group[]; balance: Balance; canes: number; itemIcons?:Record<string,string>; itemNames: Record<string, string>
   mine: string[]; counts: Record<string, number>; pollVotes: number[]; vote: number | null; social: PostSocial
   onRemove?(): void
@@ -253,7 +255,7 @@ export default function PostCard(props: PostCardProps) {
     {group&&<div className="post-group-header"><button type="button" onClick={()=>onGroup(group.id)}><span className={`group-badge group-badge-${Math.max(0,groups.findIndex(g=>g.id===group.id))%3}`}>{group.name.startsWith('Lisbon')?'LX':group.name.split(/\s+/).slice(0,2).map(word=>word[0]).join('')}</span><strong>{group.name}</strong></button><span>· {relativeTime(post.publishedAt)}</span></div>}
     {!post.auto&&(post.thanks?thanksHeader:<header className="post-author">
       <PersonLink uid={post.authorUid} label={`View ${nameOf(post.authorUid)}’s profile`} className="shrink-0"><Avatar uid={post.authorUid} name={nameOf(post.authorUid)}/></PersonLink>
-      <div className="post-author-copy"><p className="post-author-name"><PersonLink uid={post.authorUid}>{nameOf(post.authorUid)}</PersonLink>{post.type==='challenge'&&<span>posted a challenge</span>}{post.type==='plain'&&!group&&<span>posted</span>}{post.type==='poll'&&<span>posted a {post.poll?.promptType==='trivia'?'trivia':'poll'}</span>}</p><p className="post-author-meta">{group?(props.profiles?.find(profile=>profile.uid===post.authorUid)?.city??'Group post'):`${post.type==='challenge'?'Everyone':props.profiles?.find(profile=>profile.uid===post.authorUid)?.city??'Everyone'} · ${relativeTime(post.publishedAt)}`}{post.edited?' · edited':''}</p></div>
+      <div className="post-author-copy"><p className="post-author-name"><PersonLink uid={post.authorUid}>{nameOf(post.authorUid)}</PersonLink>{post.type==='challenge'&&<span>posted a challenge</span>}{post.type==='plain'&&!group&&<span>{props.spaceName?<>posted in <strong className="post-space-name">{props.spaceName}</strong></>:'posted'}</span>}{post.type==='poll'&&<span>posted a {post.poll?.promptType==='trivia'?'trivia':'poll'}</span>}</p><p className="post-author-meta">{group?(props.profiles?.find(profile=>profile.uid===post.authorUid)?.city??'Group post'):`${post.type==='challenge'?'Everyone':props.profiles?.find(profile=>profile.uid===post.authorUid)?.city??'Everyone'} · ${relativeTime(post.publishedAt)}`}{post.edited?' · edited':''}</p></div>
     </header>)}
     {post.auto&&autoBlock}
     {lock && !lock.open && <div className="mt-3 border-2 border-ink bg-card p-3">

@@ -72,6 +72,9 @@ import ThanksSheet from './components/ThanksSheet'
 import Thread from './components/Thread'
 import TopBar, { type HeldItem, type PanelId } from './components/TopBar'
 import UpNext from './components/UpNext'
+import YourSpaces from './components/YourSpaces'
+import { favoritesFor, readFavorites, saveFavorites, spaceLabel, toggleFavorite, type FavoriteSpaces } from './services/favoriteSpaces'
+import { isLiveSpace } from './components/spacePresentation'
 
 const startingWelcome = () => Object.fromEntries(newcomerAssignments.map(row => [row.uid,{
   version:defaultWelcome, case:row.case, wizardUid:row.wizardUid, completed:[], answers:{},
@@ -179,6 +182,9 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem('nxtu-demo-anniversary',JSON.stringify(seenAnniversary)) } catch { /* Browser storage is optional. */ }
   },[seenAnniversary])
+  // Favorite Spaces live in this browser, per persona, so the preview keeps them across reloads.
+  const [favoriteSpaces, setFavoriteSpaces] = useState<FavoriteSpaces>(() => readFavorites(localStorage))
+  useEffect(() => { saveFavorites(favoriteSpaces, localStorage) }, [favoriteSpaces])
   const [offline, setOffline] = useState(() => !navigator.onLine)
   const [retrySource, setRetrySource] = useState(0)
   const [loadingSource, setLoadingSource] = useState(false)
@@ -656,6 +662,16 @@ export default function App() {
     const result = takeChallenge(world, socialRef.current, { requestId, postId: sheet.postId, uid, text, photo })
     if (!result.ok) return result
     commit(result.state); return { ok: true, data: result.data }
+  }
+
+  const myFavoriteIds = favoritesFor(favoriteSpaces, uid, data.spaces.map(space => space.id))
+  const myFavoriteSpaces = myFavoriteIds.map(id => data.spaces.find(space => space.id === id)!).filter(Boolean)
+  const toggleFavoriteSpace = (id: string) => {
+    const result = toggleFavorite(favoriteSpaces, uid, id)
+    if (!result.ok) { setToast('You can keep 2 favorite Spaces. Unstar one first.'); return }
+    setFavoriteSpaces(result.favorites)
+    const space = data.spaces.find(item => item.id === id)
+    if (space) setToast(result.added ? `${spaceLabel(space)} added to favorites.` : `${spaceLabel(space)} removed from favorites.`)
   }
 
   const enterSpace = (id: string, opener: HTMLElement | null) => {
@@ -1144,7 +1160,7 @@ export default function App() {
             <ul className="flex flex-col gap-4" aria-label="Group feed">{groupFeed.map(post=><li key={post.id}><PostCard profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames} mine={mineFor(post.id)} counts={countsFor(post)} pollVotes={pollVotesFor(post.id)} vote={votes[uid]?.[post.id]??null} social={postSocial(world,social,post,viewer,countsFor(post))} onReaction={toggleReaction} onVote={votePost} onHide={hidePost} onNotice={setToast} onOpenThread={openThread} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction} onRemove={()=>groupAction(activeGroup,'remove_post',post.id)} /></li>)}</ul>{!groupFeed.length&&<p className="rounded-2xl border border-line bg-card p-5 text-sm text-muted">No posts yet. Start the conversation.</p>}
           </GroupDetail>}
           {screen === 'search' && <Search overlay={searchOverlay} onNotice={setToast} data={data} query={query} kind={searchKind} results={searchResults} recent={recent[uid] ?? []} onDismissRecent={term => setRecent(previous => ({...previous, [uid]: (previous[uid] ?? []).filter(value => value !== term)}))} onQuery={value => { setQuery(value); if (!value.trim() && searchOverlay) setSearchKind('All') }} onKind={setSearchKind} onOpen={openResult} onBack={backSearch} />}
-          <div hidden={screen !== 'home'}><Home active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
+          <div hidden={screen !== 'home'}><Home favoriteSpaceIds={myFavoriteIds} active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
             incomingShown={incomingShown} newcomerOpen={newcomerOpen} scrollRef={scrollRef} pollVotesFor={pollVotesFor} mineFor={mineFor} countsFor={countsFor}
             world={world} social={social} onOpenThread={(postId, opener) => openThread(postId, opener)} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction}
             onReaction={toggleReaction}
@@ -1153,7 +1169,7 @@ export default function App() {
             onShowIncoming={showIncoming} onToggleNewcomer={() => setNewcomerOpen(open => !open)} onWelcome={openWelcome}
             firstSteps={showFirstSteps ? firstSteps : null} onFirstStep={firstStep}
             banners={feedBanners} postedTick={postedTick} bannerEditor={inlineBannerId && isAdministrator(viewer) && feedBanners.some(b=>b.id===inlineBannerId) ? <BannerForm inline key={inlineBannerId} banner={feedBanners.find(b=>b.id===inlineBannerId)!} create={false} opener={null} world={world} state={social} onClose={()=>setInlineBannerId(null)} onSave={banner=>{const error=adminAction({kind:'save_banner',banner,create:false},crypto.randomUUID());if(!error)setInlineBannerId(null);return error}}/> : null} onCompose={opener => { setSheet(null); openFreshComposer(opener) }} /></div>
-          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onAchievements={() => navigate('achievements')} onRefer={() => navigate('refer')} onNotice={setToast} onSubmit={sendSpace} /></div>
+          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onAchievements={() => navigate('achievements')} onRefer={() => navigate('refer')} onNotice={setToast} onSubmit={sendSpace} favoriteIds={myFavoriteIds} onToggleFavorite={toggleFavoriteSpace} /></div>
           </div>
         </div>
   </>
@@ -1184,7 +1200,8 @@ export default function App() {
       <div className={`app-layout mx-auto flex w-full max-w-[1280px] gap-6 px-4 py-4 lg:px-6 lg:py-5 ${fullWelcome?'welcome-layout':staffWorkspace?'staff-layout':''} ${profilePage&&!ordersOpen?'story-layout':screen==='calendar'&&!activeSpace&&!ordersOpen?'calendar-layout':screen==='home'&&!activeSpace&&!ordersOpen?'feed-layout':''}`}>
         {(ordersOpen || (!activeSpace && !staffWorkspace && !fullWelcome)) && <SideNav detailActive={profilePage || !!ordersOpen}
           peopleActive={!ordersOpen && (route.kind === 'profile' || (screen === 'search' && !searchOverlay && searchKind === 'People'))}
-          onPeople={opener => beginSearch('', 'People', opener)} screen={screen} onNavigate={navigate} />}
+          onPeople={opener => beginSearch('', 'People', opener)} screen={screen} onNavigate={navigate}
+          favorites={myFavoriteSpaces.map(space => ({ id: space.id, label: spaceLabel(space), live: isLiveSpace(space.id) }))} activeSpaceId={activeSpace?.id ?? null} onSpace={enterSpace} />}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
           {loadingSource && <ReleaseState kind="loading" label="Loading NXTU"/>}
           {ordersOpen && <OrdersPage key={uid} data={data} world={world} state={social} viewer={viewer}
@@ -1203,7 +1220,8 @@ export default function App() {
           <div hidden={screen !== 'inbox' || !!activeSpace || profilePage || ordersOpen}><Inbox onFeed={() => navigate('home')} viewerUid={uid} key={`${uid}-${resetKey}`} balances={balance} eventCounts={eventCounts} eventGoing={going} rows={inboxRows} done={social.inboxDone[uid] ?? []} read={social.inboxRead[uid] ?? []} people={data.people} itemNames={itemNames} onRead={ids => commit(markInboxRead(socialRef.current, uid, ids))} onLedger={openLedger} onOpen={openInboxItem} onReply={replyInbox} onRespond={(row,wantsGoing) => { if (row.eventId && !!going[row.eventId] !== wantsGoing) toggleEvent(row.eventId); commit(markInboxDone(socialRef.current,uid,[row.id])) }} /></div>
         </main>
         {feedEvents.length > 0 && <aside aria-label="Up next" hidden={!!(activeSpace || thread || profilePage || ordersOpen || screen !== 'home')} className="feed-rail sticky top-0 shrink-0 self-start">{showFirstSteps && newcomerWizard && <WizardBox wizard={newcomerWizard} profile={newcomerWizardProfile} booked={!!savedWelcome?.booking}
-          onBook={opener => setFeedBooking(opener)} onMessage={() => {setToast('Message on Slack is simulated in this prototype. Nothing was sent.')}}/>}<UpNext timeZone={zone} events={feedEvents} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} /></aside>}
+          onBook={opener => setFeedBooking(opener)} onMessage={() => {setToast('Message on Slack is simulated in this prototype. Nothing was sent.')}}/>}<UpNext timeZone={zone} events={feedEvents} going={going} eventCounts={eventCounts} onToggle={toggleEvent} onOpenCalendar={() => navigate('calendar')} />
+          <YourSpaces spaces={myFavoriteSpaces} onSpace={enterSpace} onUnstar={toggleFavoriteSpace} onSeeAll={() => navigate('hub')} /></aside>}
       </div>
     </div>
     <Activity mode={ordersOpen || suspendedPage ? 'hidden' : 'visible'}>{suspendedPage ? suspendedPage.thread : threadContent}</Activity>
