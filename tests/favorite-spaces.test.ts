@@ -24,14 +24,10 @@ test('starred Spaces come first in the order they were starred; the rest keep th
   assert.deepEqual(sortFavoritesFirst(spaces, []).map(space => space.id), spaces.map(space => space.id))
 })
 
-test('Favorites filter shows only posts from starred Spaces, newest first', () => {
-  assert.equal(POST_FILTERS[1], 'Favorites')
+test('Favorites is a shortcut to Spaces, not a feed filter', () => {
+  assert.ok(!(POST_FILTERS as string[]).includes('Favorites'))
   const feed = visiblePosts(mockData.posts, mockData.groups, 'demo-lucia')
-  assert.deepEqual(applyFilter(feed, 'Favorites'), [], 'nothing starred, nothing shown')
-  const shown = applyFilter(feed, 'Favorites', ['standin-0'])
-  assert.ok(shown.length > 0 && shown.every(post => post.spaceId === 'standin-0'))
-  const times = applyFilter(feed, 'Favorites', ['standin-0', 'vault']).map(post => Date.parse(post.publishedAt))
-  assert.deepEqual(times, [...times].sort((a, b) => b - a))
+  assert.equal(applyFilter(feed, 'All').length, feed.length)
 })
 
 test('favorites survive a reload and ignore broken storage', () => {

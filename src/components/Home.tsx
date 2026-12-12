@@ -25,8 +25,8 @@ interface HomeProps {
   onShowIncoming(): void; onToggleNewcomer(): void; onWelcome(): void
   firstSteps: NewcomerStepState[] | null; onFirstStep(key: string, opener: HTMLElement): void
   banners: Banner[]; postedTick: number; onCompose(opener: HTMLElement | null): void
-  /** The viewer's starred Spaces (up to two), for the Favorites filter. */
-  favoriteSpaceIds?: string[]
+  /** The ★ Favorites chip opens Spaces at the viewer's first starred Space. */
+  onFavorites?(opener: HTMLElement): void
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
@@ -50,8 +50,7 @@ export default function Home(props: HomeProps) {
 
   const everything = [...social.posts.filter(post => !social.removedByModeration?.includes(post.id)), ...(incomingShown ? [...data.incomingPosts, ...data.posts] : data.posts)]
   const visible = visiblePosts(everything, data.groups, viewer.uid, hidden)
-  const favoriteSpaceIds = props.favoriteSpaceIds ?? []
-  const shown = applyFilter(visible, filter, favoriteSpaceIds)
+  const shown = applyFilter(visible, filter)
   const spaceNames = Object.fromEntries(data.spaces.map(space => [space.id, spaceLabel(space)]))
   const { fresh, older } = splitCaughtUp(shown)
   const incoming = !incomingShown && arrivalsReady
@@ -111,12 +110,15 @@ export default function Home(props: HomeProps) {
     <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={isAdministrator(viewer)} people={data.people} onNotice={setNotice} />
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">
-      {POST_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Favorites' && <span aria-hidden="true" className="filter-star">★</span>}{item === 'Prompts' ? 'Polls' : item}</button>)}
+      {POST_FILTERS.map(item => [<button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
+        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Prompts' ? 'Polls' : item}</button>,
+        // Not a filter: a shortcut that opens Spaces at your first favorite.
+        item === 'All' && props.onFavorites && <button key="favorites" type="button" className="favorites-shortcut shrink-0 border-2 border-line bg-card text-ink hover:border-ink"
+          onClick={event => props.onFavorites?.(event.currentTarget)}><span aria-hidden="true" className="filter-star">★</span>Favorites</button>])}
     </div>
     {/* Only a filtered feed gets a summary line, so All doesn't reserve an empty row above the first post. */}
     <p className={`feed-filter-summary ${filter==='All'?'is-empty':''}`} aria-hidden={filter==='All'} aria-live="polite">{filter === 'Prompts' ? 'Polls' : filter}, newest first · {shown.length}</p></div>
-    {shown.length === 0 && <p className="border border-line bg-card p-6 text-sm text-muted">{filter === 'Favorites' ? favoriteSpaceIds.length ? 'Your favorite Spaces haven’t posted yet.' : 'Star up to 2 Spaces to see their posts here. Find the star on each Space in Spaces.' : 'Nothing here yet. Try another filter.'}</p>}
+    {shown.length === 0 && <p className="border border-line bg-card p-6 text-sm text-muted">Nothing here yet. Try another filter.</p>}
     <ul ref={postList} className="flex flex-col gap-4" aria-label="Feed">
       {fresh.map(post => card(post.id))}
       {fresh.length > 0 && older.length > 0 && <li role="separator" className="caught-up-divider"><p><span aria-hidden="true">✓ </span>You're all caught up</p><p>That's everything from the last 3 days. Older posts keep coming below.</p></li>}

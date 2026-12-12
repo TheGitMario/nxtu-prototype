@@ -3599,3 +3599,6 @@ img.ob-photo-upload, .xcard img.ph0, img.xmini-photo { object-fit:cover; }
  .feed-layout:has(> .desktop-sidebar) > main {margin-left:auto}
  .feed-layout:has(> .desktop-sidebar) > .feed-rail:not([hidden]) {margin-right:auto}
 }
+/* Arriving from the Feed's ★ Favorites chip: a short ring on the first favorite. */
+.space-card-wrap.is-arrived>.space-card {box-shadow:0 0 0 3px #F5C542;transition:box-shadow .3s}
+@media(prefers-reduced-motion:reduce) {.space-card-wrap.is-arrived>.space-card {transition:none}}

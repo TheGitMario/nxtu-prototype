@@ -63,14 +63,14 @@ export interface Trophy { id: string; name: string; value: 'servant_heart' | 'gr
 export interface Profile { uid: string; roleTitle: string; clientName?: string; city: string; house: string; timeZone: string; xteamerSince: string; helpsWith: string[]; into: string[] }
 export type PostType = 'plain' | 'thanks' | 'challenge' | 'poll' | 'auto'
 export type AutoKind = 'new_member' | 'challenge_closed' | 'birthday' | 'group_goal'
-export type PostFilter = 'All' | 'Favorites' | 'Challenges' | 'Prompts' | 'Polls' | 'Thanks' | 'Groups'
+export type PostFilter = 'All' | 'Challenges' | 'Prompts' | 'Polls' | 'Thanks' | 'Groups'
 export interface Lock { itemTypeId: ItemTypeId; amount: number }
 export type RewardFrequency = 'once' | 'daily' | 'weekly' | 'monthly' | 'always' | 'max_amount'
 export interface RewardConfig { itemTypeId: ItemTypeId; amountEach: number; maxPeople: number | null; frequency?: RewardFrequency; maxAmount?: number | null }
 export interface Milestone { target: number; action: 'reward' | 'item'; itemTypeId: ItemTypeId }
 export interface Post {
   id: string; type: PostType; authorUid: string; groupId: string | null; body: string
-  /** The Space the post came from, when a Space posts in Home. Feeds the Favorites filter. */
+  /** The Space the post came from, when a Space posts in Home; the card reads “posted in <Space>”. */
   spaceId?: string
   publishedAt: string; edited: boolean; replyCount: number
   reactionCounts: Record<string, number>

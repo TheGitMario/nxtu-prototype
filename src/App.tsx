@@ -674,6 +674,14 @@ export default function App() {
     if (space) setToast(result.added ? `${spaceLabel(space)} added to favorites.` : `${spaceLabel(space)} removed from favorites.`)
   }
 
+  // The Feed's ★ Favorites chip: open Spaces and stop at the first starred Space (or at Spaces when none is starred).
+  const [favoriteFocus, setFavoriteFocus] = useState(0)
+  const openFavorites = () => {
+    navigate('hub')
+    setFavoriteFocus(tick => tick + 1)
+    if (!myFavoriteIds.length) setToast('No favorites yet. Tap the star on up to 2 Spaces.')
+  }
+
   const enterSpace = (id: string, opener: HTMLElement | null) => {
     if (!canReadCommunity) return
     const space = data.spaces.find(item => item.id === id)
@@ -1160,7 +1168,7 @@ export default function App() {
             <ul className="flex flex-col gap-4" aria-label="Group feed">{groupFeed.map(post=><li key={post.id}><PostCard profiles={data.profiles} itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} post={post} viewer={viewer} people={data.people} groups={data.groups} balance={balance} canes={canes} itemNames={itemNames} mine={mineFor(post.id)} counts={countsFor(post)} pollVotes={pollVotesFor(post.id)} vote={votes[uid]?.[post.id]??null} social={postSocial(world,social,post,viewer,countsFor(post))} onReaction={toggleReaction} onVote={votePost} onHide={hidePost} onNotice={setToast} onOpenThread={openThread} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction} onRemove={()=>groupAction(activeGroup,'remove_post',post.id)} /></li>)}</ul>{!groupFeed.length&&<p className="rounded-2xl border border-line bg-card p-5 text-sm text-muted">No posts yet. Start the conversation.</p>}
           </GroupDetail>}
           {screen === 'search' && <Search overlay={searchOverlay} onNotice={setToast} data={data} query={query} kind={searchKind} results={searchResults} recent={recent[uid] ?? []} onDismissRecent={term => setRecent(previous => ({...previous, [uid]: (previous[uid] ?? []).filter(value => value !== term)}))} onQuery={value => { setQuery(value); if (!value.trim() && searchOverlay) setSearchKind('All') }} onKind={setSearchKind} onOpen={openResult} onBack={backSearch} />}
-          <div hidden={screen !== 'home'}><Home favoriteSpaceIds={myFavoriteIds} active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
+          <div hidden={screen !== 'home'}><Home onFavorites={openFavorites} active={screen === 'home' && !activeSpace && !profilePage && !ordersOpen} key={resetKey} data={data} viewer={viewer} balance={balance} canes={canes} itemNames={itemNames} hidden={hidden[uid] ?? []} votes={votes[uid] ?? {}}
             incomingShown={incomingShown} newcomerOpen={newcomerOpen} scrollRef={scrollRef} pollVotesFor={pollVotesFor} mineFor={mineFor} countsFor={countsFor}
             world={world} social={social} onOpenThread={(postId, opener) => openThread(postId, opener)} onSayThanks={openSheet('thanks')} onTakeChallenge={openSheet('challenge')} onAutoAction={autoAction}
             onReaction={toggleReaction}
@@ -1169,7 +1177,7 @@ export default function App() {
             onShowIncoming={showIncoming} onToggleNewcomer={() => setNewcomerOpen(open => !open)} onWelcome={openWelcome}
             firstSteps={showFirstSteps ? firstSteps : null} onFirstStep={firstStep}
             banners={feedBanners} postedTick={postedTick} bannerEditor={inlineBannerId && isAdministrator(viewer) && feedBanners.some(b=>b.id===inlineBannerId) ? <BannerForm inline key={inlineBannerId} banner={feedBanners.find(b=>b.id===inlineBannerId)!} create={false} opener={null} world={world} state={social} onClose={()=>setInlineBannerId(null)} onSave={banner=>{const error=adminAction({kind:'save_banner',banner,create:false},crypto.randomUUID());if(!error)setInlineBannerId(null);return error}}/> : null} onCompose={opener => { setSheet(null); openFreshComposer(opener) }} /></div>
-          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onAchievements={() => navigate('achievements')} onRefer={() => navigate('refer')} onNotice={setToast} onSubmit={sendSpace} favoriteIds={myFavoriteIds} onToggleFavorite={toggleFavoriteSpace} /></div>
+          <div hidden={screen !== 'hub'}><Hub active={screen === 'hub' && !activeSpace} key={`${uid}-${resetKey}`} data={data} viewer={viewer} state={social} onSpace={enterSpace} onPeople={() => beginSearch('', 'People')} onGroups={() => navigate('groups')} onAchievements={() => navigate('achievements')} onRefer={() => navigate('refer')} onNotice={setToast} onSubmit={sendSpace} favoriteIds={myFavoriteIds} onToggleFavorite={toggleFavoriteSpace} focusFavorite={favoriteFocus} /></div>
           </div>
         </div>
   </>

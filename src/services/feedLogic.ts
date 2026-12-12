@@ -7,7 +7,7 @@ export const CAUGHT_UP_DAYS = 3
 const DAY = 86_400_000
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export const POST_FILTERS: PostFilter[] = ['All', 'Favorites', 'Challenges', 'Prompts', 'Thanks', 'Groups']
+export const POST_FILTERS: PostFilter[] = ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups']
 export const FIXED_REACTIONS = ['high_five', 'heart', 'check'] as const
 export const QUICK_EMOJI = ['🔥', '😂', '🎉', '👀', '🚀', '☕', '🙏', '💯']
 
@@ -22,10 +22,8 @@ export function visiblePosts(posts: readonly Post[], groups: readonly Group[], u
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
 }
 
-/** Favorites needs the viewer's starred Space ids; without them it shows nothing. */
-export function applyFilter(posts: readonly Post[], filter: PostFilter, favoriteSpaceIds: readonly string[] = []): Post[] {
+export function applyFilter(posts: readonly Post[], filter: PostFilter): Post[] {
   switch (filter) {
-    case 'Favorites': return posts.filter(post => !!post.spaceId && favoriteSpaceIds.includes(post.spaceId))
     case 'Challenges': return posts.filter(post => post.type === 'challenge')
     case 'Prompts':
     case 'Polls': // Legacy alias retained for existing callers.
