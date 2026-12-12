@@ -13,16 +13,22 @@ export function BottomNav({ screen, onNavigate, unreadCount = 0 }: { unreadCount
   </nav>
 }
 
-function NavRow({ label, active, onClick, icon }: {
-  icon: ReactNode; label: string; active?: boolean; onClick(opener: HTMLButtonElement): void
+const StarIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="#F5C542" stroke="#F5C542" strokeWidth="2" strokeLinejoin="round"/></svg>
+
+function NavRow({ label, active, onClick, icon, trailing }: {
+  icon: ReactNode; label: string; active?: boolean; onClick(opener: HTMLButtonElement): void; trailing?: ReactNode
 }) {
   return <button type="button" aria-current={active ? 'page' : undefined} onClick={event => onClick(event.currentTarget)}
     className={`rail-nav-row flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold ${active ? 'bg-action text-on-action' : 'text-ink hover:bg-line-soft'}`}>
-    <span className="flex min-w-0 items-center gap-2.5">{icon}<span className="rail-label">{label}</span></span>
+    <span className="flex min-w-0 items-center gap-2.5">{icon}<span className="rail-label">{label}</span></span>{trailing}
   </button>
 }
 
 interface SideNavProps {
+  /** Starred Spaces (up to two). Shown under Feed and Spaces so they're one click away. */
+  favorites?: { id: string; label: string; live?: boolean }[]
+  activeSpaceId?: string | null
+  onSpace?(id: string, opener: HTMLElement): void
   detailActive: boolean
   peopleActive: boolean
   screen: Screen
@@ -30,7 +36,7 @@ interface SideNavProps {
   onPeople(opener: HTMLElement): void
 }
 
-export function SideNav({ detailActive, peopleActive, screen, onNavigate, onPeople }: SideNavProps) {
+export function SideNav({ detailActive, peopleActive, screen, onNavigate, onPeople, favorites = [], activeSpaceId = null, onSpace }: SideNavProps) {
   return <nav aria-label="Main" className="desktop-sidebar sticky top-0 hidden shrink-0 self-start lg:block">
     <div className="flex flex-col gap-1">
       <NavRow icon={<HomeIcon size={18} />} label="Feed"
@@ -38,6 +44,12 @@ export function SideNav({ detailActive, peopleActive, screen, onNavigate, onPeop
       <NavRow icon={<HubIcon size={18} />} label="Spaces"
         active={screen === 'hub' && !detailActive} onClick={() => onNavigate('hub')} />
     </div>
+    <section aria-label="Favorites" className="rail-section favorites-section">
+      <h2 className="rail-section-label">Favorites</h2>
+      {favorites.length ? favorites.map(space => <NavRow key={space.id} icon={<StarIcon />} label={space.label} active={activeSpaceId === space.id}
+        onClick={opener => onSpace?.(space.id, opener)} trailing={space.live ? <span className="rail-live-dot" aria-label="Live now" /> : undefined} />)
+        : <p className="favorites-hint">Star up to 2 Spaces in Spaces to keep them here.</p>}
+    </section>
     <section aria-label="Community" className="rail-section">
       <h2 className="rail-section-label">Community</h2>
       <NavRow icon={<PersonIcon size={18} />} label="People" active={peopleActive} onClick={onPeople} />

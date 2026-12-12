@@ -70,6 +70,8 @@ export interface RewardConfig { itemTypeId: ItemTypeId; amountEach: number; maxP
 export interface Milestone { target: number; action: 'reward' | 'item'; itemTypeId: ItemTypeId }
 export interface Post {
   id: string; type: PostType; authorUid: string; groupId: string | null; body: string
+  /** The Space the post came from, when a Space posts in Home; the card reads “posted in <Space>”. */
+  spaceId?: string
   publishedAt: string; edited: boolean; replyCount: number
   reactionCounts: Record<string, number>
   photos: number

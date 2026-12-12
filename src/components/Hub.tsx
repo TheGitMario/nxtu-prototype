@@ -5,17 +5,14 @@ import type { DemoData } from '../mock/mockData'
 import type { Person, SpaceSubmission } from '../types'
 import { canSubmitSpace, returnedSubmissions, submissionsFor, type SocialState } from '../services/socialState'
 import SpaceSubmissions from './SpaceSubmissions'
+import { coverArt, spaceSubtitle } from './spacePresentation'
+import { FAVORITE_SPACES_MAX, sortFavoritesFirst, spaceLabel } from '../services/favoriteSpaces'
 import ExternalQuickLink from './ExternalQuickLink'
 import { PersonIcon, PeopleIcon as GroupIcon, TrophyIcon, HandshakeIcon } from './icons'
 
-const coverArt: Record<string,{ name:string; landing?:boolean; imgClassName?:string; className?:string }> = {
-  vault:{name:'/art/reference-vault.jpg'}, xforest:{name:'space-xforest-cover',className:'pixel-art'},
-  'standin-0':{name:'space-x-academy-banner',imgClassName:'academy-cover-art'},
-  'standin-1':{name:'event-secret-santa-banner'}, 'standin-2':{name:'row-arena',landing:true},
-  'standin-3':{name:'row-xhq-live',landing:true},
-}
 
-export default function Hub({ active, data, viewer, state, onSpace, onPeople, onGroups, onAchievements, onRefer, onNotice, onSubmit }: {
+export default function Hub({ active, data, viewer, state, onSpace, onPeople, onGroups, onAchievements, onRefer, onNotice, onSubmit, favoriteIds = [], onToggleFavorite }: {
+  favoriteIds?: string[]; onToggleFavorite?(spaceId: string): void
   active: boolean; data: DemoData; viewer: Person; state: SocialState; onSpace(id: string, opener: HTMLElement): void; onPeople(): void; onGroups(): void; onAchievements(): void; onRefer(): void; onNotice(text: string): void
   onSubmit(input: Omit<SpaceSubmission, 'id' | 'uid' | 'status'>, key: string, revisionId?: string): string | null
 }) {
@@ -23,8 +20,9 @@ export default function Hub({ active, data, viewer, state, onSpace, onPeople, on
   const pending = submissionsFor(data,state).filter(submission => !state.reviews[submission.id] && (submission.uid === viewer.uid || isAdministrator(viewer)))
   // Keep the fixture/service contracts intact; this is the requested Hub presentation order.
   const order = ['vault', 'standin-0', 'xforest', 'standin-1', 'standin-2', 'standin-3']
-  const spaces = [...data.spaces].sort((a, b) => (order.indexOf(a.id) < 0 ? order.length : order.indexOf(a.id)) - (order.indexOf(b.id) < 0 ? order.length : order.indexOf(b.id)))
-  const subtitles: Record<string, string> = { vault: 'Spend your X-Coins', 'standin-0': 'Courses and practice', xforest: 'Plant real trees', 'standin-1': 'Sign-ups close Dec 10', 'standin-2': 'Live Dec 1 to 20', 'standin-3': 'Next show Thu 20:00' }
+  const ordered = [...data.spaces].sort((a, b) => (order.indexOf(a.id) < 0 ? order.length : order.indexOf(a.id)) - (order.indexOf(b.id) < 0 ? order.length : order.indexOf(b.id)))
+  // Starred Spaces (up to two) come first, so phone Hub needs no extra section for them.
+  const spaces = sortFavoritesFirst(ordered, favoriteIds)
   const unreadGroups = data.groups.filter(group => group.memberUids.includes(viewer.uid) && group.hasNewFor.includes(viewer.uid)).length
   return <div className="hub-view">
     {active && <><h1 className="screen-title hub-title">Hub.</h1><h1 className="spaces-title sr-only">Spaces</h1></>}
@@ -36,10 +34,16 @@ export default function Hub({ active, data, viewer, state, onSpace, onPeople, on
     </nav>
     <section aria-labelledby="spaces-title"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 id="spaces-title" className="section-label">Spaces</h2><button type="button" onClick={() => setAll(value => !value)} className="min-h-11 text-sm font-semibold text-accent">{all ? 'Show selection' : 'See all'}</button></div>
       <div className="spaces-grid">
-        {spaces.slice(0, all ? undefined : 6).map(space => <button type="button" key={space.id} onClick={event => onSpace(space.id, event.currentTarget)} data-space-id={space.id} className="space-card overflow-hidden border border-line bg-card text-left">
+        {spaces.slice(0, all ? undefined : 6).map(space => { const starred = favoriteIds.includes(space.id); return <div key={space.id} className="space-card-wrap" data-favorite={starred || undefined}>
+          <button type="button" onClick={event => onSpace(space.id, event.currentTarget)} data-space-id={space.id} className="space-card overflow-hidden border border-line bg-card text-left">
           <div className="space-cover" aria-hidden="true">{coverArt[space.id] ? <ReleaseImage {...coverArt[space.id]} alt=""/> : <span className="font-title text-3xl">{space.name}</span>}</div>
-          <div className="space-card-copy"><span className="space-card-title">{space.id === 'vault' ? 'Vault' : space.name}{['standin-1','standin-2'].includes(space.id) && <span className="space-live-dot" aria-label="Seasonal Space" />}</span><p>{subtitles[space.id] ?? (space.fictionalSubmission ? 'Community app preview' : 'Explore this Space')}</p></div>
-        </button>)}
+          <div className="space-card-copy"><span className="space-card-title">{spaceLabel(space)}{['standin-1','standin-2'].includes(space.id) && <span className="space-live-dot" aria-label="Seasonal Space" />}</span><p>{spaceSubtitle(space)}</p></div>
+          </button>
+          {onToggleFavorite && <button type="button" className="space-star" aria-pressed={starred} aria-label={starred ? `Remove ${spaceLabel(space)} from favorites` : `Add ${spaceLabel(space)} to favorites`}
+            title={starred ? 'Remove from favorites' : `Add to favorites (up to ${FAVORITE_SPACES_MAX})`} onClick={() => onToggleFavorite(space.id)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill={starred ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/></svg>
+          </button>}
+        </div> })}
       </div>
       {canSubmitSpace(viewer) && <SpaceSubmissions active={active} showAdd={all} pending={pending} returned={returnedSubmissions(data,state,viewer.uid)} onSubmit={onSubmit} />}
     </section>

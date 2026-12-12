@@ -19,6 +19,21 @@
 - December 11: Vale re-ran the acceptance checks (same results, all 192 axe runs). Desktop onboarding designed (7 boards) with a fix prompt ready to run. See Design and QA follow-up.
 - GitHub Pages deployed commit `bbf4460`. [Live NXTU prototype](https://thegitmario.github.io/nxtu-prototype/) · [Deployment run](https://github.com/TheGitMario/nxtu-prototype/actions/runs/48309252472)
 
+## Favorite Spaces and Feed space fixes (December 11, 2026, branch `favorite-spaces`, waiting for Mario's review)
+
+Proposed by Vale after the Home + Hub design-vs-prototype review. Not on `main` until Mario approves.
+
+- **Favorite Spaces (up to 2, per person, kept in this browser):** a star on every Space card in Spaces/Hub. Starred Spaces sort first in phone Hub (no extra section). Desktop shows them in a new Favorites section in the sidebar (under Feed and Spaces) and in a "Your spaces" card under Up next in the Feed rail. A third star is refused with a toast. Follows GX-Feed/GX-Phone (gx_n3), with the max set to 2 instead of 6.
+- **No Favorites chip in the Feed filters** (removed Dec 12 after Mario's review): every other chip filters the Feed, so a ★ chip reads as "filter to favorite posts", not "go to my Spaces". The filters stay All, Challenges, Polls, Thanks, Groups. How favorites show on the phone (beyond the order in Hub) is still to be rethought.
+- Posts gain an optional `spaceId`; posts with one read "posted in <Space>". Two demo posts are tagged: p03 (X-Academy) and p05 (Vault).
+- **Phone Feed space:** the floating + now leaves with the bottom bar on scroll down and comes back with it (Mario, Dec 8: "Optimize design, if needed"). The empty summary row under the filters is gone on All; it shows only while a filter is on.
+- **Desktop widths** follow the Dec 11 shell (gx_n1): main 672px, rail 320px from 1280px wide.
+- **Desktop sidebar** matches HS-Desktop-Feed: a 260px panel pinned to the left edge at every desktop width, outside the centred content, with its own background and a 1.5px rule on the right running the full height. The header's logo column is 236px + 24px padding, so the wordmark lines up with the panel. Main and rail centre in the remaining space.
+- Files: `src/services/favoriteSpaces.ts`, `src/components/YourSpaces.tsx`, `src/components/spacePresentation.ts` (cover art and subtitles moved out of Hub), `Hub.tsx`, `Home.tsx`, `Navigation.tsx`, `PostCard.tsx`, `App.tsx`, `types.ts`, `mockData.ts`, `index.css`, `tests/favorite-spaces.test.ts`.
+- Checks run: `tsc -b`, `npm test` (206 pass, 4 new), `npm run lint` (same 28 warnings as `main`), `npm run build`, and screenshots of the build at 1440px and 390px with two favorites starred, including a wheel scroll on the phone Feed. The Chrome browser suite (`tests/browser-*.mjs`) was not run: its driver isn't on this machine.
+- Mario approved (Dec 12): the 2-favorite limit, the + hiding on scroll, and the rest of the branch for merge. The phone nav keeps no labels (Feed, Hub, Inbox), as intended.
+- Open: a new phone strategy for favorites, and whether Spaces will really post in Home (n_space_q lists "Post in Home" as later).
+
 ## Onboarding rebuilt to the Dec 11 boards (December 11, 2026)
 
 - **What changed:** onboarding on desktop and phone now follows `FR-Onb-D-*` and `FR-Onb-Flow`, from `docs/handoff/onboarding-desktop-fix-prompt.md` plus backlog #20. Branch `nxtu/onboarding-desktop`. Built by Claude at Mario's request (he asked it to act as the dev team for this one).
