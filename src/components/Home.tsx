@@ -10,6 +10,7 @@ import BannerStrip from './Banner.tsx'
 import NewcomerCard from './NewcomerCard.tsx'
 import type { NewcomerStepState } from '../services/onboarding.ts'
 import PostCard from './PostCard.tsx'
+import { ChallengeIcon, HeartIcon, PeopleIcon, PollIcon, QuestionIcon } from './icons'
 import { spaceLabel } from '../services/favoriteSpaces.ts'
 
 interface HomeProps {
@@ -28,6 +29,9 @@ interface HomeProps {
 }
 
 /** Home: composer, newcomer card or strip, banner, type filters, then the feed (newest first, always). */
+/** On a phone the feed filters are icons; the one you pick grows to show its name. Desktop shows the names only. */
+const filterIcons: Partial<Record<PostFilter, (props: { size?: number }) => ReactNode>> = { Challenges: ChallengeIcon, Prompts: PollIcon, Thanks: HeartIcon, Groups: PeopleIcon, Questions: QuestionIcon }
+
 export default function Home(props: HomeProps) {
   const { data, viewer, balance, canes, itemNames, hidden, votes, incomingShown, scrollRef, mineFor, countsFor, pollVotesFor, world, social, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction, onReaction, onVote, onHide, onShowIncoming, firstSteps, onFirstStep, banners, postedTick, onCompose } = props
   const active = props.active !== false
@@ -108,8 +112,8 @@ export default function Home(props: HomeProps) {
     <BannerStrip editing={!!props.bannerEditor} posts={everything} events={data.upNext} banners={banners} isAdmin={isAdministrator(viewer)} people={data.people} onNotice={setNotice} />
     {props.bannerEditor}
     <div className="feed-filter-block"><div role="group" aria-label="Filter the feed" className="feed-filters no-scrollbar">
-      {POST_FILTERS.map(item => <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
-        className={`shrink-0 border-2 ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{item === 'Prompts' ? 'Polls' : item}</button>)}
+      {POST_FILTERS.map(item => { const Icon = filterIcons[item]; return <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}
+        className={`shrink-0 border-2 ${Icon ? 'has-icon' : ''} ${filter === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{Icon && <span className="filter-icon" aria-hidden="true"><Icon size={16} /></span>}<span className="filter-label">{item === 'Prompts' ? 'Polls' : item}</span></button> })}
     </div>
     {/* Only a filtered feed gets a summary line, so All doesn't reserve an empty row above the first post. */}
     <p className={`feed-filter-summary ${filter==='All'?'is-empty':''}`} aria-hidden={filter==='All'} aria-live="polite">{filter === 'Prompts' ? 'Polls' : filter}, newest first · {shown.length}</p></div>

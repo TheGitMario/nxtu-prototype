@@ -457,7 +457,7 @@ export function Onboarding({ viewer, profile, progress, wizard, wizardProfile, p
       {reward === 'done' ? <div className="reward-content">
         <div className="ob-reward-card"><XTeamerCard data={cardData} colour={progress.answers.cardColour ?? colour} filled={{person:true,tags:true,house:!!houseName,wizard:true}}/></div>
         <div className="release-card reward-profile"><ReleaseImage width={36} name="badge-ready" alt=""/><div><strong>Achievement: Arrived</strong><p>Your first one. It starts your Story.</p></div></div>
-        <div className="release-card reward-profile"><span className="release-reward-coin"><ItemIcon icon="preset:coin" still size={36}/></span><div><strong>+{progress.version.reward} X-Coins welcome</strong><p>First line in your ledger.</p></div></div>
+        <div className="release-card reward-profile"><span className="release-reward-coin"><ItemIcon icon="preset:coin" still size={36}/></span><div><strong>+{progress.version.reward} X-Coins welcome</strong><p>First line in your history.</p></div></div>
       </div> : <div className="ob-reward-progress">
         <PieceChips pieces={pieces} done={piece => piece === 'wizard' ? reward === 'booked' : progress.completed.includes(piece)} version={progress.version}/>
         <CardMeter done={reward === 'booked' ? total : done} total={total}/>
@@ -681,7 +681,7 @@ export function WelcomeEditor({ version, history, onPublish, onPreview }: {
 const dataMap = [
   ['Work email','X-Team account','Sign-in and account support','You, Admins and assigned staff with permission','Account policy pending'],
   ['Personal email, phone, address and tax ID','XTU or first Vault order that ships','Ship Vault orders and Wizard packages','You, Admins, Wizards and scoped Vault access','Retention pending approval'],
-  ['X-Coins and items','XTU, activity and Vault orders','Credits, inventory and ledger','You and Admins','Retention pending approval'],
+  ['X-Coins and items','XTU, activity and Vault orders','Credits, inventory and history','You and Admins','Retention pending approval'],
   ['Contact choices','Your onboarding choices','Record consent and delivery preferences','You and authorised support','Retention pending approval'],
   ['Wizard hello and booking','Your Wizard and booking choice','Connect newcomers with their Wizard','You and assigned Wizard','Retention pending approval'],
 ]

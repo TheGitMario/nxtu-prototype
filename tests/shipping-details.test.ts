@@ -13,7 +13,7 @@ const ana = world.people.find(person => person.uid === 'demo-ana')!
 const nadia = world.people.find(person => person.uid === 'demo-nadia')!
 const address = {
   ...shippingDraft(), name:'Demo Recipient', country:'BR', postalCode:'01310100', city:'São Paulo', region:'SP',
-  addressLines:'Demo street', number:'10', phone:'+55 11 0000 0000',
+  addressLines:'Demo street', number:'10', neighborhood:'Bela Vista', phone:'+55 11 0000 0000',
 }
 const valid = (country: string, taxId: string) =>
   !validateShipping({ ...address, country, taxId }).errors.taxId
@@ -137,4 +137,13 @@ test('country search finds exact ISO codes, aliases and accent-insensitive names
   assert.equal(findShippingCountries('UK')[0]?.code,'GB')
   assert.equal(findShippingCountries('cote d ivoire')[0]?.code,'CI')
   assert.deepEqual(findShippingCountries('not a country'),[])
+})
+
+test('Brazil and Mexico need a neighbourhood; only countries with a known ID show the tax field', async () => {
+  const { hasTaxId, neighborhoodLabel } = await import('../src/services/shippingCountries.ts')
+  assert.match(validateShipping({ ...address, neighborhood: '', taxId: '52998224725' }).errors.neighborhood ?? '', /bairro/)
+  assert.equal(validateShipping({ ...address, taxId: '52998224725' }).errors.neighborhood, undefined)
+  assert.equal(neighborhoodLabel('MX'), 'Colonia')
+  assert.equal(hasTaxId('US'), false)
+  assert.equal(taxIdLabel('US'), 'Tax ID')
 })

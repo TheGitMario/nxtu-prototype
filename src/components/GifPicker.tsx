@@ -1,7 +1,7 @@
 import { publicAssetUrl } from '../services/publicAssetUrl'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { gifProvider, type GifCategory, type GifItem } from '../services/gifProvider'
+import { gifProvider, type GifItem } from '../services/gifProvider'
 import { useReducedGifMotion } from './GifAttachment'
 import { CloseIcon, SmileyIcon } from './icons'
 import EmojiPicker from './EmojiPicker'
@@ -22,7 +22,6 @@ function MediaPicker({ id, opener, host, customerId, onSelect, onEmoji, onClose 
   const results = useRef<HTMLDivElement>(null)
   const [term, setTerm] = useState('')
   const [filter, setFilter] = useState<Filter>('trending')
-  const [categories, setCategories] = useState<GifCategory[]>([])
   const [category, setCategory] = useState('')
   const [items, setItems] = useState<GifItem[]>([])
   const [page, setPage] = useState(1)
@@ -74,14 +73,17 @@ function MediaPicker({ id, opener, host, customerId, onSelect, onEmoji, onClose 
     input?.focus({ preventScroll: true })
   }, [tab])
 
+  // December: no categories. Trending, Recently sent and search only; more results load as you scroll.
+  const sentinel = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (tab !== 'gif') return
-    const controller = new AbortController()
-    void gifProvider.categories({ customerId, signal: controller.signal }).then(value => {
-      if (!controller.signal.aborted) setCategories(value)
-    }).catch(() => { /* Trending and search are still available. */ })
-    return () => controller.abort()
-  }, [customerId, tab])
+    const node = sentinel.current
+    if (!node || tab !== 'gif' || !hasNext || status !== 'ready') return
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setStatus('loading'); setPage(value => value + 1) }
+    }, { root: node.closest('.gif-results-scroll'), rootMargin: '0px 0px 240px 0px' })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [hasNext, status, tab, items.length])
 
   useEffect(() => {
     if (tab !== 'gif') return
@@ -182,13 +184,12 @@ function MediaPicker({ id, opener, host, customerId, onSelect, onEmoji, onClose 
         </div>
         {onSelect && <div role="tabpanel" id={`${id}-panel-gif`} aria-labelledby={`${id}-gif`} hidden={tab !== 'gif'} className="media-gif-panel">
         <div className="gif-picker-header">
-          <input ref={search} type="search" aria-label="Search KLIPY" placeholder="Search KLIPY" value={term}
+          <input ref={search} type="search" aria-label="Search GIFs" placeholder="Search GIFs" value={term}
             onChange={event => changeFilter(event.target.value.trim() ? 'search' : 'trending', '', event.target.value)} />
         </div>
         <div className="gif-categories" aria-label="GIF categories">
           <button type="button" aria-pressed={filter === 'trending'} onClick={() => changeFilter('trending')}>Trending</button>
-          <button type="button" aria-pressed={filter === 'recent'} onClick={() => changeFilter('recent')}>Recent</button>
-          {categories.map((entry, index) => <button key={`${entry.query}-${index}`} type="button" aria-pressed={category === entry.query} onClick={() => changeFilter('search', entry.query)}>{entry.label}</button>)}
+          <button type="button" aria-pressed={filter === 'recent'} onClick={() => changeFilter('recent')}>Recently sent</button>
         </div>
         <div className="gif-results-scroll">
           <div ref={results} className="gif-results" aria-label="GIF results">
@@ -198,12 +199,9 @@ function MediaPicker({ id, opener, host, customerId, onSelect, onEmoji, onClose 
             </button>)}
           </div>
           {status === 'loading' && <p role="status">Loading GIFs…</p>}
-          {status === 'ready' && items.length === 0 && <p role="status">{filter === 'recent' ? 'GIFs you send will show up here.' : 'No GIFs found.'}</p>}
-          {status === 'error' && <p role="status">Couldn’t load GIFs. <button type="button" onClick={() => { setStatus('loading'); setRetry(value => value + 1) }}>Try again</button></p>}
-          {hasNext && status !== 'error' && <button className="gif-more" type="button" aria-disabled={status === 'loading'} onClick={() => {
-            if (status === 'loading') return
-            setStatus('loading'); setPage(value => value + 1)
-          }}>Load more GIFs</button>}
+          {status === 'ready' && items.length === 0 && <p role="status">{filter === 'recent' ? 'GIFs you send will show up here.' : filter === 'search' ? 'No GIFs for that, try another word.' : 'No GIFs right now.'}</p>}
+          {status === 'error' && <p role="status">GIFs aren’t loading right now. <button type="button" onClick={() => { setStatus('loading'); setRetry(value => value + 1) }}>Try again</button></p>}
+          <div ref={sentinel} className="gif-sentinel" aria-hidden="true" />
         </div>
         <footer>Powered by KLIPY</footer>
         </div>}

@@ -6,6 +6,8 @@ import { itemTypes as seedItems, santaShippingAssignment } from '../mock/mockDat
 import type { ItemDefinition } from '../types.ts'
 import { canSeeEvent, isClosed } from './community.ts'
 import { validateShipping } from './shippingDetails.ts'
+import { bagKey, isPreorder, lineInfo, lineProblem, qtyOf, vaultOf, VAULT_SEED_ORDERS, type Storefront, type VaultState } from './vault.ts'
+import { canFulfillVaultOrders } from './permissions.ts'
 import { shippingCountryCode, taxIdLabel } from "./shippingCountries.ts"
 import { DEMO_NOW, firstName, formatDay, formatUtc } from './feedLogic.ts'
 
@@ -33,6 +35,8 @@ export interface SocialState {
   shipping: Record<string, ShippingDetails>
   santaShipping: Record<string, ShippingDetails>
   orders: SpaceOrder[]
+  /** The Vault's catalog, banners, X-Starter goals, storefronts, carts and order statuses. Seeded on first use. */
+  vault?: VaultState
   plantings: TreePlanting[]
   submissions: SpaceSubmission[]
   spaceReceipts: Record<string, { fingerprint: string; balanceAfter: number; ledgerEntryId: string; ref: string }>
@@ -95,8 +99,9 @@ export function canReadPost(world: SocialWorld, state: SocialState, post: Post, 
   return !state.removedByModeration?.includes(post.id) && canSeePost(world, post, uid) && (!post.lock || itemBalance(world, state, uid, post.lock.itemTypeId) >= post.lock.amount)
 }
 
+/** Any Feed post can be a banner target, locked ones included: a locked challenge is worth promoting. Group posts stay inside their group. */
 export function globalPostTarget(post: { groupId: string | null; lock?: Lock | null }) {
-  return !post.groupId && !post.lock
+  return !post.groupId
 }
 
 export function globalEventTarget(event: Pick<CalendarEvent, 'kind' | 'groupId'>, groups: readonly Group[]) {
@@ -250,7 +255,7 @@ export function joinThanks(world: SocialWorld, state: SocialState, input: JoinIn
 }
 
 export interface ChallengeInput { requestId: string; postId: string; uid: string; text: string; photo: boolean; now?: number }
-export interface ChallengeResult { ref: string; reward: { itemTypeId: ItemTypeId; amount: number; ranOut: boolean } | null; balanceAfter: number }
+export interface ChallengeResult { ref: string; reward: { itemTypeId: ItemTypeId; amount: number; ranOut: boolean } | null; balanceAfter: number; unlocked?: boolean; milestone?: { current: number; target: number } }
 /** UTC calendar buckets, independent of the reviewer's machine time zone. */
 export function rewardPeriod(frequency: string, now: number): string {
   const d=new Date(now)
@@ -274,7 +279,8 @@ function payReward(world:SocialWorld,state:SocialState,post:Post,uid:string,now:
   if(frequency==='once'&&history.length)return state
   if(['daily','weekly','monthly'].includes(frequency)&&history.some(e=>rewardPeriod(frequency,Date.parse(e.publishedAt!))===rewardPeriod(frequency,now)))return state
   if(!state.paid[post.id]?.includes(uid)&&rewardLeft(state,post)===0)return state
-  const remaining=frequency==='max_amount'?(reward.maxAmount??0)-history.reduce((n,e)=>n+e.delta,0):reward.amountEach
+  // Max per person caps the total for every frequency (December round). 'max_amount' stays readable for older posts.
+  const remaining=reward.maxAmount!=null?reward.maxAmount-history.reduce((n,e)=>n+e.delta,0):reward.amountEach
   const amount=Math.min(reward.amountEach,remaining)
   if(amount<=0)return state
   const item=reward.itemTypeId,after=itemBalance(world,state,uid,item)+amount
@@ -297,6 +303,7 @@ export function takeChallenge(world: SocialWorld, state: SocialState, input: Cha
   const now=input.now??POST_CLOCK
   if(!Number.isFinite(now))return fail('validation_failed','Invalid demo time.')
   if(post.challenge.endsAt&&now>=Date.parse(post.challenge.endsAt))return fail('closed','This challenge has ended.')
+  if(post.lock&&itemBalance(world,state,input.uid,post.lock.itemTypeId)<post.lock.amount)return fail('forbidden','Hold enough to open this challenge first.')
   if(!canSubmitChallenge(world,state,post,input.uid,now))return fail('validation_failed','You already took this challenge in this reward period.')
   const checks = challengeChecks(post.challenge, input.text, input.photo)
   if(input.text.length>MAX_REPLY_CHARS||!checks.met)return fail('validation_failed','Meet the photo and word requirements first.')
@@ -318,13 +325,32 @@ export function takeChallenge(world: SocialWorld, state: SocialState, input: Cha
   if(!milestone||milestone.action!=='reward'||wasUnlocked)next=payReward(world,next,post,input.uid,now)
   const paid=next.ledger.filter(e=>e.uid===input.uid&&e.refId===post.id&&e.why==='reward').reduce((n,e)=>n+e.delta,0)-state.ledger.filter(e=>e.uid===input.uid&&e.refId===post.id&&e.why==='reward').reduce((n,e)=>n+e.delta,0)
   const reward=post.reward?{itemTypeId:post.reward.itemTypeId,amount:paid,ranOut:paid===0}:null
-  return done({...next,receipts:record(state,input.requestId,reply.id),adminReceipts:{...next.adminReceipts,[`challenge:${input.requestId}`]:{fingerprint,ref:reply.id}}},{ref:reply.id,reward,balanceAfter:reward?itemBalance(world,next,input.uid,reward.itemTypeId):xcoinBalance(world,next,input.uid)})
+  return done({...next,receipts:record(state,input.requestId,reply.id),adminReceipts:{...next.adminReceipts,[`challenge:${input.requestId}`]:{fingerprint,ref:reply.id}}},{ref:reply.id,reward,balanceAfter:reward?itemBalance(world,next,input.uid,reward.itemTypeId):xcoinBalance(world,next,input.uid),unlocked:reached&&!wasUnlocked,...(milestone?{milestone:{current:takenCountFor(next,post,world),target:milestone.target}}:{})})
+}
+
+/** A right trivia answer pays the optional item once, from NXTU. A wrong answer, or a second answer, pays nothing. */
+/** How many people a trivia post has paid so far. */
+export function triviaPaidCount(state: SocialState, postId: string): number { return new Set(state.ledger.filter(e => e.why === 'reward' && e.refType === 'post' && e.refId === postId).map(e => e.uid)).size }
+
+export function answerTrivia(world: SocialWorld, state: SocialState, input: { uid: string; postId: string; option: number; now?: number }): { state: SocialState; paid: { itemTypeId: ItemTypeId; amount: number } | null; capped?: boolean } {
+  const post = allPosts(world, state).find(item => item.id === input.postId)
+  const poll = post?.poll
+  if (!post || !poll || poll.promptType !== 'trivia' || !poll.reward || input.option !== poll.correctIndex) return { state, paid: null }
+  if (state.ledger.some(e => e.why === 'reward' && e.refId === post.id && e.uid === input.uid)) return { state, paid: null }
+  if (poll.reward.maxPeople != null && triviaPaidCount(state, post.id) >= poll.reward.maxPeople) return { state, paid: null, capped: true }
+  const now = input.now ?? POST_CLOCK, item = poll.reward.itemTypeId, amount = poll.reward.amount
+  const after = itemBalance(world, state, input.uid, item) + amount
+  if (!Number.isSafeInteger(after)) return { state, paid: null }
+  const entry: LedgerEntry = { id: `l-${state.seq}-${state.ledger.length}-t`, uid: input.uid, itemTypeId: item, delta: amount, balanceAfter: after, why: 'reward', refType: 'post', refId: post.id, otherUid: 'nxtu', publishedAt: new Date(now).toISOString() }
+  return { state: { ...state, ledger: [...state.ledger, entry],
+    ...(item === 'xcoin' ? { coinDelta: { ...state.coinDelta, [input.uid]: (state.coinDelta[input.uid] ?? 0) + amount } } : { itemDelta: { ...state.itemDelta, [input.uid]: { ...state.itemDelta[input.uid], [item]: (state.itemDelta[input.uid]?.[item] ?? 0) + amount } } }) }, paid: { itemTypeId: item, amount } }
 }
 
 /** Everything a post card needs from the social state, worked out once per card. */
 export interface PostSocial {
   replyCount: number; thanks: (ThanksView & { coinGivers: number }) | null; thankedReply: Reply | null
-  participantUids:string[]; milestone:{current:number;target:number;unlocked:boolean}|null; taken: boolean; takenCount: number; rewardLeft: number | null; autoCountLine: string | null
+  participantUids:string[]; milestone:{current:number;target:number;unlocked:boolean}|null; taken: boolean; canSubmit: boolean; takenCount: number; rewardLeft: number | null; autoCountLine: string | null
+  triviaPaid: boolean; triviaLeft: number | null
 }
 /** Fictional closeness: shared groups and prior direct thanks/reply interactions. No external contacts. */
 export function closestParticipants(world:SocialWorld,state:SocialState,post:Post,uid:string):string[]{
@@ -338,8 +364,10 @@ export function postSocial(world: SocialWorld, state: SocialState, post: Post, v
     replyCount: replyCountFor(state, post, viewer),
     thanks: thanks && { ...thanks, coinGivers: thanksParticipants(world, state, post).filter(person => person.coins > 0).length },
     thankedReply: thankedReply(world, state, post),
-    taken: hasTaken(world, state, post.id, viewer.uid), takenCount: takenCountFor(state, post, world), participantUids:post.auto?.kind === 'challenge_closed' && canSeePost(world,post,viewer.uid) ? [...new Set(post.auto.participantUids ?? [])].filter(uid => world.people?.some(p => p.uid === uid)) : closestParticipants(world,state,post,viewer.uid), milestone:post.milestone?milestoneProgress(state,post,world):null, rewardLeft: rewardLeft(state, post),
+    taken: hasTaken(world, state, post.id, viewer.uid), canSubmit: !!post.challenge && canSubmitChallenge(world, state, post, viewer.uid), takenCount: takenCountFor(state, post, world), participantUids:post.auto?.kind === 'challenge_closed' && canSeePost(world,post,viewer.uid) ? [...new Set(post.auto.participantUids ?? [])].filter(uid => world.people?.some(p => p.uid === uid)) : closestParticipants(world,state,post,viewer.uid), milestone:post.milestone?milestoneProgress(state,post,world):null, rewardLeft: rewardLeft(state, post),
     autoCountLine: autoCountLine(post, selections),
+    triviaPaid: !!post.poll?.reward && state.ledger.some(e => e.why === 'reward' && e.refType === 'post' && e.refId === post.id && e.uid === viewer.uid),
+    triviaLeft: post.poll?.reward?.maxPeople != null ? Math.max(0, post.poll.reward.maxPeople - triviaPaidCount(state, post.id)) : null,
   }
 }
 
@@ -381,11 +409,13 @@ export type AddOn =
   | { kind: 'thanks'; toUid: string; coins: number }
   | { kind: 'challenge'; template: string; photoRequired: boolean; minWords: number; maxWords: number | null; replies: 'public' | 'private'; endsAt: string | null
       reward: RewardConfig | null; milestone?: Milestone | null }
-  | { kind: 'poll'; options: string[]; endsAt: string; promptType?: 'poll' | 'trivia'; correctIndex?: number }
+  | { kind: 'poll'; options: string[]; endsAt: string; promptType?: 'poll' | 'trivia'; correctIndex?: number; reward?: { itemTypeId: ItemTypeId; amount: number; maxPeople?: number | null } | null }
 
 export interface PostInput {
   requestId: string; viewer: Viewer; groupId: string | null; body: string; photos: number; photoUrls?: string[]; gif?: GifItem; addOn: AddOn
   lock: Lock | null; putInBanner: boolean; scheduledFor: string | null
+  /** Plain posts only: tag it as a question. */
+  question?: boolean
 }
 export interface PostResult { ref: string; scheduled: boolean; balanceAfter: number }
 
@@ -403,7 +433,7 @@ export function createPost(world: SocialWorld, state: SocialState, input: PostIn
   }
   const admin = isAdmin(world, input.viewer)
   const { addOn } = input
-  const reward = addOn.kind === 'challenge' ? addOn.reward : null
+  const reward = addOn.kind === 'challenge' ? addOn.reward : addOn.kind === 'poll' ? addOn.reward ?? null : null
   if ((reward !== null || (addOn.kind==='challenge' && !!addOn.milestone) || input.lock !== null || input.putInBanner) && !admin) return fail('forbidden', 'Only admins can add a reward, lock a post or put it in the banner.')
   if (input.groupId !== null) {
     const group = world.groups.find(item => item.id === input.groupId)
@@ -428,11 +458,11 @@ export function createPost(world: SocialWorld, state: SocialState, input: PostIn
     if (addOn.kind === 'thanks') return fail('validation_failed', 'Thanks go out right away, because the coins move when they send.')
     if (input.putInBanner) return fail('validation_failed', 'The banner goes up when the post is live. Post it now to use the banner.')
   }
-  if (input.putInBanner && !globalPostTarget(input)) return fail('forbidden', 'Only unlocked Feed posts can go in the banner.')
+  if (input.putInBanner && !globalPostTarget(input)) return fail('forbidden', 'Only Feed posts can go in the banner.')
   const startMs = input.scheduledFor !== null ? Date.parse(input.scheduledFor) : POST_CLOCK
 
   if (input.lock !== null) {
-    if (addOn.kind !== 'none') return fail('validation_failed', 'Lock it works on plain posts.')
+    if (addOn.kind !== 'none' && addOn.kind !== 'challenge') return fail('validation_failed', 'Lock it works on plain posts and challenges.')
     if (!knownItem(world, state, input.lock.itemTypeId) || !isWhole(input.lock.amount, 1, MAX_LOCK_AMOUNT)) return fail('validation_failed', `Pick an item and a whole number from 1 to ${MAX_LOCK_AMOUNT.toLocaleString('en-US')}.`)
   }
 
@@ -451,6 +481,7 @@ export function createPost(world: SocialWorld, state: SocialState, input: PostIn
     if (addOn.maxWords !== null && !isWhole(addOn.maxWords, Math.max(1, addOn.minWords), MAX_WORDS)) return fail('validation_failed', 'The most words must be at least the fewest, and at least 1.')
     if (addOn.endsAt !== null && !isFuture(addOn.endsAt, startMs)) return fail('validation_failed', 'The end date must be in the future.')
     if(addOn.milestone && (!isWhole(addOn.milestone.target,1,10000) || !['reward','item'].includes(addOn.milestone.action) || !knownItem(world,state,addOn.milestone.itemTypeId) || (addOn.milestone.action==='reward'&&!addOn.reward))) return fail('validation_failed','Choose a valid community goal and item; reward unlocks need a reward.')
+    if(addOn.milestone && addOn.milestone.action==='reward' && addOn.reward && addOn.reward.maxPeople!==null && addOn.milestone.target>addOn.reward.maxPeople) return fail('validation_failed','The community goal can’t be bigger than Stop after.')
     if (addOn.reward) {
       if(!['once','daily','weekly','monthly','always','max_amount'].includes(addOn.reward.frequency??'once')) return fail('validation_failed','Choose a reward frequency.')
       if(addOn.reward.frequency==='max_amount'&&(!isWhole(addOn.reward.maxAmount??0,addOn.reward.amountEach,1000000))) return fail('validation_failed','The custom cap must cover at least one payout, up to 1,000,000 items.')
@@ -463,6 +494,7 @@ export function createPost(world: SocialWorld, state: SocialState, input: PostIn
   if (addOn.kind === 'poll') {
     if(addOn.promptType && !['poll','trivia'].includes(addOn.promptType)) return fail('validation_failed','Choose a prompt type.')
     if(addOn.promptType==='trivia'&&!isWhole(addOn.correctIndex??-1,0,labels.length-1)) return fail('validation_failed','Choose the correct trivia option.')
+    if(addOn.reward && (addOn.promptType!=='trivia' || !knownItem(world,state,addOn.reward.itemTypeId) || !isWhole(addOn.reward.amount,1,MAX_REWARD_EACH) || (addOn.reward.maxPeople!=null && !isWhole(addOn.reward.maxPeople,1,MAX_REWARD_PEOPLE)))) return fail('validation_failed','A trivia reward needs an item, a whole amount and a people limit.')
     if (labels.length < 2 || labels.length > 4) return fail('validation_failed', 'A poll has 2 to 4 options.')
     if (labels.some(label => label === '' || label.length > MAX_POLL_LABEL)) return fail('validation_failed', `Fill every option, up to ${MAX_POLL_LABEL} characters.`)
     if (new Set(labels.map(label => label.toLowerCase())).size !== labels.length) return fail('validation_failed', 'Each option needs to be different.')
@@ -480,7 +512,8 @@ export function createPost(world: SocialWorld, state: SocialState, input: PostIn
       endsAt: addOn.endsAt, endsLabel: addOn.endsAt ? `Ends ${formatDay(addOn.endsAt)}` : null, takenCount: 0 } } : {}),
     ...(addOn.kind === 'challenge' && addOn.reward ? { reward: { ...addOn.reward, paidCount: 0 } } : {}),
     ...(addOn.kind === 'challenge' && addOn.milestone ? {milestone:{...addOn.milestone}} : {}),
-    ...(addOn.kind === 'poll' ? { poll: { promptType:addOn.promptType??'poll', ...(addOn.promptType==='trivia'?{correctIndex:addOn.correctIndex}:{}), options: labels.map(label => ({ label, votes: 0 })), endsAt: addOn.endsAt, endsLabel: pollEndsLabel(addOn.endsAt, startMs) } } : {}),
+    ...(addOn.kind === 'none' && input.question ? { question: true } : {}),
+    ...(addOn.kind === 'poll' ? { poll: { promptType:addOn.promptType??'poll', ...(addOn.promptType==='trivia'?{correctIndex:addOn.correctIndex,...(addOn.reward?{reward:{...addOn.reward}}:{})}:{}), options: labels.map(label => ({ label, votes: 0 })), endsAt: addOn.endsAt, endsLabel: pollEndsLabel(addOn.endsAt, startMs) } } : {}),
     ...(input.lock ? { lock: { itemTypeId: input.lock.itemTypeId, amount: input.lock.amount } } : {}),
   }
 
@@ -645,6 +678,13 @@ export function recordReaction(world: SocialWorld, state: SocialState, viewer: V
   return { ...state, seq: state.seq + 1, reactionNotices: [...state.reactionNotices.filter(item => item.id !== id), ...(actors.size ? [notice] : [])],
     inboxRead: { ...state.inboxRead, [owner]: (state.inboxRead[owner] ?? []).filter(key => key !== id) } }
 }
+/** A reward from a challenge with a community goal says so in the Inbox, so people who took it earlier learn the goal was reached. */
+function goalReachedLine(post: Post | undefined): string | null {
+  if (!post?.milestone || post.milestone.action !== 'reward') return null
+  const title = (post.body.split('\n')[0] ?? '').replace(/@\{[^}]+\}/g, '').trim()
+  return `The community goal was reached${title ? ` on “${title.length > 60 ? title.slice(0, 59) + '…' : title}”` : ''}. Your reward arrived.`
+}
+
 export function inboxFor(world: SocialWorld, state: SocialState, viewer: Viewer): InboxItem[] {
   if (!canAccessCommunityData(viewer) || !canReadCommunity(world, viewer.uid)) return []
   const posts = allPosts(world, state)
@@ -675,7 +715,19 @@ export function inboxFor(world: SocialWorld, state: SocialState, viewer: Viewer)
     const post = posts.find(item => item.id === join.postId)
     if (post?.thanks) add({ id: `thanks-join-${i}`, uid: post.thanks.toUid, kind: 'thanks', actorUids: [join.uid], postId: post.id, text: `thanked you: “${join.line || join.gif?.title || ''}”`, delta: join.coins, itemTypeId: 'xcoin', publishedAt: join.publishedAt ?? new Date(POST_CLOCK + i * 1000).toISOString(), needsAction: true })
   }
-  for (const entry of state.ledger) if (entry.why === 'reward' && !entry.historical) rows.push({ id: `reward-${entry.id}`, uid: entry.uid, kind: 'reward', actorUids: [], postId: entry.refId, text: entry.refId === 'welcome' ? 'Your arrival reward.' : 'Your challenge reward arrived.', delta: entry.delta, itemTypeId: entry.itemTypeId, publishedAt: entry.publishedAt!, needsAction: false })
+  for (const entry of state.ledger) if (entry.why === 'reward' && !entry.historical) rows.push({ id: `reward-${entry.id}`, uid: entry.uid, kind: 'reward', actorUids: [], postId: entry.refId, text: entry.refId === 'welcome' ? 'Your arrival reward.' : goalReachedLine(posts.find(p => p.id === entry.refId)) ?? 'Your challenge reward arrived.', delta: entry.delta, itemTypeId: entry.itemTypeId, publishedAt: entry.publishedAt!, needsAction: false })
+  const vault = state.vault
+  for (const order of state.orders) {
+    if (order.spaceId !== 'vault') continue
+    if (order.giftUid) add({ id: `vault-gift-${order.id}`, uid: order.giftUid, kind: 'group_post', target: 'vault', actorUids: [order.uid], text: `sent you ${order.itemLabel} from the Vault. Add your shipping address so the Vault team can send it.`, publishedAt: order.placedAt, needsAction: true })
+  }
+  for (const order of vaultOrders(world, state)) {
+    const update = vault?.orderStatus[order.id]
+    if (order.spaceId !== 'vault' || !update?.at) continue
+    const text = { packed: `Your ${order.itemLabel} is packed.`, shipped: `Your ${order.itemLabel} shipped. Tracking ${update.tracking ?? ''}.`, delivered: `Your ${order.itemLabel} was delivered.`,
+      production: `The X-Starter made it. Your ${order.itemLabel} is in production.`, refunded: `The X-Starter for ${order.itemLabel} was called off. ${order.price.toLocaleString('en-US')} X-Coins are back in your balance.` }[update.status]
+    if (text) rows.push({ id: `vault-${order.id}-${update.status}`, uid: order.uid, kind: 'group_post', target: 'vault', actorUids: [], text, publishedAt: update.at, needsAction: false })
+  }
   for (const award of [...(world.seedTrophyAwards ?? []), ...state.earnedTrophies]) rows.push({ id: `trophy-${award.uid}-${award.trophyId}`, uid: award.uid, kind: 'trophy', actorUids: [], trophyId: award.trophyId, text: `You unlocked ${(world.trophies ?? []).find(trophy => trophy.id === award.trophyId)?.name ?? 'an achievement'}`, publishedAt: award.awardedAt, needsAction: false })
   return rows.filter(row => {
     if (row.uid !== viewer.uid) return false
@@ -743,7 +795,8 @@ export function santaShippingFor(world: SocialWorld, state: SocialState, viewer:
 }
 
 export const shippingFor = (state: SocialState, viewer: Viewer, owner: string) => viewer.uid === owner ? state.shipping[owner] ?? null : null
-export const ordersFor = (world: SocialWorld, state: SocialState, viewer: Viewer, owner: string) => canAccessCommunityData(viewer) && viewer.uid === owner ? [...(world.orders ?? []), ...state.orders].filter(order => order.uid === owner).reverse() : []
+export const vaultOrders = (world: SocialWorld, state: SocialState): SpaceOrder[] => [...(world.orders ?? []), ...(world.orders ? VAULT_SEED_ORDERS : []), ...state.orders]
+export const ordersFor = (world: SocialWorld, state: SocialState, viewer: Viewer, owner: string) => canAccessCommunityData(viewer) && viewer.uid === owner ? vaultOrders(world, state).filter(order => order.uid === owner).reverse() : []
 export interface SpaceSpendInput { viewer: Viewer; requestId: string; spaceId: string; itemId?: string; confirmed: boolean }
 export interface SpaceResult { balanceAfter: number; ledgerEntryId: string; ref: string }
 /** Confirmation belongs to NXTU. Price is resolved from trusted demo fixtures, never from the app's input. */
@@ -830,9 +883,11 @@ export const directorySpaces = (world: SocialWorld, state: SocialState): SpaceDe
 ]
 export type AdminAction =
  | { kind: 'add_reward'; postId: string; reward: RewardConfig; milestone: Milestone | null }
+ | { kind: 'lock_post'; postId: string; lock: Lock | null }
+ | { kind: 'banner_post'; postId: string }
  | { kind: 'save_item'; item: ItemDefinition; create: boolean }
  | { kind: 'adjust'; uid: string; itemId: string; delta: number; reason: string }
- | { kind: 'save_banner'; banner: Banner; create: boolean }
+ | { kind: 'save_banner'; banner: Banner; create: boolean; stepDown?: boolean }
  | { kind: 'reorder'; ids: string[] }
  | { kind: 'remove_banner'; id: string }
  | { kind: 'review'; id: string; decision: 'approved' | 'changes_requested' | 'rejected'; reason: string }
@@ -854,8 +909,28 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
     if(world.groups.some(g=>g.id===post.groupId&&isClosed(g))||(post.challenge.endsAt&&Date.parse(post.challenge.endsAt)<=DEMO_NOW))return fail('closed','This challenge is closed.')
     if(!knownItem(world,state,reward.itemTypeId)||!isWhole(reward.amountEach,1,MAX_REWARD_EACH)||(reward.maxPeople!==null&&!isWhole(reward.maxPeople,1,MAX_REWARD_PEOPLE))||!['once','daily','weekly','monthly','always','max_amount'].includes(reward.frequency??'once')||(reward.frequency==='max_amount'&&!isWhole(reward.maxAmount??0,reward.amountEach,1000000)))return fail('validation_failed','Choose an item, whole reward amount, frequency and valid caps.')
     if(goal&&(!isWhole(goal.target,1,10000)||!['reward','item'].includes(goal.action)||!knownItem(world,state,goal.itemTypeId)))return fail('validation_failed','Choose a valid community milestone and item.')
+    if(goal&&goal.action==='reward'&&reward.maxPeople!==null&&goal.target>reward.maxPeople)return fail('validation_failed','The community goal can’t be bigger than Stop after.')
     ref=post.id
     next={...state,postEdits:{...state.postEdits,[post.id]:{...post,reward:{...reward,paidCount:0},milestone:goal??undefined}},posts:state.posts.map(p=>p.id===post.id?{...p,reward:{...reward,paidCount:0},milestone:goal??undefined}:p)}
+  } else if (action.kind === 'lock_post') {
+    const post=allPosts(world,state).find(p=>p.id===action.postId)
+    if(!post||!canReadPost(world,state,post,viewer.uid))return fail('not_found','This post is unavailable.')
+    if(action.lock===null){
+      if(!post.lock)return fail('closed','This post is not locked.')
+    }else{
+      if(post.lock)return fail('closed','This post is already locked.')
+      if(!knownItem(world,state,action.lock.itemTypeId)||!isWhole(action.lock.amount,1,MAX_LOCK_AMOUNT))return fail('validation_failed','Choose an item and how many it needs.')
+    }
+    ref=post.id
+    const locked:Post=action.lock?{...post,lock:{...action.lock}}:(({lock:_drop,...rest})=>rest)(post)
+    next={...state,postEdits:{...state.postEdits,[post.id]:locked},posts:state.posts.map(p=>p.id===post.id?locked:p)}
+  } else if (action.kind === 'banner_post') {
+    const post=allPosts(world,state).find(p=>p.id===action.postId)
+    if(!post||!canReadPost(world,state,post,viewer.uid))return fail('not_found','This post is unavailable.')
+    if(post.groupId!==null)return fail('forbidden','Only Feed posts can go in the banner.')
+    if(state.banners.some(b=>b.postId===post.id))return fail('closed','This post is already in the banner.')
+    ref=`b-post-${seq}`
+    next={...state,banners:[...state.banners,{id:ref,order:1,title:firstLine(post.body,40)||'New announcement',line:'From the Feed.',buttonText:'See the post',buttonColor:'white',tone:'ink',dotTone:'light',lastEditedByUid:viewer.uid,lastEditedAt:at,postId:post.id}]}
   } else if (action.kind === 'save_item') {
     const item = action.item, exists = itemsFor(world, state).some(i => i.id === item.id)
     if (!/^[a-z][a-z0-9_-]{0,79}$/.test(item.id) || ['__proto__','constructor','prototype'].includes(item.id) || !item.name.trim() || item.name.trim().length > 60 || !validIcon(item.icon) || typeof item.showInTopBar !== 'boolean' || (action.create ? exists : !exists)) return fail('validation_failed', 'Use a unique item ID, a name up to 60 characters and a valid picture/icon.')
@@ -887,7 +962,7 @@ export function administer(world: SocialWorld, state: SocialState, viewer: Viewe
       return fail('validation_failed', 'Choose a focal point within the image.')
     }
     if (!b.title.trim() || b.title.length > 80 || !b.line.trim() || b.line.length > 160 || !b.buttonText.trim() || b.buttonText.length > 30 || !['white','black','purple'].includes(b.buttonColor) || !['ink','gold','light'].includes(b.tone) || !targetOk || (b.image && !validBannerImage(b.image) && !demoImageUrl(b.image)) || (b.startsAt && !Number.isFinite(Date.parse(b.startsAt))) || (b.endsAt && (!Number.isFinite(Date.parse(b.endsAt)) || Date.parse(b.endsAt) <= Date.parse(b.startsAt ?? new Date(DEMO_NOW).toISOString())))) return fail('validation_failed', 'Complete the banner, use a valid destination and fictional image link, and set the end after the start.')
-    if (action.create && bannerInWindow(b) && current.length >= MAX_BANNERS) return fail('limit_reached', 'Feed holds at most three banners. Take one down first.')
+    if (action.create && !action.stepDown && bannerInWindow(b) && current.length >= MAX_BANNERS) return fail('limit_reached', 'Feed holds at most three banners. Take one down first.')
     if (action.create ? all.some(row => row.id === b.id) : !bannerInventory(world.banners ?? [],state).some(row => row.id === b.id)) return fail('not_found', 'This banner is unavailable.')
     const saved: Banner = { ...b, target: target!, title: b.title.trim(), line: b.line.trim(), buttonText: b.buttonText.trim(), lastEditedByUid: viewer.uid, lastEditedAt: at, eventId: undefined, postId: undefined }
     ref = b.id
@@ -998,4 +1073,78 @@ export function showProfileDetail(world: SocialWorld, state: SocialState, viewer
   return done({ ...state, seq, audit: [...state.audit, {
     id: `private-show-${seq}`, actorUid: viewer.uid, action: 'show_private_detail', target: ownerUid, reason: field, at: new Date(now).toISOString(),
   }] }, profilePrivateRecord(state, ownerUid)[field])
+}
+
+/* The Vault. NXTU confirms the spend; prices come from the Vault catalog in state, never from the screen. */
+export const canManageVault = (viewer: Viewer) => isAdministrator(viewer) || canFulfillVaultOrders(viewer)
+export function requestVaultCheckout(world: SocialWorld, state: SocialState, input: { viewer: Viewer; storefront: Storefront; requestId: string; confirmed: boolean }): Outcome<{ ref: string; orderIds: string[]; balanceAfter: number; preorderOnly: boolean }> {
+  const { viewer, storefront, requestId } = input
+  if (!spaceAllowed(world, viewer, 'vault', 'items')) return fail('forbidden', 'This Space cannot use your items.')
+  if (!input.confirmed) return fail('validation_failed', 'Nothing spent. Confirm in NXTU first.')
+  const vault = vaultOf(state), lines = vault.bags[bagKey(viewer.uid, storefront)] ?? []
+  const fingerprint = JSON.stringify([viewer.uid, 'vault', storefront, lines, 'checkout'])
+  const previous = state.spaceReceipts[requestId]
+  if (previous) return previous.fingerprint === fingerprint || !lines.length ? done(state, { ref: previous.ref, orderIds: [], balanceAfter: previous.balanceAfter, preorderOnly: false }, true) : fail('request_key_reused', 'This request key belongs to a different action.')
+  if (!requestId.trim() || Object.hasOwn(state.receipts, requestId)) return fail('request_key_reused', 'Use a new request key for this action.')
+  if (!lines.length) return fail('validation_failed', 'Your cart is empty.')
+  const counted: Record<string, number> = {}
+  for (const line of lines) {
+    const key = `${line.productId}:${line.style}`
+    const problem = lineProblem(vault, storefront, line, counted[key] ?? 0)
+    if (problem) return fail('validation_failed', `${lineInfo(vault, line)?.label ?? 'An item'}: ${problem}`)
+    counted[key] = (counted[key] ?? 0) + qtyOf(line)
+  }
+  const infos = lines.map(line => lineInfo(vault, line)!)
+  const total = infos.reduce((sum, info) => sum + info.total, 0)
+  if (lines.some(line => !line.giftUid) && !state.shipping[viewer.uid]) return fail('validation_failed', 'Add your shipping details first.')
+  if (lines.some(line => line.giftUid === viewer.uid)) return fail('validation_failed', 'A gift goes to someone else.')
+  const held = xcoinBalance(world, state, viewer.uid)
+  if (held < total) return fail('insufficient_balance', `You need ${total - held} more X-Coins.`)
+  const seq = state.seq + 1, ref = `vault-${seq}`, ledgerEntryId = `l-vault-${seq}`, balanceAfter = held - total
+  const publishedAt = new Date(DEMO_NOW + seq * 1000).toISOString()
+  const orders: SpaceOrder[] = lines.map((line, i) => {
+    const info = infos[i], preorder = isPreorder(vault, line.productId)
+    return { id: `${ref}-${i + 1}`, uid: viewer.uid, spaceId: 'vault', itemLabel: info.label, price: info.total, qty: info.qty > 1 ? info.qty : undefined, placedAt: publishedAt, storefront, art: info.photo, detail: [info.detail, info.qty > 1 ? `Qty ${info.qty}` : '', preorder ? 'Ships if the goal is reached' : ''].filter(Boolean).join(' · '),
+      status: preorder ? 'preordered' : 'placed', preorderOf: preorder ? line.productId : undefined, giftUid: line.giftUid }
+  })
+  const products = vault.products.map(product => ({ ...product, styles: product.styles.map(style => {
+    const used = counted[`${product.id}:${style.name}`] ?? 0
+    return used && style.stock !== null ? { ...style, stock: Math.max(0, style.stock - used) } : style
+  }) }))
+  const nextVault: VaultState = { ...vault, products, bags: { ...vault.bags, [bagKey(viewer.uid, storefront)]: [] } }
+  const reason = infos.map(info => info.label).join(', ')
+  const entry: LedgerEntry = { id: ledgerEntryId, uid: viewer.uid, itemTypeId: 'xcoin', delta: -total, balanceAfter, why: 'space_spend', title: 'Spent at the Vault', reason, refType: 'space', refId: 'vault', otherUid: 'vault', publishedAt, orderId: orders[0].id }
+  return done({ ...state, seq, vault: nextVault, coinDelta: { ...state.coinDelta, [viewer.uid]: (state.coinDelta[viewer.uid] ?? 0) - total }, ledger: [...state.ledger, entry],
+    receipts: record(state, requestId, ref), spaceReceipts: { ...state.spaceReceipts, [requestId]: { ref, ledgerEntryId, balanceAfter, fingerprint } }, orders: [...state.orders, ...orders],
+  }, { ref, orderIds: orders.map(order => order.id), balanceAfter, preorderOnly: orders.every(order => order.preorderOf) })
+}
+/** Vault team: move an order along. Shipped needs a tracking code. */
+export function setVaultOrderStatus(world: SocialWorld, state: SocialState, viewer: Viewer, orderId: string, status: string, tracking = ''): Outcome<null> {
+  if (!canManageVault(viewer)) return fail('forbidden', 'Only admins and the Vault team can update orders.')
+  const order = vaultOrders(world, state).find(order => order.id === orderId && order.spaceId === 'vault')
+  if (!order) return fail('validation_failed', 'That order is gone.')
+  if (!['placed', 'packed', 'shipped', 'delivered'].includes(status)) return fail('validation_failed', 'Pick a status.')
+  if (status === 'shipped' && !tracking.trim()) return fail('validation_failed', 'Add a tracking code to mark it shipped.')
+  const vault = vaultOf(state), seq = state.seq + 1
+  return done({ ...state, seq, vault: { ...vault, orderStatus: { ...vault.orderStatus, [orderId]: { status, tracking: tracking.trim() || vault.orderStatus[orderId]?.tracking, at: new Date(DEMO_NOW + seq * 1000).toISOString() } } } }, null)
+}
+/** Vault team: close an X-Starter. Made moves every pre-order to production. Called off refunds each one to the ledger. */
+export function closeVaultStarter(world: SocialWorld, state: SocialState, viewer: Viewer, productId: string, outcome: 'made' | 'cancelled'): Outcome<{ refunded: number; people: number }> {
+  if (!canManageVault(viewer)) return fail('forbidden', 'Only admins and the Vault team can close an X-Starter.')
+  const vault = vaultOf(state), campaign = vault.starter[productId]
+  if (!campaign || campaign.status !== 'open') return fail('validation_failed', 'This X-Starter is already closed.')
+  const preorders = state.orders.filter(order => order.preorderOf === productId && (vault.orderStatus[order.id]?.status ?? order.status) === 'preordered')
+  const orderStatus = { ...vault.orderStatus }
+  let next: SocialState = state, seq = state.seq
+  const at = new Date(DEMO_NOW + (state.seq + 1) * 1000).toISOString()
+  for (const order of preorders) {
+    orderStatus[order.id] = { status: outcome === 'made' ? 'production' : 'refunded', at }
+    if (outcome !== 'cancelled') continue
+    seq += 1
+    const balanceAfter = xcoinBalance(world, next, order.uid) + order.price
+    next = { ...next, coinDelta: { ...next.coinDelta, [order.uid]: (next.coinDelta[order.uid] ?? 0) + order.price },
+      ledger: [...next.ledger, { id: `l-refund-${seq}`, uid: order.uid, itemTypeId: 'xcoin', delta: order.price, balanceAfter, why: 'vault_refund', title: 'Vault refund', reason: `${order.itemLabel} · X-Starter called off`, refType: 'space', refId: 'vault', otherUid: 'vault', publishedAt: new Date(DEMO_NOW + seq * 1000).toISOString(), orderId: order.id }] }
+  }
+  return done({ ...next, seq, vault: { ...vault, orderStatus, starter: { ...vault.starter, [productId]: { ...campaign, status: outcome } } } },
+    { refunded: outcome === 'cancelled' ? preorders.reduce((sum, order) => sum + order.price, 0) : 0, people: new Set(preorders.map(order => order.uid)).size })
 }

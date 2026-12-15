@@ -104,7 +104,7 @@ export default function Profile({ data, world, state, person, viewer, opener, on
         <button type="button" className="fr-btn neu sm" onClick={() => onNotice('Message on Slack is simulated in this prototype.')}><SlackIcon size={15}/>Message on Slack</button>
         <button type="button" className="fr-btn pri sm" onClick={e => onThank(person.uid,e.currentTarget)}><StarIcon size={15}/>Thank</button>
       </>}</div>
-      {own && <section className="release-card story-own"><button type="button" onClick={e => onLedger(e.currentTarget, person.uid)}><CoinIcon size={20}/><b>{((world.startingBalances[person.uid]?.xcoin ?? 0) + (state.coinDelta[person.uid] ?? 0)).toLocaleString('en-US')} X-Coins</b><span className="fr-k">Ledger</span><span aria-hidden="true">›</span></button>
+      {own && <section className="release-card story-own"><button type="button" onClick={e => onLedger(e.currentTarget, person.uid)}><CoinIcon size={20}/><b>{((world.startingBalances[person.uid]?.xcoin ?? 0) + (state.coinDelta[person.uid] ?? 0)).toLocaleString('en-US')} X-Coins</b><span className="fr-k">History</span><span aria-hidden="true">›</span></button>
         <button type="button" onClick={e => onOrders(e.currentTarget)}><LockIcon size={18}/><b>Orders and private details</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="m6 4 4 4-4 4"/></svg></button></section>}
       <div className="story-tags">{(['helpsWith','into'] as const).map(key => <div key={key} aria-label={key === 'helpsWith' ? 'Helps with' : 'Into'} data-tags={key}>
         {(choices[key] ?? profile[key]).map(tag => <button type="button" key={tag} className="fr-chip" onClick={e => onSearch(tag,e.currentTarget)}>{tag}</button>)}</div>)}</div>

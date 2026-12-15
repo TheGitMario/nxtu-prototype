@@ -70,8 +70,8 @@ export default function Admin({ world, state, viewer, tab, onTab, onAction, init
       })}</tbody>
     </table>
    </section>
-   <section className="admin-panel" aria-labelledby="adjust-title"><h2 id="adjust-title" className="text-xl">Grant or adjust a balance</h2><p className="mt-1 text-sm text-muted">Signed adjustments create a private ledger entry. Balances can never go below zero.</p>
-    <form className="admin-adjust mt-4" onSubmit={e=>{e.preventDefault();if(!report({kind:'adjust',uid:person,itemId,delta:Number(delta),reason},'Balance adjusted. The ledger entry is live.')){setDelta('');setReason('')}}}>
+   <section className="admin-panel" aria-labelledby="adjust-title"><h2 id="adjust-title" className="text-xl">Grant or adjust a balance</h2><p className="mt-1 text-sm text-muted">Signed adjustments create a private history line. Balances can never go below zero.</p>
+    <form className="admin-adjust mt-4" onSubmit={e=>{e.preventDefault();if(!report({kind:'adjust',uid:person,itemId,delta:Number(delta),reason},'Balance adjusted. The history line is live.')){setDelta('');setReason('')}}}>
      <label className="space-field">Fictional X-Teamer<select value={person} onChange={e=>setPerson(e.target.value)}>{world.people?.map(p=><option key={p.uid} value={p.uid}>{p.displayName}</option>)}</select></label>
      <label className="space-field">Item<select value={itemId} onChange={e=>setItemId(e.target.value)}>{items.map(i=><option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
      <label className="space-field">Adjustment (+ or −)<input type="number" required min={-1000000} max={1000000} step={1} value={delta} placeholder="25 or -10" onChange={e=>setDelta(e.target.value)}/><span className="text-xs text-muted">Current: {itemBalance(world,state,person,itemId).toLocaleString('en-US')} · After: {(itemBalance(world,state,person,itemId)+(Number(delta)||0)).toLocaleString('en-US')}</span></label>

@@ -7,7 +7,7 @@ export const CAUGHT_UP_DAYS = 3
 const DAY = 86_400_000
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-export const POST_FILTERS: PostFilter[] = ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups']
+export const POST_FILTERS: PostFilter[] = ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups', 'Questions']
 export const FIXED_REACTIONS = ['high_five', 'heart', 'check'] as const
 export const QUICK_EMOJI = ['🔥', '😂', '🎉', '👀', '🚀', '☕', '🙏', '💯']
 
@@ -30,6 +30,7 @@ export function applyFilter(posts: readonly Post[], filter: PostFilter): Post[] 
       return posts.filter(post => post.type === 'poll')
     case 'Thanks': return posts.filter(post => post.type === 'thanks')
     case 'Groups': return posts.filter(post => post.groupId !== null)
+    case 'Questions': return posts.filter(post => post.question === true)
     default: return [...posts]
   }
 }
@@ -147,4 +148,10 @@ export function thanksContributors(authorFirst: string, joinerFirsts: readonly s
 export function thanksSummary(authorFirst: string, recipientFirst: string, joinerFirsts: readonly string[], joinCount: number, viewerJoined: boolean): string {
   const { named, remaining } = thanksContributors(authorFirst, joinerFirsts, joinCount, viewerJoined)
   return `${named}${remaining} thanked ${recipientFirst}`
+}
+
+/** "1 candy cane", "5 candy canes", "20 X-Coins": item names are stored plural and capitalised. */
+export function itemAmount(amount: number, name: string | undefined): string {
+  const plural = name ?? 'items', base = /^X-/.test(plural) ? plural : plural.charAt(0).toLowerCase() + plural.slice(1)
+  return `${amount.toLocaleString('en-US')} ${amount === 1 ? base.replace(/s$/, '') : base}`
 }

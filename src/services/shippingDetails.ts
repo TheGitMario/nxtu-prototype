@@ -1,5 +1,5 @@
 import type { ShippingDetails } from '../types.ts'
-import { phonePrefix, requiresPostalCode, requiresTaxId, shippingCountryCode, shippingCountryName, taxIdLabel } from './shippingCountries.ts'
+import { phonePrefix, requiresPostalCode, requiresTaxId, shippingCountryCode, shippingCountryName, taxIdLabel, requiresNeighborhood } from './shippingCountries.ts'
 import { formatPostalCode, validPostalFormat } from './shippingLookup.ts'
 
 export type ShippingErrors = Partial<Record<keyof ShippingDetails, string>>
@@ -63,6 +63,7 @@ export function validateShipping(details: ShippingDetails) {
   if (!clean.addressLines) errors.addressLines = 'Enter the street.'
   if (!clean.number) errors.number = 'Enter a number or choose No number.'
   if (!clean.city) errors.city = 'Enter a city or municipality.'
+  if (requiresNeighborhood(country) && !clean.neighborhood) errors.neighborhood = country === 'MX' ? 'Enter the colonia.' : 'Enter the bairro.'
   const phoneDigits = clean.phone.replace(/\D/g,'')
   if (!/^\+?[\d ().-]+$/.test(clean.phone) || phoneDigits.length < 7 || phoneDigits.length > 15 || phoneDigits === phonePrefix(country).slice(1)) errors.phone = 'Enter the courier phone number.'
   if (!clean.taxId && requiresTaxId(country)) errors.taxId = `Enter the recipient’s ${taxIdLabel(country)}.`

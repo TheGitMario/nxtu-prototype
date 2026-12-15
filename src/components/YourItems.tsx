@@ -11,7 +11,7 @@ import { LockIcon } from './icons'
 
 const reasons: Record<LedgerWhy, string> = {
   thanks_received: 'Thanks received', thanks_sent: 'Thanks sent', reward: 'Challenge reward',
-  space_spend: 'Space purchase', space_give: 'Space gift', admin_correction: 'Balance adjustment',
+  space_spend: 'Space purchase', space_give: 'Space gift', admin_correction: 'Balance adjustment', vault_refund: 'Vault refund',
   season_end: 'Season items expired', vault_order: 'Vault item received',
 }
 const categories = Object.keys(itemCategories) as ItemCategory[]
@@ -45,7 +45,7 @@ export default function YourItems({ world, state, viewer, owner, tab, onTab, onV
     <div className="release-columns"><div>
       <nav className="release-tabs" aria-label="Your items">
         <button type="button" aria-current={tab === 'items' ? 'page' : undefined} onClick={() => onTab('items')}>Items · {inventory.length}</button>
-        <button type="button" aria-current={tab === 'ledger' ? 'page' : undefined} onClick={() => onTab('ledger')}>Ledger</button>
+        <button type="button" aria-current={tab === 'ledger' ? 'page' : undefined} onClick={() => onTab('ledger')}>History</button>
       </nav>
       {tab === 'items' && <>{categories.map(category => {
         const rows = inventory.filter(item => itemCategory(item) === category && find(item.name, query))
@@ -86,10 +86,10 @@ export default function YourItems({ world, state, viewer, owner, tab, onTab, onV
       </>}
     </div><aside className="release-aside">
       <section className="release-card"><h2>On your top bar</h2><div className="release-item-key" aria-label="Pinned items">{itemsFor(world,state).filter(item => item.showInTopBar).map(item => <ItemIcon key={item.id} icon={item.icon} size={24} still />)}</div><p><strong>{itemsFor(world,state).filter(item => item.showInTopBar).map(item => item.name).join(', ')}</strong></p><p>Admins pick what shows there. Everything else lives here.</p></section>
-      <section className="release-card"><h2>How this page stays tidy</h2><p>Items you’ve held appear here. Season items go away when their season ends and leave a line in the ledger.</p></section>
+      <section className="release-card"><h2>How this page stays tidy</h2><p>Items you’ve held appear here. Season items go away when their season ends and leave a line in your history.</p></section>
       <button type="button" className="fr-btn gh" onClick={e => onVault(e.currentTarget)}>Go to the Vault <span aria-hidden="true">→</span></button>
     </aside></div>
-    {flowPicker && <Sheet className="release-sheet" title="Ledger direction" returnFocus={flowPicker} onClose={() => setFlowPicker(null)}>
+    {flowPicker && <Sheet className="release-sheet" title="History direction" returnFocus={flowPicker} onClose={() => setFlowPicker(null)}>
       {([['all','In and out'],['in','In'],['out','Out']] as const).map(([id,label]) => <button type="button" key={id} className="release-picker-row" aria-pressed={direction === id} onClick={() => { setDirection(id); setFlowPicker(null) }}>{label}</button>)}
     </Sheet>}
     {picker && <Sheet className="release-sheet" title="All items" returnFocus={picker} onClose={() => setPicker(null)}>

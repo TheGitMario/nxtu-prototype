@@ -25,7 +25,9 @@ test('starred Spaces come first in the order they were starred; the rest keep th
 })
 
 test('the Feed filters are post types only: no Favorites chip (Mario, Dec 12)', () => {
-  assert.deepEqual(POST_FILTERS, ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups'])
+  // December round: Questions joins the end, the others keep their place.
+  assert.deepEqual(POST_FILTERS, ['All', 'Challenges', 'Prompts', 'Thanks', 'Groups', 'Questions'])
+  assert.ok(applyFilter(visiblePosts(mockData.posts, mockData.groups, 'demo-lucia'), 'Questions').every(post => post.question))
   const feed = visiblePosts(mockData.posts, mockData.groups, 'demo-lucia')
   assert.equal(applyFilter(feed, 'All').length, feed.length)
 })

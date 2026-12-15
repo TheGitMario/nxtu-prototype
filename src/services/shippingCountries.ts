@@ -35,7 +35,13 @@ const taxLabels: Record<string, string> = {
   BR:'CPF', AR:'DNI', CL:'RUT', MX:'RFC', CO:'Cédula / NIT', PE:'DNI / RUC', UY:'CI / RUT',
   EC:'Cédula / RUC', CR:'Cédula', ES:'NIF / NIE', PT:'NIF', KR:'PCCC customs code', IN:'PAN',
 }
-export const taxIdLabel = (code: string) => Object.hasOwn(taxLabels, code) ? taxLabels[code] : 'Generic Tax ID'
+export const taxIdLabel = (code: string) => Object.hasOwn(taxLabels, code) ? taxLabels[code] : 'Tax ID'
+/** Only countries with a known ID for couriers or customs show the field. */
+export const hasTaxId = (code: string) => Object.hasOwn(taxLabels, code)
+export const requiresNeighborhood = (code: string) => code === 'BR' || code === 'MX'
+export const neighborhoodLabel = (code: string) => code === 'BR' ? 'Bairro' : code === 'MX' ? 'Colonia' : 'Neighborhood'
+export const postalLabel = (code: string) => code === 'BR' ? 'CEP' : code === 'US' ? 'ZIP code' : 'Postal code'
+export const regionLabel = (code: string) => code === 'CA' ? 'Province' : ['US','BR','MX','AU','IN'].includes(code) ? 'State' : code === 'JP' ? 'Prefecture' : 'State / region'
 export const requiresTaxId = (code: string) => ['BR','AR','CL'].includes(code)
 
 const countryAliases: Record<string, readonly string[]> = {

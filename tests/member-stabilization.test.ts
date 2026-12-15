@@ -26,13 +26,13 @@ test('thread access, quick replies, group activity and mentions follow membershi
   }
 })
 
-test('restricted promotions fail before publication and previous banner records are rechecked for Feed', () => {
+test('private group promotions fail before publication and previous banner records are rechecked for Feed', () => {
   const state = emptySocial()
-  for (const fields of [{groupId:null,lock},{groupId:privateGroup.id,lock:null}]) {
-    assert.equal(createPost(world,state,{...input,...fields,putInBanner:true}).ok,false)
-  }
+  // December: a locked Feed post can go in the banner (a locked challenge is worth promoting); a private group post still can't.
+  assert.equal(createPost(world,state,{...input,groupId:null,lock,putInBanner:true}).ok,true)
+  assert.equal(createPost(world,state,{...input,groupId:privateGroup.id,lock:null,putInBanner:true}).ok,false)
   const privateEvent = world.upNext.find(e => e.groupId === privateGroup.id) ?? {...world.upNext[0], kind:'group' as const, groupId:privateGroup.id}
-  const post = {...world.posts[0], id:'gated',lock}
+  const post = {...world.posts[0], id:'gated',groupId:privateGroup.id}
   const data = {...world, posts:[post], upNext:[privateEvent]}
   for (const target of [{kind:'event' as const,value:privateEvent.id},{kind:'post' as const,value:post.id}]) {
     const banner = {...world.banners[0],target}

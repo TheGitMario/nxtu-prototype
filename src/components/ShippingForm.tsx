@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { ShippingDetails } from '../types'
-import { phonePrefix, requiresPostalCode, requiresTaxId, taxIdLabel } from '../services/shippingCountries'
+import { hasTaxId, neighborhoodLabel, phonePrefix, postalLabel, regionLabel, requiresNeighborhood, requiresPostalCode, requiresTaxId, taxIdLabel } from '../services/shippingCountries'
 import { requiresRegion, shippingDraft, formatTaxId, splitStreetNumber, validateShipping } from '../services/shippingDetails'
 import ShippingCountryField from './ShippingCountryField'
 import { applyPostalMatch, brazilianSampleCeps, formatPostalCode, lookupPostalCode, postalFields, postalLookupKey, type EditedAddress, type PostalMatch } from '../services/shippingLookup'
@@ -84,7 +84,7 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
       }
     }
     next.postalCode = formatPostalCode(next.country,next.postalCode)
-    next.taxId = formatTaxId(next.country,next.taxId)
+    next.taxId = hasTaxId(next.country) ? formatTaxId(next.country,next.taxId) : ''
     writeDetails(form,next)
     return next
   }, [writeDetails])
@@ -143,7 +143,8 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
     const checked = validateShipping(synchronize(event.currentTarget,undefined,true))
     const invalid = detailKeys.find(key => checked.errors[key])
     if (invalid) {
-      control(event.currentTarget,invalid).focus()
+      if (invalid === 'country') document.getElementById(`${id}-country`)?.focus()
+      else control(event.currentTarget,invalid).focus()
       return
     }
     setError(onSave(checked.details) ?? '')
@@ -172,16 +173,17 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
   const taxRequired = requiresTaxId(country)
 
   return <form ref={formRef} className="shipping-form" noValidate onSubmit={submit} onInput={fieldChanged} onChange={fieldChanged}>
-    <div className="shipping-form-grid">
-      <ShippingCountryField id={`${id}-country`} initialCountry={initial.country} error={fieldError('country')} />
+    <ShippingCountryField id={`${id}-country`} initialCountry={initial.country} error={fieldError('country')} />
+    {!country && <p className="shipping-privacy">Pick a country first. The address fields follow that country’s format.</p>}
+    <div className="shipping-form-grid" hidden={!country}>
       <div className="shipping-postal">
-        {input('postalCode', country && !postalRequired ? 'Postal code (Optional)' : 'Postal code', {
+        {input('postalCode', country && !postalRequired ? `${postalLabel(country)} (Optional)` : postalLabel(country), {
           required:postalRequired, inputMode:country === 'BR' ? 'numeric' : 'text',
           helper:country && !postalRequired ? 'You can leave this blank.' : undefined,
         })}
         {lookupKey && !visibleLookup && <p className="shipping-lookup-note" role="status">Looking up postal code…</p>}
         {visibleLookup?.matches.length === 0 && <p className="shipping-lookup-note" role="status">
-          {country === 'BR' ? 'This CEP is outside the demo lookup. Enter your address below.' : "Couldn't look up that code. Enter your address below."}
+          {country === 'BR' ? 'We couldn’t find that CEP. Enter your address below.' : "Couldn't look up that code. Enter your address below."}
         </p>}
         {country === 'BR' && !visibleLookup?.matches.length && <div className="shipping-lookup-note shipping-cep-samples">
           <span>Try a demo CEP</span>
@@ -212,20 +214,19 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
         }} /> No number</label>
       </div>
       {input('extras','Apartment, floor or extras (Optional)')}
-      {input('neighborhood','Neighborhood / colonia (Optional)')}
-      {input('city','City / municipality',{required:true})}
-      {input('region',requiresRegion(country) ? 'State / region' : 'State / region (Optional)', {required:requiresRegion(country)})}
+      {input('neighborhood',requiresNeighborhood(country) ? neighborhoodLabel(country) : `${neighborhoodLabel(country)} (Optional)`,{required:requiresNeighborhood(country)})}
+      {input('city',country === 'BR' || country === 'MX' ? 'City / municipality' : 'City',{required:true})}
+      {input('region',requiresRegion(country) ? regionLabel(country) : `${regionLabel(country)} (Optional)`, {required:requiresRegion(country)})}
       {input('phone','Courier phone',{required:true,inputMode:'tel'})}
-      {input('taxId',`${taxIdLabel(country)}${taxRequired ? '' : ' (Optional)'}`,{
+      <div hidden={!hasTaxId(country)}>{input('taxId',`${taxIdLabel(country)}${taxRequired ? '' : ' (Optional)'}`,{
         required:taxRequired,inputMode:country === 'BR' || country === 'AR' ? 'numeric' : 'text',
         helper:taxRequired ? 'Required for courier delivery' : undefined,
-      })}
+      })}</div>
     </div>
-    <p className="shipping-privacy">{santa ? 'Only shared with your assigned Santa and organizers for shipping. These details stay private.' : 'Private to your Vault checkout and orders. Never shown publicly.'}</p>
-    <p className="shipping-privacy">Demo only. Use fictional details.</p>
+    {country && <p className="shipping-privacy">{santa ? 'Only shared with your assigned Santa and organizers for shipping. These details stay private.' : 'Private to your Vault checkout and orders. Never shown publicly.'}</p>}
     {error && <p role="alert" className="text-sm text-red">{error}</p>}
     <div className="shipping-actions">
-      <button type="submit" className="primary-button min-h-11 px-4 text-sm font-semibold">Save fictional details</button>
+      <button type="submit" className="primary-button min-h-11 px-4 text-sm font-semibold">Save address</button>
       <button type="button" onClick={onCancel} className="min-h-11 px-3 text-sm">Not now</button>
     </div>
   </form>

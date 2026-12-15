@@ -125,7 +125,7 @@ async function run(width,theme,reducedMotion) {
     for (const label of ['Shipped Dec 2','Delivered Mar 2021','Planted Dec 3','Ordered · ships next week']) assert.equal(await exact('.release-item p',label),true)
     assert.equal(await page.eval(() => [...document.querySelectorAll('.release-item[data-store=false] .item-badge')].length),8)
     await capture('items')
-    await click('.release-tabs button','Ledger')
+    await click('.release-tabs button','History')
     await wait(() => visible('.ledger-line'),'Ledger entries')
     for (const amount of ['+20','−400','+50']) assert.equal(await exact('.ledger-amount strong',amount),true)
     assert.equal(await exact('.ledger-line strong','Reward for a challenge'),true)

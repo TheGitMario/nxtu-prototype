@@ -4,14 +4,14 @@ import { isAdministrator } from '../services/permissions'
 import { publicAssetUrl } from '../services/publicAssetUrl'
 import GifAttachment from './GifAttachment'
 import PostMenu from './PostMenu'
-import { RewardNavigation } from './adminNavigation'
+import { PostAdminNavigation, RewardNavigation } from './adminNavigation'
 import { galleryArtwork } from '../services/visualAssets.ts'
 import { EventNavigation } from './eventNavigation'
 import { isClosed } from '../services/community.ts'
 import { GroupNavigation } from './groupNavigation.ts'
 import { useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import type { Balance, Group, Person, Post, Profile } from '../types.ts'
-import { firstName, lockState, pollOpen, pollPercentages, relativeTime, thanksContributors } from '../services/feedLogic.ts'
+import { itemAmount, firstName, lockState, pollOpen, pollPercentages, relativeTime, thanksContributors } from '../services/feedLogic.ts'
 import type { PostSocial } from '../services/socialState.ts'
 import Body from './Body.tsx'
 import Avatar from './Avatar'
@@ -25,7 +25,7 @@ import { useReactionBurst } from './useReactionBurst'
 import { useDismiss } from './useDismiss.ts'
 
 const later = 'Opens in a later build'
-const tab = { thanks: 'bg-gold text-on-gold', challenge: 'bg-action text-on-action', poll: 'bg-purple text-on-purple', locked: 'bg-action text-on-action' }
+const tab = { thanks: 'bg-gold text-on-gold', challenge: 'bg-action text-on-action', poll: 'bg-purple text-on-purple', locked: 'bg-action text-on-action', question: 'question-tab' }
 
 export interface PostCardProps {
   profiles?: Profile[]
@@ -52,9 +52,17 @@ function PhotoCarousel({ count,urls }: { count: number;urls?:string[] }) {
   </div>
 }
 
+/** “20 X-Coins once each”, “Weekly, up to 100 each”. */
+function rewardRule(reward: NonNullable<Post['reward']>): string {
+  const frequency = reward.frequency === 'max_amount' ? 'always' : reward.frequency ?? 'once'
+  const often = frequency === 'once' ? 'Once each.' : frequency === 'always' ? 'Every time.' : `${frequency[0].toUpperCase() + frequency.slice(1)}.`
+  return reward.maxAmount != null && frequency !== 'once' ? `${often.slice(0, -1)}, up to ${reward.maxAmount} each.` : often
+}
+
 export default function PostCard(props: PostCardProps) {
   const { post, viewer, people, groups, balance, canes, itemNames, mine, counts, pollVotes, vote, social, onReaction, onVote, onHide, onNotice, onOpenThread, onSayThanks, onTakeChallenge, onAutoAction } = props
   const onReward = useContext(RewardNavigation)
+  const postAdmin = useContext(PostAdminNavigation)
   const onEvent = useContext(EventNavigation)
   const onGroup = useContext(GroupNavigation)
   const nameOf = (uid: string) => uid === 'nxtu' ? 'NXTU' : people.find(person => person.uid === uid)?.displayName ?? 'Someone'
@@ -75,6 +83,7 @@ export default function PostCard(props: PostCardProps) {
   const thanks = post.thanks && social.thanks ? { recipient: post.thanks.toUid, view: social.thanks } : null
   const sharedThanks = !!thanks?.view.joinCount
   const showBody = post.body !== '' && !locked
+  const canSubmitAgain = !!post.reward && post.reward.frequency !== undefined && post.reward.frequency !== 'once' && social.canSubmit !== false
 
   useEffect(() => {
     const el = bodyRef.current
@@ -86,12 +95,12 @@ export default function PostCard(props: PostCardProps) {
     return () => observer.disconnect()
   }, [expanded, showBody, post.body, sharedThanks])
 
-  const kind = post.lock ? 'locked' : post.type === 'thanks' || post.type === 'challenge' || post.type === 'poll' ? post.type : null
+  const kind = post.lock ? 'locked' : post.type === 'thanks' || post.type === 'challenge' || post.type === 'poll' ? post.type : post.question ? 'question' : null
   const frame = post.lock ? (locked ? 'border-2 border-frame striped' : 'border-2 border-frame bg-card')
     : post.type === 'thanks' ? 'border-2 border-gold bg-gold-bg'
     : post.type === 'challenge' ? 'border-2 border-frame bg-card'
     : post.type === 'poll' ? 'border-2 border-purple bg-card' : 'border border-line bg-card'
-  const tabLabel = post.lock ? (locked ? 'Locked' : 'Unlocked') : post.poll?.promptType==='trivia'?'trivia':post.type
+  const tabLabel = post.lock ? (locked ? 'Locked' : 'Unlocked') : post.poll?.promptType==='trivia'?'trivia':kind==='question'?'Question':post.type
   const itemName = post.lock ? itemNames[post.lock.itemTypeId]?.toLowerCase() ?? 'items' : ''
 
   const copyLink = async () => {
@@ -106,7 +115,7 @@ export default function PostCard(props: PostCardProps) {
     { label: 'Report...', run: () => { setMenuOpen(false); reportPost(post, menuRef.current?.querySelector('button') ?? document.activeElement as HTMLElement) } },
     ...(group && props.onRemove && (isAdmin || [group.managerUid,...(group.managerUids??[])].includes(viewer.uid)) ? [{ label: 'Remove from group', run: () => { setMenuOpen(false); props.onRemove?.() } }] : []),
     ...(isOwn ? [{ label: 'Edit' }, { label: 'Delete' }] : []),
-    ...(isAdmin ? [...(post.type === 'challenge' && !post.reward ? [{ label: 'Add a reward', run: onReward?()=>{setMenuOpen(false);onReward(post.id,document.querySelector<HTMLButtonElement>(`[data-post-menu="${post.id}"]`)??document.activeElement as HTMLElement)}:undefined }] : []), ...(post.lock ? [] : [{ label: 'Lock it' }]), { label: 'Put in the banner' }, { label: 'Remove post' }] : []),
+    ...(isAdmin ? [...(post.type === 'challenge' && !post.reward ? [{ label: 'Add a reward', run: onReward?()=>{setMenuOpen(false);onReward(post.id,document.querySelector<HTMLButtonElement>(`[data-post-menu="${post.id}"]`)??document.activeElement as HTMLElement)}:undefined }] : []), ...(post.lock ? [{ label: 'Unlock', run: postAdmin ? () => { setMenuOpen(false); postAdmin.unlock(post.id) } : undefined }] : [{ label: 'Lock it', run: postAdmin ? () => { setMenuOpen(false); postAdmin.lock(post.id, menuRef.current?.querySelector('button') ?? null) } : undefined }]), ...(post.groupId === null ? [{ label: 'Put in the banner', run: postAdmin ? () => { setMenuOpen(false); postAdmin.banner(post.id, menuRef.current?.querySelector('button') ?? null) } : undefined }] : []), { label: 'Remove post' }] : []),
   ]
 
   const isRecipient = thanks?.recipient === viewer.uid
@@ -175,16 +184,16 @@ export default function PostCard(props: PostCardProps) {
   const challengeBlock = post.challenge && <div className="mt-3">
     {post.reward ? <div className="reward challenge-reward mt-3 flex items-center gap-3 rounded-2xl p-4">
       <ItemIcon icon={props.itemIcons?.[post.reward.itemTypeId]??(post.reward.itemTypeId==='xcoin'?'preset:coin':post.reward.itemTypeId==='candy_cane'?'preset:cane':post.reward.itemTypeId==='arena_token'?'preset:arena':`badge:${(itemNames[post.reward.itemTypeId]??'Item').slice(0,2)}`)} size={42}/>
-      <div className="min-w-0"><p className="text-base font-extrabold">Earn {post.reward.amountEach} {itemNames[post.reward.itemTypeId]??'items'}</p><p className="mt-1 text-xs leading-5 text-[#c3c3cc]">{post.challenge.photoRequired?'Add a photo. ':''}{post.challenge.minWords>0?`Reply in ${post.challenge.minWords}${post.challenge.maxWords?` to ${post.challenge.maxWords} words`:' words or more'}. `:'Reply to take part. '}{post.reward.frequency==='max_amount'?`Up to ${post.reward.maxAmount} each.`:post.reward.frequency&&post.reward.frequency!=='once'?`${post.reward.frequency[0].toUpperCase()+post.reward.frequency.slice(1)} rewards.`:'Once each.'}</p></div>
+      <div className="min-w-0"><p className="text-base font-extrabold">Earn {post.reward.amountEach} {itemNames[post.reward.itemTypeId]??'items'}</p><p className="mt-1 text-xs leading-5 text-[#c3c3cc]">{post.challenge.photoRequired?'Add a photo. ':''}{post.challenge.minWords>0?`Reply in ${post.challenge.minWords}${post.challenge.maxWords?` to ${post.challenge.maxWords} words`:' words or more'}. `:'Reply to take part. '}{rewardRule(post.reward)}</p></div>
     </div>:<p className="mt-2 text-sm text-muted">{post.challenge.template}</p>}
     <p className="mt-2 text-xs text-muted">{post.challenge.replies==='private'?'Private replies':'Public replies'}{post.challenge.endsLabel?` · ${post.challenge.endsLabel}`:''}{social.rewardLeft!==null?` · ${social.rewardLeft} rewards left`:''}</p>
-    {social.milestone&&<div className="mt-3 rounded-xl bg-line-soft p-3" aria-live="polite"><p className="text-sm font-semibold">{social.milestone.unlocked?'Community milestone unlocked!':'Community milestone'} · {social.milestone.current} / {social.milestone.target}</p><progress aria-label="Community milestone progress" value={Math.min(social.milestone.current,social.milestone.target)} max={social.milestone.target} className="my-2 h-2 w-full accent-purple"/><p className="text-xs text-muted">{post.milestone?.action==='item'?`${itemNames[post.milestone.itemTypeId]} available in the top bar / dock at the goal.`:'The challenge reward unlocks together at the goal.'}</p></div>}
+    {social.milestone&&<div className="mt-3 rounded-xl bg-line-soft p-3" aria-live="polite"><p className="text-sm font-semibold">{social.milestone.unlocked?'Community goal reached':'Community goal'} · {Math.min(social.milestone.current,social.milestone.target)} / {social.milestone.target}</p><progress aria-label="Community goal progress" value={Math.min(social.milestone.current,social.milestone.target)} max={social.milestone.target} className="my-2 h-2 w-full accent-purple"/><p className="text-xs text-muted">{social.milestone.unlocked?'Everyone who took it got the reward.':`When ${social.milestone.target} people take it, everyone who took it gets the reward.`}</p></div>}
 
   </div>
 
   const challengeActions = post.challenge && (
     <div className="challenge-bottom mt-4 flex items-center justify-between gap-2">
-      <button type="button" onClick={event=>onTakeChallenge(post.id,event.currentTarget)} className="min-h-11 border border-ink bg-action px-3.5 py-2 text-[13px] font-bold text-on-action">{social.taken?'You took it · View submissions':'Take the challenge'}</button>
+      <button type="button" onClick={event=>onTakeChallenge(post.id,event.currentTarget)} className="min-h-11 border border-ink bg-action px-3.5 py-2 text-[13px] font-bold text-on-action">{social.taken&&!canSubmitAgain?'You took it · View submissions':social.taken?'Take it again':'Take the challenge'}</button>
       <button type="button" aria-label={`${social.takenCount} challenge participants; view submissions`} onClick={event=>onTakeChallenge(post.id,event.currentTarget)} className="flex min-h-11 items-center pl-2 text-sm text-muted"><span className="flex -space-x-2">{social.participantUids.slice(0,3).map(id=><Avatar key={id} uid={id} name={nameOf(id)} size={32} title={nameOf(id)} className="border-2 border-card" />)}</span>{social.takenCount>Math.min(3,social.participantUids.length)&&<span className="ml-2">+{social.takenCount-Math.min(3,social.participantUids.length)}</span>}{social.takenCount===0&&<span>Be the first</span>}</button>
     </div>
   )
@@ -193,12 +202,13 @@ export default function PostCard(props: PostCardProps) {
     const percents = pollPercentages(post.poll.options, pollVotes)
     const ended = !pollOpen(post.poll)
     const showResults = vote !== null
+    const trivia = post.poll.promptType === 'trivia', answered = trivia && vote !== null
     return <div className="mt-3">
       <ul className="flex flex-col gap-2">{post.poll.options.map((option, index) => {
         const selected = vote === index
         const confirming = selected && !!votePulse && recentVote.current?.uid === viewer.uid && recentVote.current.option === index
         return <li key={option.label}>
-          <button type="button" aria-pressed={selected} disabled={ended} onClick={() => {
+          <button type="button" aria-pressed={selected} disabled={ended || answered} onClick={() => {
             if (!selected) {
               recentVote.current = { uid: viewer.uid, option: index }
               playVote()
@@ -216,8 +226,9 @@ export default function PostCard(props: PostCardProps) {
           </button>
         </li>
       })}</ul>
-      {post.poll.promptType==='trivia'&&vote!==null&&<p className="my-2 text-sm font-semibold">{vote===post.poll.correctIndex?'Correct!':'Not quite.'} Answer: {post.poll.options[post.poll.correctIndex??0]?.label} · simulated trivia</p>}
-      <p className="mt-2 text-xs text-muted">{ended ? 'Poll ended' : post.poll.endsLabel} · Votes are anonymous{ended ? '.' : vote === null ? '. Results show after you vote.' : '. You can change yours until it ends.'}</p>
+      {post.poll.promptType==='trivia'&&vote!==null&&<p className={`trivia-verdict my-2 text-sm font-semibold ${vote===post.poll.correctIndex?'text-green':''}`}>{vote===post.poll.correctIndex?<>Correct!{post.poll.reward?(social.triviaPaid?` ${itemAmount(post.poll.reward.amount, itemNames[post.poll.reward.itemTypeId])} for you.`:' No payout this time: the cap was reached.'):''}</>:`Not quite. Answer: ${post.poll.options[post.poll.correctIndex??0]?.label}`}</p>}
+      {post.poll.promptType==='trivia'&&vote===null&&post.poll.reward&&!ended&&<p className="mt-2 text-xs font-semibold">{social.triviaLeft===0?'The rewards are all taken. You can still answer.':<>Get it right for {itemAmount(post.poll.reward.amount, itemNames[post.poll.reward.itemTypeId])}.{social.triviaLeft!==null?` ${social.triviaLeft} rewards left.`:''}</>}</p>}
+      <p className="mt-2 text-xs text-muted">{ended ? 'Poll ended' : post.poll.endsLabel} · Votes are anonymous{ended ? '.' : vote === null ? '. Results show after you vote.' : answered ? '. One answer each.' : '. You can change yours until it ends.'}</p>
     </div>
   })()
 
@@ -246,7 +257,7 @@ export default function PostCard(props: PostCardProps) {
   const postMenu = <div ref={menuRef} className={`post-menu ${post.auto?.kind === 'birthday' ? 'birthday-post-actions' : 'absolute right-3 top-3 z-20'}`}>
       <button type="button" data-post-menu={post.id} aria-label="More actions" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)} className={post.auto?.kind === 'birthday' ? 'birthday-menu-link' : 'grid size-10 place-items-center text-muted hover:text-ink'}>{post.auto?.kind === 'birthday' ? 'Post actions' : <DotsIcon size={24}/>}</button>
       {menuOpen&&<PostMenu anchor={menuRef} onClose={()=>setMenuOpen(false)}>
-       {menuItems.map(item=>{const adminItem=['Add a reward','Lock it','Put in the banner','Remove post'].includes(item.label);const Icon=item.label==='Copy link'?LinkIcon:item.label==='Report...'?FlagIcon:item.label==='Edit'?EditIcon:item.label==='Delete'?TrashIcon:item.label==='Add a reward'?GiftIcon:item.label==='Put in the banner'?PhotoIcon:item.label==='Hide this post'||item.label==='Remove post'?CloseIcon:LockIcon;const subtitle=item.label==='Copy link'?'Paste it in Slack or anywhere':item.label==='Hide this post'?'Gone from your feed only':item.label==='Report...'?'Only admins see reports':item.label==='Add a reward'?'Goes to everyone who takes part':item.label==='Lock it'?'Needs an item to open':item.label==='Put in the banner'?"Top of everyone’s Feed, with dates":item.run?'Manage this group post':'Available in a later build';return <div key={item.label} className={`post-menu-section ${item.label==='Report...'?'report-section':''}`}>{adminItem&&item.label===menuItems.find(i=>['Add a reward','Lock it','Put in the banner','Remove post'].includes(i.label))?.label&&<p className="admin-menu-label">Admins only</p>}<button role="menuitem" type="button" aria-disabled={!item.run||undefined} title={!item.run?later:undefined} onClick={item.run} className={`post-menu-item flex min-h-14 w-full items-start gap-3 p-3 text-left ${item.label==='Report...'||item.label==='Remove post'?'text-red':!item.run?'text-muted':'text-ink'}`}><Icon size={18} className="mt-0.5 shrink-0"/><span><strong className="block text-sm font-semibold">{item.label}</strong>{item.label!=='Remove post'&&<span className="mt-0.5 block text-xs text-muted">{subtitle}</span>}</span></button></div>})}
+       {menuItems.map(item=>{const adminItem=['Add a reward','Lock it','Unlock','Put in the banner','Remove post'].includes(item.label);const Icon=item.label==='Copy link'?LinkIcon:item.label==='Report...'?FlagIcon:item.label==='Edit'?EditIcon:item.label==='Delete'?TrashIcon:item.label==='Add a reward'?GiftIcon:item.label==='Put in the banner'?PhotoIcon:item.label==='Hide this post'||item.label==='Remove post'?CloseIcon:LockIcon;const subtitle=item.label==='Copy link'?'Paste it in Slack or anywhere':item.label==='Hide this post'?'Gone from your feed only':item.label==='Report...'?'Only admins see reports':item.label==='Add a reward'?'Goes to everyone who takes part':item.label==='Lock it'?'Needs an item to open':item.label==='Unlock'?'Everyone can open it again':item.label==='Put in the banner'?'Opens the banner editor, filled in':item.run?'Manage this group post':'Available in a later build';return <div key={item.label} className={`post-menu-section ${item.label==='Report...'?'report-section':''}`}>{adminItem&&item.label===menuItems.find(i=>['Add a reward','Lock it','Unlock','Put in the banner','Remove post'].includes(i.label))?.label&&<p className="admin-menu-label">Admins only</p>}<button role="menuitem" type="button" aria-disabled={!item.run||undefined} title={!item.run?later:undefined} onClick={item.run} className={`post-menu-item flex min-h-14 w-full items-start gap-3 p-3 text-left ${item.label==='Report...'||item.label==='Remove post'?'text-red':!item.run?'text-muted':'text-ink'}`}><Icon size={18} className="mt-0.5 shrink-0"/><span><strong className="block text-sm font-semibold">{item.label}</strong>{item.label!=='Remove post'&&<span className="mt-0.5 block text-xs text-muted">{subtitle}</span>}</span></button></div>})}
       </PostMenu>}
     </div>
   return <article aria-label={`${post.type} post by ${nameOf(post.authorUid)}`} onClick={onCardClick} data-post-id={post.id} data-auto-kind={post.auto?.kind} className={`post ${post.lock?'f-lock':post.type==='thanks'?'f-thx':post.type==='challenge'?'f-chal':post.type==='poll'?'f-poll':post.auto?'f-auto':''} feed-card relative p-4 ${frame} ${locked ? '' : 'cursor-pointer'}`}>
@@ -271,7 +282,7 @@ export default function PostCard(props: PostCardProps) {
     {post.photos > 0 && !locked && <PhotoCarousel count={post.photos} urls={post.photoUrls}/>}
     {post.linkPreview && !locked && <button type="button" onClick={() => onNotice('Link previews open the page. It is simulated here.')} className="mt-3 block w-full border border-line bg-page p-3 text-left"><span className="block text-sm font-semibold">{post.linkPreview.title}</span><span className="block font-label text-[10px] uppercase tracking-wide text-muted">{post.linkPreview.site}</span></button>}
     {post.eventId&&<button type="button" onClick={()=>onEvent(post.eventId!)} className="my-2 min-h-11 text-sm font-semibold text-accent">View event details</button>}
-    <fieldset disabled={readOnly} className={readOnly ? 'opacity-60' : ''}>{thanksTail}{challengeBlock}{pollBlock}</fieldset>
+    <fieldset disabled={readOnly} className={readOnly ? 'opacity-60' : ''}>{thanksTail}{!locked && challengeBlock}{pollBlock}</fieldset>
 
     <footer className="post-footer mt-4 flex flex-wrap items-center gap-2 border-t border-line-soft pt-3">
       {post.eventId&&<button type="button" onClick={()=>onEvent(post.eventId!)} className="my-2 min-h-11 text-sm font-semibold text-accent">View event details</button>}

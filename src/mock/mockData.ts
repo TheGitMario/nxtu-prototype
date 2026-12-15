@@ -379,7 +379,7 @@ export const posts: Post[] = [
     body: 'Road to X-MAS, Door 3. Show us your festive desk.', reactionCounts: { high_five: 22, heart: 11, check: 18 },
     challenge: { template: 'A photo of your desk plus 5 words on why it is yours.', photoRequired: true, minWords: 5, maxWords: 40, replies: 'public', endsLabel: 'Ends Dec 6', takenCount: 31 },
     reward: { itemTypeId: 'xcoin', amountEach: 20, maxPeople: 50, paidCount: 31 } },
-  { ...base, id: 'p03', type: 'plain', authorUid: 'demo-teo', groupId: null, spaceId: 'standin-0', publishedAt: '2026-12-03T07:40:00Z', replyCount: 6,
+  { ...base, id: 'p03', type: 'plain', question: true, authorUid: 'demo-teo', groupId: null, spaceId: 'standin-0', publishedAt: '2026-12-03T07:40:00Z', replyCount: 6,
     body: 'Anyone shipped a React Native app with a custom native module lately?\n\nI am stuck on a Gradle sync that only fails on CI. Local builds are fine, CI says the module cannot be resolved.\n\n@{demo-kwame} you mentioned something similar last quarter?\n\nWhat I tried so far:\n- cleaned the cache\n- pinned the plugin version\n- rebuilt the lockfile\n\nAny pointers welcome, even half ideas.',
     reactionCounts: { high_five: 2, heart: 1, check: 0 } },
   { ...base, id: 'p04', type: 'poll', authorUid: 'demo-diego', groupId: null, publishedAt: '2026-12-02T18:30:00Z', replyCount: 9,

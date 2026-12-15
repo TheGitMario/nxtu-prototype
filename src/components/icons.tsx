@@ -50,6 +50,7 @@ export const TrashIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...
 export const GiftIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="M4 10h16v11H4zM2 6h20v4H2zM12 6v15"/><path d="M12 6C6 7 5 4 7 2c2-1 5 1 5 4Zm0 0c6 1 7-2 5-4-2-1-5 1-5 4Z"/></svg>
 
 /** Pink diamond frame and yellow four-point star from the requested Challenge treatment. */
+export const QuestionIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01" strokeWidth="3"/></svg>
 export const ChallengeIcon = ({size=20,...rest}:IconProps) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...rest}><path d="M12 1.5 22.5 12 12 22.5 1.5 12Z" stroke="#F27BAA" strokeWidth="2" strokeLinejoin="round"/><path d="m12 5 2.1 4.9L19 12l-4.9 2.1L12 19l-2.1-4.9L5 12l4.9-2.1Z" fill="#F6CB3D"/></svg>
 export const CameraIcon = ({size,...rest}:IconProps) => <svg {...base(size)} {...rest}><path d="m8 6 1.5-2h5L16 6h4a1 1 0 0 1 1 1v12H3V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
 

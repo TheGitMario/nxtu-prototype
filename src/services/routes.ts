@@ -2,7 +2,7 @@ import type { Screen } from '../components/Navigation.tsx'
 
 const screenPaths = {
   home: '/feed', hub: '/spaces', inbox: '/inbox', search: '/search',
-  groups: '/groups', group: '/groups', calendar: '/calendar', admin: '/admin', achievements: '/achievements', refer: '/refer', items: '/items', itemLedger: '/items/ledger',
+  groups: '/groups', group: '/groups', calendar: '/calendar', admin: '/admin', achievements: '/achievements', refer: '/refer', items: '/items', itemLedger: '/items/history',
   recruitCandidates: '/recruiting/candidates', recruitReferrals: '/recruiting/referrals',
   welcome: '/welcome', wizard: '/welcome/newcomers', settings: '/settings', orders: '/orders',
 } satisfies Record<Screen, string>
@@ -38,8 +38,9 @@ export function readRoute(pathname: string, base: string): AppRoute {
     case '/recruiting': return { kind: 'screen', screen: 'recruitCandidates' }
     case '/people': return { kind: 'people' }
     case '/sandbox': return { kind: 'sandbox' }
+    case '/items/ledger': return { kind: 'screen', screen: 'itemLedger' }
   }
-  if (/^\/admin\/(reports|people|clients|onboarding|items|spaces|banners|achievements)$/.test(path)) return { kind: 'screen', screen: 'admin' }
+  if (/^\/admin\/(reports|people|clients|onboarding|items|spaces|banners|emoji|achievements)$/.test(path)) return { kind: 'screen', screen: 'admin' }
   for (const screen of Object.keys(screenPaths) as Screen[]) {
     if (screen !== 'group' && path === screenPaths[screen]) return { kind: 'screen', screen }
   }

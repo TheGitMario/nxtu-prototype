@@ -11,6 +11,7 @@ import { eventInvitations } from './services/block6Presentation'
 import { inboxAttentionCount } from './services/inboxBadge'
 import { scheduledProfileExample } from './mock/audit7Data'
 import { EmojiLibraryProvider } from './components/EmojiLibrary'
+import AdminEmoji from './components/AdminEmoji'
 import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { originalScrollAnchor } from './components/useScrollLock'
 import { useMotionFeedback } from './components/useMotionFeedback'
@@ -19,12 +20,12 @@ import { clearBannerCrops, readBannerCrops, restoreBannerCrop, saveBannerCrop } 
 import RewardSheet from './components/RewardSheet'
 import ThanksMoment from './components/ThanksMoment'
 import Admin, { BannerForm, type AdminTab } from './components/Admin'
-import { AdminNavigation, BannerNavigation, RewardNavigation } from './components/adminNavigation'
+import { AdminNavigation, BannerNavigation, PostAdminNavigation, RewardNavigation } from './components/adminNavigation'
 import { importedShipping, administer, directorySpaces, itemsFor, testItemBalance, isAdmin, type AdminAction } from './services/socialState'
 import { mockData, previewPersonas, publicVisitor, demoCandidate, spaceMaker, type DemoData } from './mock/mockData'
 import { loadDemoData, type DataSource } from './services/dataService'
-import { castPollVote, sharedReactionCounts, DEMO_NOW, firstName, toggleKey } from './services/feedLogic'
-import { saveSantaShipping, saveUnpublished, scheduledToDraft, draftsFor, inboxFor, markInboxRead, markInboxDone, recordReaction, syncTrophyAwards, canReadPost, globalEventTarget, canSeePost, mentionsToTokens, allPosts, awardsFor, balanceFor, bannersFor, cancelScheduled, reschedulePost, createPost, createReply, emptySocial, joinThanks, publishScheduled, replyCountFor, sayHiPrefill, scheduledFor, takeChallenge, thanksParticipants, thanksView, visibleReplies, type ActionError, type ChallengeResult, type PostInput, type SocialState, type SocialWorld } from './services/socialState'
+import { castPollVote, itemAmount, sharedReactionCounts, DEMO_NOW, firstName, toggleKey } from './services/feedLogic'
+import { answerTrivia, saveSantaShipping, saveUnpublished, draftsFor, inboxFor, markInboxRead, markInboxDone, recordReaction, syncTrophyAwards, canReadPost, globalEventTarget, canSeePost, mentionsToTokens, allPosts, awardsFor, balanceFor, bannersFor, cancelScheduled, createPost, createReply, emptySocial, joinThanks, publishScheduled, replyCountFor, sayHiPrefill, scheduledFor, takeChallenge, thanksParticipants, thanksView, visibleReplies, type ActionError, type ChallengeResult, type PostInput, type SocialState, type SocialWorld } from './services/socialState'
 import { attendanceCounts, isGoing, toggleAttendance, toggleCalendar, type Attendance } from './services/attendance'
 import { EventNavigation } from './components/eventNavigation'
 import { GroupNavigation } from './components/groupNavigation'
@@ -36,7 +37,10 @@ import { postSocial, canSubmitChallenge } from './services/socialState'
 import Hub from './components/Hub'
 import SantaShippingSheet from './components/SantaShippingSheet'
 import Space, { OrdersPage } from './components/Space'
-import { requestSpaceSpend, saveShipping, returnedSubmissions, submissionsFor, submitSpace } from './services/socialState'
+import { requestSpaceSpend, saveShipping, returnedSubmissions, submissionsFor, submitSpace, requestVaultCheckout, setVaultOrderStatus, closeVaultStarter, canManageVault } from './services/socialState'
+import Vault from './components/Vault'
+import { updateVault } from './services/vault'
+import { coins } from './components/VaultParts'
 import Search from './components/Search'
 import Sheet from './components/Sheet'
 import { searchDemo, rememberSearch, type SearchKind, type SearchResult } from './services/search'
@@ -59,7 +63,7 @@ import { showProfileDetail, ownPrivateDetails, savePersonalEmail, ledgerFor, typ
 import YourItems from './components/YourItems'
 import { settleSeasonItems, itemEnded } from './services/releaseItems'
 import { ProfileNavigation } from './components/profileNavigation'
-import type { Post, ShippingDetails, SpaceSubmission, InboxItem, ItemDefinition, Person, ScopedGrant, PreviewRole, Preferences, PreferenceKey, Theme } from './types'
+import type { Banner, Post, ShippingDetails, SpaceSubmission, InboxItem, ItemDefinition, Person, ScopedGrant, PreviewRole, Preferences, PreferenceKey, Theme } from './types'
 import DevBar from './components/DevBar'
 import usePreviewViewport from './components/usePreviewViewport'
 import ChallengeSheet from './components/ChallengeSheet'
@@ -68,6 +72,7 @@ import Home from './components/Home'
 import { useMobileBars } from './components/useMobileBars'
 import { BottomNav, SideNav, type Screen } from './components/Navigation'
 import ScheduledSheet from './components/ScheduledSheet'
+import LockSheet from './components/LockSheet'
 import ThanksSheet from './components/ThanksSheet'
 import Thread from './components/Thread'
 import TopBar, { type HeldItem, type PanelId } from './components/TopBar'
@@ -148,6 +153,14 @@ function initialPersona(): PreviewRole {
   } catch { /* The preview still works for this page. */ }
   const route = readRoute(window.location.pathname, base)
   return route.kind === 'entrance' || route.kind === 'candidate' || route.kind === 'candidate-page' ? 'Public Visitor' : 'Member'
+}
+
+/** Put in the banner from a post's ⋯ menu: a new banner filled in from the post, opened in the banner editor so the admin can change words, picture and dates. */
+function bannerFromPost(post: Post, uid: string): Banner {
+  const line = (post.body.split('\n')[0] ?? '').replace(/@\{[^}]+\}/g, '').trim()
+  const title = line.length > 80 ? `${line.slice(0, 79).replace(/\s+\S*$/, '').replace(/[.,;:]$/, '')}…` : line || 'From the Feed'
+  return { id: `banner-post-${post.id}-${Date.now()}`, order: 1, title, line: post.lock ? 'Hold enough to open it.' : 'From the Feed.', buttonText: post.type === 'challenge' ? 'Take the challenge' : post.type === 'poll' ? 'Vote' : 'See the post',
+    buttonColor: 'white', tone: 'ink', dotTone: 'light', image: '/art/watchman-tabs.jpg', lastEditedAt: '', lastEditedByUid: uid, target: { kind: 'post', value: post.id }, startsAt: null, endsAt: null }
 }
 
 export default function App() {
@@ -254,8 +267,8 @@ export default function App() {
       clientName: profileChoices[profile.uid]?.showClient ? (clients.find(client => client.id === profileChoices[profile.uid]?.clientId && client.allowed)?.name ?? 'a client') : undefined })),
     banners: seedData.banners.map(banner => restoreBannerCrop(banner, restoredCrops)), posts:seedData.posts.filter(post => !social.removedByModeration?.includes(post.id)).map(p=>social.postEdits?.[p.id]??p), incomingPosts:seedData.incomingPosts.filter(post => !social.removedByModeration?.includes(post.id)).map(p=>social.postEdits?.[p.id]??p), itemTypes: itemsFor(seedData,social), spaces: directorySpaces(seedData,social), groups: liveGroups(seedData.groups, community), upNext: [...seedData.upNext, ...community.events] }), [seedData, restoredCrops, community, social, staffOverrides, houseOverrides, profileChoices, clients])
   const [thread, setThread] = useState<ThreadView | null>(null)
-  const [sheet, setSheet] = useState<{ kind: 'thanks' | 'challenge' | 'reward'; postId: string; opener: HTMLElement | null } | null>(null)
-  const [composer, setComposer] = useState<{ opener: HTMLElement | null; initialThanksUid?: string; initialGroupId?: string; editingId?:string; draftId?:string; draftKey?: string; draft?: ComposerDraft; rememberDraft?(draft: ComposerDraft): void } | null>(null)
+  const [sheet, setSheet] = useState<{ kind: 'thanks' | 'challenge' | 'reward' | 'lock' | 'banner'; postId: string; opener: HTMLElement | null } | null>(null)
+  const [composer, setComposer] = useState<{ opener: HTMLElement | null; initialThanksUid?: string; initialGroupId?: string; editingId?:string; draftId?:string; reopenPost?: Post; draftKey?: string; draft?: ComposerDraft; rememberDraft?(draft: ComposerDraft): void } | null>(null)
   const composerDrafts = useRef(new Map<string, ComposerDraft>())
   const [scheduledOpen, setScheduledOpen] = useState<{ opener: HTMLElement | null; tab?:'scheduled'|'drafts' } | null>(null)
   const [postedTick, setPostedTick] = useState(0)
@@ -266,7 +279,7 @@ export default function App() {
       recordLocation(detailPath('profile', personUid), { opener, returnable: true }); setThread(null); setPanel(null); setDetailSuspended(false); setDetailStack(stack => [...stack, { kind: 'profile', uid: personUid, opener, sourceScroll: scrollRef.current?.scrollTop ?? 0 }]) }
   }
   const openLedger = (opener: HTMLElement | null, ownerUid?: string) => {
-    if (canReadItems(viewer, ownerUid ?? uid)) goTo(`/items/ledger${ownerUid && ownerUid !== uid ? `?owner=${encodeURIComponent(ownerUid)}` : ''}`, { returnable: true, opener })
+    if (canReadItems(viewer, ownerUid ?? uid)) goTo(`/items/history${ownerUid && ownerUid !== uid ? `?owner=${encodeURIComponent(ownerUid)}` : ''}`, { returnable: true, opener })
   }
   const openItems = (opener: HTMLElement | null) => goTo('/items', { returnable: true, opener })
   const openSettings = (opener: HTMLElement | null) => goTo('/settings', { returnable:true, opener })
@@ -275,6 +288,7 @@ export default function App() {
     if (isAdministrator(viewer)) goTo('/admin/' + section)
   }
   const [thanksMoment,setThanksMoment]=useState<string|null>(null)
+  const [coinMoment,setCoinMoment]=useState<{ icon: string; title: string; line: string } | null>(null)
   const [toastState, setToastState] = useState({ text: '', id: 0 })
   const toast = toastState.text
   const setToast = useCallback((text: string) => setToastState(previous => ({ text, id: previous.id + 1 })), [])
@@ -533,7 +547,7 @@ export default function App() {
   const pollVotesFor = (id: string) => Object.values(votes).flatMap(person => person[id] === undefined ? [] : [person[id]])
   const seedMineFor = (postId: string) => data.seedReactions[uid]?.[postId] ?? []
   const commit = (next: SocialState) => { const synced = syncTrophyAwards(world, settleSeasonItems(world, next, DEMO_NOW)); socialRef.current = synced; setSocial(synced) }
-  const closeAll = () => { greetingAnchor.current = null; setInlineBannerId(null); setSelectedEventId(undefined); setGroupForm(null); setSearchDepth(0); setDetailSuspended(false); setDetailStack([]); setThread(null); setSheet(null); setComposer(null); setScheduledOpen(null); setThanksMoment(null) }
+  const closeAll = () => { greetingAnchor.current = null; setInlineBannerId(null); setSelectedEventId(undefined); setGroupForm(null); setSearchDepth(0); setDetailSuspended(false); setDetailStack([]); setThread(null); setSheet(null); setComposer(null); setScheduledOpen(null); setThanksMoment(null); setCoinMoment(null) }
   const adminAction = (action: AdminAction, key: string) => {
     if (!isAdmin(world, viewer)) return 'Admin access is required.'
     const result = administer(world,socialRef.current,viewer,action,key)
@@ -655,7 +669,15 @@ export default function App() {
   const cancelScheduledPost = (postId: string): ActionError | null => {
     const result = cancelScheduled(socialRef.current, { uid, postId })
     if (!result.ok) return result.error
-    commit(result.state); setToast('Scheduled post deleted.'); return null
+    const waiting = socialRef.current.scheduled.find(item => item.post.id === postId)
+    commit(result.state); setScheduledOpen(null)
+    if (waiting) {
+      // The cancelled post takes the place of any unsent Feed text, so closing the composer keeps it like any other unsent post.
+      const draftKey = JSON.stringify([uid, waiting.post.groupId ?? null, null])
+      composerDrafts.current.delete(draftKey)
+      setComposer({ opener: scheduledOpen?.opener ?? null, reopenPost: waiting.post, draftKey, rememberDraft: draft => { composerDrafts.current.set(draftKey, draft) } })
+    }
+    setToast('Cancelled. It’s back in the composer.'); return null
   }
   const sendChallenge = (text: string, photo: boolean, requestId: string): { ok: true; data: ChallengeResult } | { ok: false; error: ActionError } => {
     if (!sheet) return { ok: false, error: { code: 'not_found', message: 'This challenge is gone.', retryable: false } }
@@ -707,6 +729,7 @@ export default function App() {
     else if (row.target === 'referral') navigate('refer')
     else if (row.target === 'client') openProfile(uid, opener)
     else if (row.target === 'moderation') setToast(row.text)
+    else if (row.target === 'vault') openOrders(opener)
     else if (row.kind === 'trophy') navigate('achievements')
     else if (row.postId) openThread(row.postId, opener)
   }
@@ -783,7 +806,13 @@ export default function App() {
   const votePost = (id: string, option: number) => {
     const post = posts.find(post => post.id === id)
     if (!post || !writablePost(id)) { setToast('This poll is unavailable or read only.'); return }
+    const first = votes[uid]?.[post.id] === undefined
     setVotes(previous => castPollVote(previous, post, uid, option))
+    if (first && post.poll?.promptType === 'trivia' && post.poll.reward && option === post.poll.correctIndex) {
+      const paid = answerTrivia(world, socialRef.current, { uid, postId: post.id, option })
+      if (paid.paid) { commit(paid.state); const icon = data.itemTypes.find(i => i.id === paid.paid!.itemTypeId)?.icon ?? 'preset:coin'
+        setCoinMoment({ icon, title: `+${itemAmount(paid.paid.amount, itemNames[paid.paid.itemTypeId])}`, line: 'Correct! It’s in your items.' }) }
+    }
   }
   const groupFeed = activeGroup && canReadGroup(activeGroup,viewer) ? posts.filter(p=>p.groupId===activeGroup.id && canSeePost(world,p,uid) && !(hidden[uid]??[]).includes(p.id)).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)) : []
   const switchPersona = (next: PreviewRole) => {
@@ -1096,7 +1125,12 @@ export default function App() {
       onAchievements={() => navigate('achievements')} onPost={detailPost} onNotice={setToast} onSearch={(text, opener) => beginSearch(text, 'All', opener)}
       onThank={(toUid, opener) => { navigate(screen); openFreshComposer(opener, {initialThanksUid:toUid}) }} /></div> : null)}
     <div hidden={profilePage}>
-          {activeSpace && <Space key={`${activeSpace.id}-${uid}-${resetKey}`} id={activeSpace.id} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} onSave={saveDetails} onLedger={openLedger} onOrders={openOrders} onSpend={(itemId, requestId) => {
+          {activeSpace?.id === 'vault' && <Vault key={`vault-${uid}-${resetKey}`} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} canManage={canManageVault(viewer)}
+            onVault={change => commit(updateVault(socialRef.current, change))} onSave={saveDetails} onLedger={openLedger} onOrders={openOrders} onPost={detailPost}
+            onCheckout={(storefront, requestId) => { const result = requestVaultCheckout(world, socialRef.current, { viewer, storefront, requestId, confirmed: true }); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, orderIds: result.data.orderIds, preorderOnly: result.data.preorderOnly } }}
+            onOrderStatus={(orderId, status, tracking) => { const result = setVaultOrderStatus(world, socialRef.current, viewer, orderId, status, tracking); if (!result.ok) return result.error.message; commit(result.state); return null }}
+            onCloseStarter={(productId, outcome) => { const result = closeVaultStarter(world, socialRef.current, viewer, productId, outcome); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, message: outcome === 'made' ? `Made it. ${result.data.people === 1 ? '1 person gets' : `${result.data.people} people get`} an Inbox note.` : `Called off. ${coins(result.data.refunded)} X-Coins went back to ${result.data.people === 1 ? '1 person' : `${result.data.people} people`}.` } }} />}
+          {activeSpace && activeSpace.id !== 'vault' && <Space key={`${activeSpace.id}-${uid}-${resetKey}`} id={activeSpace.id} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} onSave={saveDetails} onLedger={openLedger} onOrders={openOrders} onSpend={(itemId, requestId) => {
             const result = requestSpaceSpend(world, socialRef.current, { viewer, spaceId: activeSpace.id, itemId, requestId, confirmed: true })
             if (!result.ok) return { ok: false, message: result.error.message }
             commit(result.state); return { ok: true, data: result.data }
@@ -1118,6 +1152,7 @@ export default function App() {
             {adminSection === 'onboarding' && <WelcomeEditor version={welcomeVersion} history={welcomeHistory}
               onPublish={(steps,reward,content) => {if (isAdmin(world,viewer)) {setWelcomeHistory(rows => [...rows,{id:welcomeVersion.id+1,steps,reward,content}]);auditRelease('welcome_published',String(welcomeVersion.id+1));setToast('Onboarding changes published.')}}}
               onPreview={(source:WelcomeCase,steps,reward,content) => {setWelcomePreview({version:{...welcomeVersion,steps,reward,content},case:source,completed:[],answers:{},wizardUid:'demo-rafa'});goTo('/welcome',{returnable:true})}}/>}
+            {adminSection === 'emoji' && <AdminEmoji />}
             {adminSection === 'achievements' && <Achievements viewer={viewer} profile={profile} world={world} state={social} attendance={attendance} onShare={shareAchievement} onCreate={addAchievement} onGrant={grantAchievement}/>}
             {(['items','banners','spaces'] as const).some(key => key===adminSection) && <Admin embedded key={adminSection} world={world} state={social} viewer={viewer}
               tab={(adminSection==='banners'?'Banners':adminSection==='spaces'?'Space Submissions':'Items') as AdminTab} onTab={() => {}}
@@ -1146,7 +1181,7 @@ export default function App() {
           {screen === 'achievements' && <Achievements viewer={viewer} profile={profile} world={world} state={social} attendance={attendance}
             onBack={() => returnTo('/spaces')} onShare={shareAchievement} onCreate={addAchievement} onGrant={grantAchievement} />}
           {(screen === 'items' || screen === 'itemLedger') && itemOwner && <YourItems key={itemOwner.uid} world={world} state={social} viewer={viewer} owner={itemOwner}
-            tab={screen === 'items' ? 'items' : 'ledger'} onTab={tab => goTo((tab === 'items' ? '/items' : '/items/ledger') + (location.search ?? ''), { replace: true })}
+            tab={screen === 'items' ? 'items' : 'ledger'} onTab={tab => goTo((tab === 'items' ? '/items' : '/items/history') + (location.search ?? ''), { replace: true })}
             onBack={() => returnTo('/feed')} onOrders={openOrders} onVault={opener => enterSpace('vault', opener)} onPost={detailPost} />}
           {screen === 'refer' && <Refer state={recruiting} viewer={viewer} onSend={refer} onBack={() => returnTo('/spaces')}/>}
           {(screen === 'recruitCandidates' || screen === 'recruitReferrals') && <Recruiting state={recruiting} viewer={viewer} people={data.people} onBack={() => navigate('home')}
@@ -1174,7 +1209,7 @@ export default function App() {
         </div>
   </>
 
-  return <EmojiLibraryProvider key={resetKey} isAdmin={isAdministrator(viewer)}><ReportNavigation.Provider value={postReport}><RewardNavigation.Provider value={isAdministrator(viewer)?(postId,opener)=>{setSheet({kind:'reward',postId,opener})}:null}><AdminNavigation.Provider value={isAdministrator(viewer) ? id=>{if(id){setInlineBannerId(id)}else{setInlineBannerId(null);openAdminSection('banners');setAdminBannerId(null)}} : null}><BannerNavigation.Provider value={(banner,opener)=>{
+  return <EmojiLibraryProvider key={resetKey} isAdmin={isAdministrator(viewer)} viewerUid={uid} viewerName={firstName(viewer.displayName)}><ReportNavigation.Provider value={postReport}><RewardNavigation.Provider value={isAdministrator(viewer)?(postId,opener)=>{setSheet({kind:'reward',postId,opener})}:null}><PostAdminNavigation.Provider value={isAdministrator(viewer)?{lock:(postId,opener)=>setSheet({kind:'lock',postId,opener}),unlock:postId=>{const failure=adminAction({kind:'lock_post',postId,lock:null},`unlock-${postId}-${Date.now()}`);setToast(failure??'Unlocked. Everyone can open it now.')},banner:(postId,opener)=>setSheet({kind:'banner',postId,opener})}:null}><AdminNavigation.Provider value={isAdministrator(viewer) ? id=>{if(id){setInlineBannerId(id)}else{setInlineBannerId(null);openAdminSection('banners');setAdminBannerId(null)}} : null}><BannerNavigation.Provider value={(banner,opener)=>{
     const t=banner.target ?? (banner.eventId ? {kind:'event',value:banner.eventId} : banner.postId ? {kind:'post',value:banner.postId} : null)
     if(t?.kind==='event'){navigate('calendar');setSelectedEventId(t.value)}
     else if(t?.kind==='post')openThread(t.value,opener)
@@ -1191,6 +1226,7 @@ export default function App() {
     {activeSpace && !ordersOpen && <div ref={spaceChromeRef} className="space-chrome-slot">
       <div className={`space-bar ${barsOff ? 'space-bar-compact' : ''}`}>
         <button type="button" onClick={leaveSpace} aria-label={`Back from ${data.spaces.find(space => space.id === activeSpace.id)?.name}`} className="space-back">‹ {data.spaces.find(space => space.id === activeSpace.id)?.name}</button>
+        <div id="space-bar-slot" className="space-bar-slot" />
         <button type="button" aria-label={barsOff ? 'Show NXTU bars' : 'Hide NXTU bars'} onClick={() => { setBarsOff(value => !value); setBarsNotice(barsOff) }} className="space-bars-toggle">{barsOff ? 'X · Bars on' : 'Bars off'}</button>
       </div>
       {barsNotice && !barsOff && <p role="status" className="space-bars-notice">Bars are back. Tap Bars off to hide them, or ‹ to leave.</p>}
@@ -1228,14 +1264,19 @@ export default function App() {
     </div>
     {sheet && sheetPost && sheet.kind === 'thanks' && <ThanksSheet viewer={viewer} post={sheetPost} people={data.people} held={balance.xcoin} returnFocus={sheet.opener} onClose={() => setSheet(null)} onSend={sendThanks} />}
     {sheet && sheetPost && sheet.kind === 'reward' && isAdministrator(viewer) && <RewardSheet post={sheetPost} items={data.itemTypes} opener={sheet.opener} onClose={()=>setSheet(null)} onSave={adminAction}/>}
-    {sheet && sheetPost && sheet.kind === 'challenge' && <ChallengeSheet itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} viewer={viewer} canSubmit={canSubmitChallenge(world,social,sheetPost,uid)} replies={visibleReplies(world,social,sheetPost,viewer)} onDiscuss={replyId=>openThread(sheetPost.id,sheet.opener,'',replyId)} post={sheetPost} people={data.people} itemNames={itemNames} returnFocus={sheet.opener} onClose={() => setSheet(null)} onSend={sendChallenge} />}
+    {sheet && sheetPost && sheet.kind === 'challenge' && <ChallengeSheet itemIcons={Object.fromEntries(data.itemTypes.map(i=>[i.id,i.icon]))} viewer={viewer} canSubmit={canSubmitChallenge(world,social,sheetPost,uid)} replies={visibleReplies(world,social,sheetPost,viewer)} onDiscuss={replyId=>openThread(sheetPost.id,sheet.opener,'',replyId)} post={sheetPost} people={data.people} itemNames={itemNames} returnFocus={sheet.opener} onClose={() => setSheet(null)} onSend={sendChallenge} onMoment={result => { setSheet(null)
+      const item = result.reward?.itemTypeId ?? sheetPost.milestone?.itemTypeId ?? 'xcoin', icon = data.itemTypes.find(i => i.id === item)?.icon ?? 'preset:coin'
+      const name = itemNames[item] ?? 'items', paid = result.reward && !result.reward.ranOut ? result.reward.amount : 0
+      setCoinMoment(result.unlocked ? { icon, title: 'Goal reached!', line: `${result.milestone?.target ?? 'Enough'} people took it. Everyone who did gets the reward${paid ? `: +${paid} ${name} for you` : ''}.` }
+        : { icon, title: `+${paid} ${name}`, line: `${sheetPost.body.match(/Door \d+/i)?.[0] ?? 'Challenge'} done. You have ${result.balanceAfter.toLocaleString('en-US')} now.` }) }} />}
+    {sheet && sheetPost && sheet.kind === 'banner' && isAdministrator(viewer) && <BannerForm key={`banner-${sheetPost.id}`} create opener={sheet.opener} world={world} state={social} banner={bannerFromPost(sheetPost, viewer.uid)}
+      onClose={() => setSheet(null)} onSave={banner => { const error = adminAction({ kind: 'save_banner', banner, create: true, stepDown: true }, crypto.randomUUID()); if (!error) { setSheet(null); setToast('In the banner. The last one steps down.') } return error }} />}
+    {sheet && sheetPost && sheet.kind === 'lock' && isAdministrator(viewer) && <LockSheet post={sheetPost} items={data.itemTypes} opener={sheet.opener} onClose={()=>setSheet(null)} onSave={(action,key)=>{const failure=adminAction(action,key);if(!failure)setToast('Locked. Holding enough opens it.');return failure}}/>}
     {groupForm && <GroupForm group={data.groups.find(g=>g.id===groupForm.id)} tags={[...new Set(data.profiles.flatMap(p=>p.into))]} opener={groupForm.opener} onClose={()=>setGroupForm(null)} onSave={saveGroupDraft} />}
-    {composer && <Composer draft={composer.draft} onDraftChange={composer.rememberDraft} onSaveDraft={composer.draftId ? input=>{const result=saveUnpublished(world,socialRef.current,viewer,composer.draftId!,input,true);if(!result.ok)return result.error;commit(result.state);setComposer(null);setScheduledOpen({opener:composer.opener,tab:'drafts'});setToast('Saved to drafts.');return null} : undefined} initialPost={composer.editingId ? social.scheduled.find(item=>item.post.id===composer.editingId)?.post : social.drafts.find(post=>post.id===composer.draftId)} initialSchedule={social.scheduled.find(item=>item.post.id===composer.editingId)?.scheduledFor} editingScheduled={!!composer.editingId} initialGroupId={composer.initialGroupId} initialThanksUid={composer.initialThanksUid} viewer={viewer} people={data.people} profiles={data.profiles} groups={data.groups} items={data.itemTypes.map(item => ({ id: item.id, name: item.name }))} held={balance.xcoin}
+    {composer && <Composer draft={composer.draft} onDraftChange={composer.rememberDraft} initialPost={composer.editingId ? social.scheduled.find(item=>item.post.id===composer.editingId)?.post : composer.reopenPost ?? social.drafts.find(post=>post.id===composer.draftId)} initialSchedule={social.scheduled.find(item=>item.post.id===composer.editingId)?.scheduledFor} editingScheduled={!!composer.editingId} initialGroupId={composer.initialGroupId} initialThanksUid={composer.initialThanksUid} viewer={viewer} people={data.people} profiles={data.profiles} groups={data.groups} items={data.itemTypes.map(item => ({ id: item.id, name: item.name }))} held={balance.xcoin}
       returnFocus={composer.opener} onClose={() => setComposer(null)} onSend={sendPost} />}
-    {scheduledOpen && <ScheduledSheet initialTab={scheduledOpen.tab} drafts={draftsFor(social,uid)} onEdit={(postId,draft)=>{setScheduledOpen(null);setComposer({opener:scheduledOpen.opener,...(draft?{draftId:postId}:{editingId:postId})})}}
-      onSaveDraft={postId=>{const result=scheduledToDraft(socialRef.current,{uid,postId});if(!result.ok)return result.error;commit(result.state);setToast('Saved to drafts.');return null}}
-      onReschedule={(postId,scheduledFor)=>{const result=reschedulePost(socialRef.current,{uid,postId,scheduledFor});if(!result.ok)return result.error;commit(result.state);setToast('Post rescheduled.');return null}}
-      items={scheduledFor(social, uid)} people={data.people} returnFocus={scheduledOpen.opener} onClose={() => setScheduledOpen(null)} onPostNow={postScheduledNow} onDelete={cancelScheduledPost} />}
+    {scheduledOpen && <ScheduledSheet onEdit={postId=>{setScheduledOpen(null);setComposer({opener:scheduledOpen.opener,editingId:postId})}} onCancel={cancelScheduledPost}
+      items={scheduledFor(social, uid)} people={data.people} returnFocus={scheduledOpen.opener} onClose={() => setScheduledOpen(null)} onPostNow={postScheduledNow} />}
 
     {reporting && <Sheet title="Report post" returnFocus={reporting.opener} onClose={() => setReporting(null)}>
       <form className="release-form" onSubmit={e => {e.preventDefault();saveReport(String(new FormData(e.currentTarget).get('reason')).trim())}}>
@@ -1259,10 +1300,11 @@ export default function App() {
     {feedBooking && newcomerWizard && <WizardBooking wizard={newcomerWizard} wizardProfile={newcomerWizardProfile} viewer={viewer} viewerZone={profile?.timeZone} opener={feedBooking}
       onClose={() => setFeedBooking(null)} onBook={at => {setFeedBooking(null);updateWelcome({...progress,booking:at});setToast(`Call booked with ${newcomerWizard.displayName.split(' ')[0]}. It’s in both calendars.`)}}/>}
     {thanksMoment&&<ThanksMoment name={thanksMoment} onClose={()=>setThanksMoment(null)}/>}
+    {coinMoment&&<ThanksMoment coin={coinMoment} onClose={()=>setCoinMoment(null)}/>}
     {screen==='home' && !activeSpace && !profilePage && !ordersOpen && !detailStack.length && <MobileComposeKey onCompose={opener => openFreshComposer(opener)} />}
     {toast && <Toast key={toastState.id} message={toast} />}
     <div ref={bottomRef} className="shell-bottom-slot" hidden={fullWelcome || (!!activeSpace && barsOff) || (screen === 'search' && searchOverlay && !profilePage && !ordersOpen)}><BottomNav unreadCount={unreadCount} screen={ordersOpen ? 'orders' : screen === 'achievements' || screen === 'refer' || screen === 'groups' || screen === 'group' || (screen === 'search' && !searchOverlay) ? 'hub' : screen} onNavigate={next => next === 'inbox' ? toggleUtility(next) : navigate(next)} /></div>
   </div></div>
     {devBar}
-  </div></BannerLikes.Provider></ProfileNavigation.Provider></GroupNavigation.Provider></EventNavigation.Provider></BannerNavigation.Provider></AdminNavigation.Provider></RewardNavigation.Provider></ReportNavigation.Provider></EmojiLibraryProvider>
+  </div></BannerLikes.Provider></ProfileNavigation.Provider></GroupNavigation.Provider></EventNavigation.Provider></BannerNavigation.Provider></AdminNavigation.Provider></PostAdminNavigation.Provider></RewardNavigation.Provider></ReportNavigation.Provider></EmojiLibraryProvider>
 }

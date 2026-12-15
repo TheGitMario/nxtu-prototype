@@ -10,6 +10,8 @@ import PersonLink from './PersonLink.tsx'
 interface ChallengeSheetProps {
   itemIcons:Record<string,string>; viewer:Person;canSubmit:boolean;replies:Reply[];onDiscuss(replyId?:string):void; post: Post; people: Person[]; itemNames: Record<string, string>; returnFocus: HTMLElement | null
   onClose(): void; onSend(text: string, photo: boolean, requestId: string): { ok: true; data: ChallengeResult } | { ok: false; error: ActionError }
+  /** A paid challenge, or the community goal reached: the gold moment with a spinning coin takes over from the sheet. */
+  onMoment?(result: ChallengeResult): void
 }
 const newRequestId = () => `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -20,7 +22,7 @@ function Check({ met,progress=false, children }: { met: boolean;progress?:boolea
 }
 
 /** S29 Take the challenge: the prompt, only what this challenge asks for, live checks, Send grey until they are met, then the coin moment. */
-export default function ChallengeSheet({ itemIcons,viewer,canSubmit,replies,onDiscuss,post, people, itemNames, returnFocus, onClose, onSend }: ChallengeSheetProps) {
+export default function ChallengeSheet({ itemIcons,viewer,canSubmit,replies,onDiscuss,post, people, itemNames, returnFocus, onClose, onSend, onMoment }: ChallengeSheetProps) {
   const challenge = post.challenge!
   const [text, setText] = useState('')
   const [photo, setPhoto] = useState(false)
@@ -33,7 +35,10 @@ export default function ChallengeSheet({ itemIcons,viewer,canSubmit,replies,onDi
   const send = () => {
     if (!canSubmit || !checks.met || result) return
     const outcome = onSend(mentionsToTokens(text,people), photo, requestId.current)
-    if (outcome.ok) setResult(outcome.data); else setError(outcome.error.message)
+    if (!outcome.ok) { setError(outcome.error.message); return }
+    const paid = !!outcome.data.reward && !outcome.data.reward.ranOut
+    if (onMoment && (paid || outcome.data.unlocked)) { onMoment(outcome.data); return }
+    setResult(outcome.data)
   }
 
   if (result) {
@@ -49,7 +54,7 @@ export default function ChallengeSheet({ itemIcons,viewer,canSubmit,replies,onDi
         </> : <>
           <span className="mx-auto grid size-14 place-items-center bg-green text-on-action"><CheckIcon size={28} /></span>
           <p className="mt-3 font-title text-4xl uppercase">Your reply is in</p>
-          <p className="mt-2 text-sm text-muted">{reward?.ranOut ? post.milestone&&!postSocialUnlocked?'Your submission counts toward the community goal. The reward unlocks when the goal is reached.':'No payout this time: the reward cap or period limit has been reached.' : 'Find it in the replies.'}</p>
+          <p className="mt-2 text-sm text-muted">{reward?.ranOut ? post.milestone&&!postSocialUnlocked?`Counts toward the community goal${result.milestone?`: ${Math.min(result.milestone.current,result.milestone.target)} of ${result.milestone.target}`:''}. The reward unlocks when the goal is reached.`:'No payout this time: the cap was reached.' : 'Find it in the replies.'}</p>
         </>}
       </div>
       <button type="button" onClick={onClose} data-initial-focus className="reward-nice">Nice</button>
@@ -76,7 +81,7 @@ export default function ChallengeSheet({ itemIcons,viewer,canSubmit,replies,onDi
     <p className="mt-2 text-xs text-muted">{checks.met?'Ready to send.':`Send turns on when the requirements are met.`} Photos use bundled demo artwork.</p>
 
     {error && <p role="alert" className="mt-3 bg-red/10 px-3 py-2 text-[13px] font-semibold text-red">{error}</p>}
-    {post.reward && <p className="mt-3 bg-action px-3 py-2 font-label text-[11px] uppercase tracking-wide text-on-action">Reward · {post.reward.amountEach} {itemNames[post.reward.itemTypeId] ?? 'items'} · {post.reward.frequency==='max_amount'?`max ${post.reward.maxAmount} per person`:post.reward.frequency??'once'} · paid by NXTU</p>}
+    {post.reward && <p className="mt-3 bg-action px-3 py-2 font-label text-[11px] uppercase tracking-wide text-on-action">Reward · {post.reward.amountEach} {itemNames[post.reward.itemTypeId] ?? 'items'} · {post.reward.frequency==='max_amount'?'always':post.reward.frequency??'once'}{post.reward.maxAmount!=null&&post.reward.frequency!=='once'?` · up to ${post.reward.maxAmount} per person`:''}{post.milestone?' · counts toward the community goal':''} · paid by NXTU</p>}
 
     </>}
     {!canSubmit&&<p className="my-3 text-sm text-muted">You’ve submitted for this period. You can still explore submissions and comment.</p>}

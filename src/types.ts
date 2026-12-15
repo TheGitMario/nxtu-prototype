@@ -63,7 +63,7 @@ export interface Trophy { id: string; name: string; value: 'servant_heart' | 'gr
 export interface Profile { uid: string; roleTitle: string; clientName?: string; city: string; house: string; timeZone: string; xteamerSince: string; helpsWith: string[]; into: string[] }
 export type PostType = 'plain' | 'thanks' | 'challenge' | 'poll' | 'auto'
 export type AutoKind = 'new_member' | 'challenge_closed' | 'birthday' | 'group_goal'
-export type PostFilter = 'All' | 'Challenges' | 'Prompts' | 'Polls' | 'Thanks' | 'Groups'
+export type PostFilter = 'All' | 'Challenges' | 'Prompts' | 'Polls' | 'Thanks' | 'Groups' | 'Questions'
 export interface Lock { itemTypeId: ItemTypeId; amount: number }
 export type RewardFrequency = 'once' | 'daily' | 'weekly' | 'monthly' | 'always' | 'max_amount'
 export interface RewardConfig { itemTypeId: ItemTypeId; amountEach: number; maxPeople: number | null; frequency?: RewardFrequency; maxAmount?: number | null }
@@ -81,7 +81,11 @@ export interface Post {
   linkPreview: { title: string; site: string } | null
   thanks?: { toUid: string; coins: number; joinerUids: string[]; joinCount: number; totalCoins: number; latestLines: { uid: string; line: string }[] }
   challenge?: { template: string; photoRequired: boolean; minWords: number; maxWords: number | null; replies: 'public' | 'private'; endsLabel: string | null; endsAt?: string | null; takenCount: number }
-  poll?: { promptType?: 'poll' | 'trivia'; correctIndex?: number; options: { label: string; votes: number }[]; endsLabel: string; endsAt?: string }
+  poll?: { promptType?: 'poll' | 'trivia'; correctIndex?: number; options: { label: string; votes: number }[]; endsLabel: string; endsAt?: string
+    /** Trivia only: an optional item for a right answer, paid once by NXTU. */
+    reward?: { itemTypeId: ItemTypeId; amount: number; maxPeople?: number | null } | null }
+  /** A normal post tagged as a question. Feed has a Questions filter. */
+  question?: boolean
   reward?: RewardConfig & { paidCount: number }
   milestone?: Milestone
   lock?: Lock
@@ -104,12 +108,12 @@ export interface Reply {
   entry?: boolean
 }
 export interface ThanksJoin { postId: string; uid: string; line: string; coins: number; publishedAt?: string; gif?: GifItem }
-export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction' | 'season_end' | 'vault_order'
+export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction' | 'season_end' | 'vault_order' | 'vault_refund'
 export interface LedgerEntry { id: string; uid: string; itemTypeId: ItemTypeId; delta: number; balanceAfter: number; why: LedgerWhy; reason?: string; title?: string; historical?: boolean; refType: 'post' | 'space' | 'admin'; refId: string; otherUid: string; publishedAt?: string; orderId?: string }
 
 export interface InboxItem {
   id: string; uid: string; kind: 'reply' | 'mention' | 'thanks' | 'reactions' | 'reward' | 'trophy' | 'event' | 'group_post'
-  target?: 'referral' | 'client' | 'moderation'; eventId?: string; actorUids: string[]; postId?: string; replyId?: string; trophyId?: string; text: string
+  target?: 'referral' | 'client' | 'moderation' | 'vault'; eventId?: string; actorUids: string[]; postId?: string; replyId?: string; trophyId?: string; text: string
   publishedAt: string; needsAction: boolean; delta?: number; itemTypeId?: ItemTypeId
 }
 export interface TrophyAward { uid: string; trophyId: string; awardedAt: string }
@@ -124,7 +128,9 @@ export interface ShippingDetails {
   neighborhood: string; city: string; region: string; phone: string; taxId: string
 }
 export interface StoreItem { id: string; name: string; price: number; ships: boolean }
-export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabel: string; price: number; status: string; placedAt: string; openingInventory?: boolean; statusLabel?: string }
+export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabel: string; price: number; status: string; placedAt: string; openingInventory?: boolean; statusLabel?: string
+  /** Vault only: storefront, photo slug, chosen options, the X-Starter product it pre-orders, and who it is a gift for. */
+  storefront?: string; art?: string; detail?: string; preorderOf?: string; giftUid?: string; qty?: number }
 export interface SpaceSubmission {
   id: string; uid: string; name: string; link: string; picture: string; opensWith: 'bars_on' | 'bars_off'; endsAt: string | null
   permissions: SpaceDefinition['permissions']; givePerPersonMax: number; status: 'pending_review'

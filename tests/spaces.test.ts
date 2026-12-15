@@ -4,7 +4,7 @@ import { mockData, spaceMaker } from '../src/mock/mockData.ts'
 import { emptySocial, requestSpaceSpend, saveShipping, shippingFor, ordersFor, giveSpaceItem, submitSpace, whoIsLooking, spaceBalance, balanceFor, joinThanks, type SocialWorld, type Outcome } from '../src/services/socialState.ts'
 const world: SocialWorld = { ...mockData, people: [...mockData.people, spaceMaker], posts: [...mockData.posts, ...mockData.incomingPosts] }
 const lucia = mockData.people[0], nadia = mockData.people[1], maker = spaceMaker, admin = mockData.people.find(p => p.uid === 'demo-ana')!
-const details = { name:'Demo Recipient', addressLines:'Fiction Lane', number:'12', extras:'', neighborhood:'', city:'Demo City', region:'SP', postalCode:'01310-100', country:'BR', phone:'+55 1100000000', taxId:'529.982.247-25' }
+const details = { name:'Demo Recipient', addressLines:'Fiction Lane', number:'12', extras:'', neighborhood:'Bela Vista', city:'Demo City', region:'SP', postalCode:'01310-100', country:'BR', phone:'+55 1100000000', taxId:'529.982.247-25' }
 function must<T>(result: Outcome<T>) { assert.ok(result.ok, result.ok ? '' : result.error.message); return result }
 function error<T>(result: Outcome<T>) { assert.ok(!result.ok); return result.error.code }
 const spend = (itemId = 'wallpapers', requestId = 'purchase') => ({ viewer: lucia, spaceId: 'vault', itemId, requestId, confirmed: true })

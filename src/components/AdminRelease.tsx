@@ -8,14 +8,14 @@ import Avatar from './Avatar'
 import Body from './Body'
 import ReleaseImage from './ReleaseImage'
 import { StaffTable, StaffRow } from './StaffTable'
-import { BoxIcon, CheckIcon, FlagIcon, HubIcon, LinkIcon, PeopleIcon, PhotoIcon, TrophyIcon } from './icons'
+import { BoxIcon, CheckIcon, FlagIcon, HubIcon, LinkIcon, PeopleIcon, PhotoIcon, SmileyIcon, TrophyIcon } from './icons'
 import { itemBalance } from '../services/socialState'
 
 export const adminSections = [
   ['reports','Reports'], ['people','People and roles'], ['clients','Clients'], ['onboarding','Onboarding'],
-  ['items','Items and economy'], ['spaces','Spaces'], ['banners','Banners'], ['achievements','Achievements'],
+  ['items','Items and economy'], ['spaces','Spaces'], ['banners','Banners'], ['emoji','Emoji'], ['achievements','Achievements'],
 ] as const
-const adminIcons = [FlagIcon,PeopleIcon,LinkIcon,CheckIcon,BoxIcon,HubIcon,PhotoIcon,TrophyIcon]
+const adminIcons = [FlagIcon,PeopleIcon,LinkIcon,CheckIcon,BoxIcon,HubIcon,PhotoIcon,SmileyIcon,TrophyIcon]
 export type AdminSection = typeof adminSections[number][0]
 export interface Report { id:string; post:Post; subject?:string; reasons:string[]; reporterUids:string[]; decision?:'kept'|'removed'; reason?:string; at:string }
 

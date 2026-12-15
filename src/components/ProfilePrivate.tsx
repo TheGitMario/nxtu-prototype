@@ -30,7 +30,7 @@ export default function ProfilePrivate({ world, state, viewer, person, onShow, o
       </div>)}</dl>
       <p>{Object.values(shown).some(Boolean) ? 'You opened these just now. Each Show is logged with who and when.' : 'Hidden until you tap Show, so nobody reads them over your shoulder. Each Show is logged.'}</p>
     </section>}
-    {counters && <section className="release-card profile-private"><div className="release-heading"><h2>Items</h2><span className="release-tag pu">Admins only</span><button type="button" className="release-link ml-auto" onClick={e => onLedger(e.currentTarget, person.uid)}>Ledger ›</button></div>
+    {counters && <section className="release-card profile-private"><div className="release-heading"><h2>Items</h2><span className="release-tag pu">Admins only</span><button type="button" className="release-link ml-auto" onClick={e => onLedger(e.currentTarget, person.uid)}>History ›</button></div>
       <table><thead><tr><th scope="col">Item</th><th scope="col">Holds</th><th scope="col">Earned</th><th scope="col">Spent</th></tr></thead>
         <tbody>{counters.map(item => <tr key={item.order?.id ?? item.id}><th scope="row"><ItemIcon icon={item.icon} still size={18}/>{item.name}</th>
           <td>{item.held}</td><td>{item.earned}</td><td>{item.spent}</td></tr>)}</tbody></table>
