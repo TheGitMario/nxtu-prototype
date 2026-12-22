@@ -132,7 +132,9 @@ export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabe
   /** Vault only: storefront, photo slug, chosen options, the X-Starter product it pre-orders, and who it is a gift for. */
   storefront?: string; art?: string; detail?: string; preorderOf?: string; giftUid?: string; qty?: number
   /** Vault only: the catalog item, so a delivered order can be reviewed. */
-  productId?: string }
+  productId?: string
+  /** Vault only: where an order already on its way was sent. Without it the page shows the address saved now. */
+  shipTo?: string[] }
 export interface SpaceSubmission {
   id: string; uid: string; name: string; link: string; picture: string; opensWith: 'bars_on' | 'bars_off'; endsAt: string | null
   permissions: SpaceDefinition['permissions']; givePerPersonMax: number; status: 'pending_review'

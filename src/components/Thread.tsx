@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import { artworkUrl } from '../services/artworkUrl.ts'
 import type { GifItem } from '../services/gifProvider'
 import { MediaPickerTrigger } from './GifPicker'
 import GifAttachment, { GifPreview } from './GifAttachment'
@@ -144,7 +144,7 @@ export default function Thread(props: ThreadProps) {
                 {original && <blockquote className="mt-1 border-l-2 border-ink bg-page px-2 py-1 text-xs text-muted"><PersonLink uid={original.authorUid} className="font-semibold text-ink">{firstName(nameOf(original.authorUid))}</PersonLink> <span className="line-clamp-1"><Body text={original.body || original.gif?.title || ''} people={people} /></span></blockquote>}
                 {reply.body !== '' && <p className="mt-1 whitespace-pre-line text-sm leading-5"><Body text={reply.body} people={people} /></p>}
                 {reply.gif && <GifAttachment item={reply.gif} />}
-                {reply.photos > 0 && <div role="img" aria-label="Demo image" style={{backgroundImage:`url(${publicAssetUrl(galleryArtwork[0])})`}} className="demo-art mt-2 grid aspect-[4/3] w-full max-w-[260px] place-items-center bg-line-soft font-label text-[10px] uppercase tracking-wider text-muted"><span className="rounded bg-black/70 px-2 py-1 text-white">Demo artwork</span></div>}
+                {reply.photos > 0 && <div role="img" aria-label="Demo image" style={{backgroundImage:`url(${artworkUrl(galleryArtwork[0])})`}} className="demo-art mt-2 grid aspect-[4/3] w-full max-w-[260px] place-items-center bg-line-soft font-label text-[10px] uppercase tracking-wider text-muted"><span className="rounded bg-black/70 px-2 py-1 text-white">Demo artwork</span></div>}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <ReactionBar counts={countsFor(reply)} mine={mineFor(reply.id)} onReact={key => onReaction(reply.id, key)} panel="below" hideEmpty />
                   <button type="button" onClick={() => { setQuoting(reply); box.current?.focus({ preventScroll: true }) }} className="reply-quote-action px-2 text-[13px] font-semibold text-muted hover:text-ink">Reply</button>

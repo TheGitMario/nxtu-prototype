@@ -1,7 +1,7 @@
 import { ReportNavigation } from './reportNavigation'
 import { postUrl } from '../services/routes'
 import { isAdministrator } from '../services/permissions'
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import { artworkUrl } from '../services/artworkUrl.ts'
 import GifAttachment from './GifAttachment'
 import PostMenu from './PostMenu'
 import { PostAdminNavigation, RewardNavigation } from './adminNavigation'
@@ -46,7 +46,7 @@ function PhotoCarousel({ count,urls }: { count: number;urls?:string[] }) {
   const [index, setIndex] = useState(0)
   return <div className="relative mt-3">
     <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto" onScroll={event => setIndex(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
-      {Array.from({ length: count }, (_, i) => <div key={i} role="img" aria-label={`${urls?.[i]?.startsWith('data:')?'Attached photo':'Demo image'} ${i + 1} of ${count}`} style={{backgroundImage:`url(${publicAssetUrl(urls?.[i]??galleryArtwork[i % galleryArtwork.length])})`}} className="demo-art grid aspect-[4/3] w-full shrink-0 snap-center place-items-center bg-line-soft font-label text-[10px] uppercase tracking-wider text-muted">{!urls?.[i]?.startsWith('data:')&&<span className="rounded bg-black/70 px-2 py-1 text-white">Demo artwork {i + 1}</span>}</div>)}
+      {Array.from({ length: count }, (_, i) => <div key={i} role="img" aria-label={`${urls?.[i]?.startsWith('data:')?'Attached photo':'Demo image'} ${i + 1} of ${count}`} style={{backgroundImage:`url(${artworkUrl(urls?.[i]??galleryArtwork[i % galleryArtwork.length])})`}} className="demo-art grid aspect-[4/3] w-full shrink-0 snap-center place-items-center bg-line-soft font-label text-[10px] uppercase tracking-wider text-muted">{!urls?.[i]?.startsWith('data:')&&<span className="rounded bg-black/70 px-2 py-1 text-white">Demo artwork {i + 1}</span>}</div>)}
     </div>
     {count > 1 && <span className="absolute right-2 top-2 bg-action px-2 py-0.5 font-label text-[10px] text-on-action">{index + 1} / {count}</span>}
   </div>

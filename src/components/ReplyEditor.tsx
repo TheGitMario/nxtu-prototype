@@ -1,4 +1,4 @@
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import { artworkUrl } from '../services/artworkUrl.ts'
 import type { GifItem } from '../services/gifProvider'
 import { MediaPickerTrigger } from './GifPicker'
 import { GifPreview } from './GifAttachment'
@@ -17,7 +17,7 @@ export default function ReplyEditor({id,text,onChange,people,viewerUid,placehold
  return <div className="participation-editor">
   {gif && onGif && <GifPreview item={gif} onRemove={()=>onGif(undefined)} />}
   <textarea ref={box} id={id} value={text} onChange={e=>onChange(e.target.value)} placeholder={placeholder} maxLength={maxLength} rows={4}/>
-  {photo&&<div className="participation-photo"><img src={publicAssetUrl(galleryArtwork[0])} alt="Attached demo photo"/><button type="button" onClick={onPhoto}>Remove photo</button></div>}
+  {photo&&<div className="participation-photo"><img src={artworkUrl(galleryArtwork[0])} alt="Attached demo photo"/><button type="button" onClick={onPhoto}>Remove photo</button></div>}
   <div className="editor-toolbar">
    <MediaPickerTrigger customerId={viewerUid} onEmoji={insert} onOpen={()=>setMention(false)} onSelect={onGif} />
    {onPhoto&&<button type="button" aria-label="Add a photo (simulated)" aria-pressed={photo} onClick={onPhoto}><PhotoIcon size={19}/></button>}

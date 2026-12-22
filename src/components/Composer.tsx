@@ -1,5 +1,5 @@
 import { isAdministrator } from '../services/permissions'
-import { publicAssetUrl } from '../services/publicAssetUrl'
+import { artworkUrl } from '../services/artworkUrl.ts'
 import { MediaPickerTrigger } from './GifPicker'
 import { GifPreview } from './GifAttachment'
 import DateTimeField from './DateTimeField'
@@ -162,7 +162,7 @@ export default function Composer({ viewer, people, profiles, groups, items, held
         onKeyDown={event => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); send() } }}
         placeholder={kind === 'thanks' ? 'Say thanks in your own words' : kind === 'challenge' ? 'What is the challenge?' : kind === 'poll' ? 'Ask your question' : question ? 'What do you want to ask?' : "What's on your mind?"}
         className="block w-full resize-none bg-transparent px-3 pb-1 pt-2.5 text-[15px] outline-none" />
-      {photos.length + captures.length > 0 && <ul aria-label="Photos in this post" className="flex flex-wrap gap-1.5 px-3 pb-2">{photos.map((index, order) => <li key={index} style={{backgroundImage:`url(${publicAssetUrl(galleryArtwork[index % galleryArtwork.length])})`}} className="demo-art relative grid size-12 place-items-center bg-line-soft font-label text-[10px] text-muted">
+      {photos.length + captures.length > 0 && <ul aria-label="Photos in this post" className="flex flex-wrap gap-1.5 px-3 pb-2">{photos.map((index, order) => <li key={index} style={{backgroundImage:`url(${artworkUrl(galleryArtwork[index % galleryArtwork.length])})`}} className="demo-art relative grid size-12 place-items-center bg-line-soft font-label text-[10px] text-muted">
         {order + 1}<button type="button" aria-label={`Remove photo ${order + 1}`} onClick={() => togglePhoto(index)} className="close-button absolute -right-1 -top-1 grid !size-5 place-items-center"><CloseIcon size={9} /></button></li>)}{captures.map((url,index)=><li key={url} className="relative size-12"><img src={url} alt={`Captured photo ${index+1}`} className="size-12 rounded-md object-cover"/><button type="button" aria-label={`Remove captured photo ${index+1}`} onClick={()=>setCaptures(list=>list.filter((_,i)=>i!==index))} className="close-button absolute -right-1 -top-1 !size-5"><CloseIcon size={10}/></button></li>)}</ul>}
       <div className="flex items-center gap-1 px-1.5 pb-1.5">
         <MediaPickerTrigger customerId={viewer.uid} onEmoji={insert} onOpen={() => { setMentionOpen(false); setMenuOpen(false) }} onSelect={item => { setGif(item); setError('') }} />
@@ -192,7 +192,7 @@ export default function Composer({ viewer, people, profiles, groups, items, held
         <li><button type="button" aria-label="Camera" disabled={photos.length+captures.length>=MAX_PHOTOS} onClick={() => camera.current?.click()} className="camera-tile !size-16"><CameraIcon size={24}/><span>Camera</span></button></li>
         {Array.from({ length: DEMO_PHOTOS }, (_, index) => { const order = photos.indexOf(index)
           return <li key={index}><button type="button" aria-pressed={order >= 0} aria-label={`Demo photo ${index + 1}${order >= 0 ? `, number ${order + 1}` : ''}`} onClick={() => togglePhoto(index)}
-            style={{backgroundImage:`url(${publicAssetUrl(galleryArtwork[index % galleryArtwork.length])})`}} className={`demo-art relative grid size-16 place-items-center bg-line-soft font-label text-[10px] text-muted ${order >= 0 ? 'outline outline-[3px] outline-ink' : ''}`}>{index + 1}
+            style={{backgroundImage:`url(${artworkUrl(galleryArtwork[index % galleryArtwork.length])})`}} className={`demo-art relative grid size-16 place-items-center bg-line-soft font-label text-[10px] text-muted ${order >= 0 ? 'outline outline-[3px] outline-ink' : ''}`}>{index + 1}
             {order >= 0 && <span className="absolute right-0.5 top-0.5 grid size-5 place-items-center bg-action font-label text-[10px] text-on-action">{order + 1}</span>}</button></li> })}
       </ul>
       <p className="text-[11px] text-muted">Recent tiles use demo artwork. Camera photos stay in this local session.</p>

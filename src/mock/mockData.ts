@@ -344,7 +344,7 @@ export const counters: Record<string, Record<string, number>> = {
   'demo-lucia': { thanksReceived: 23, thanksGiven: 1, challengesTaken: 9, eventsAttended: 0, outposts:5 },
   'demo-nadia': { thanksReceived: 48, thanksGiven: 31, challengesTaken: 10, eventsAttended: 0, outposts:1 },
 }
-export const orders: import('../types.ts').SpaceOrder[] = [{ id: 'demo-order-tee', uid: 'demo-lucia', spaceId: 'vault', itemLabel: 'XLBL tee', price: 600, status: 'shipped', placedAt: '2026-12-02T12:00:00Z', openingInventory:true }]
+export const orders: import('../types.ts').SpaceOrder[] = [{ id: 'demo-order-tee', uid: 'demo-lucia', spaceId: 'vault', itemLabel: 'XLBL tee', price: 600, status: 'shipped', placedAt: '2026-12-02T12:00:00Z', openingInventory:true, shipTo: ['Lucía Martín', 'Calle Ejemplo, 12', 'Madrid', '28000', 'Spain'] }]
 // Home feed seed (version 0.5). Invented people, groups, posts and numbers only.
 export const profiles: Profile[] = [
   ['lucia', 'Senior React Native Developer', 'Madrid', 'Tachyon'], ['nadia', 'Mobile Engineer', 'Lagos', 'Quantum'],

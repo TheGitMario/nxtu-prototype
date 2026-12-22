@@ -343,6 +343,7 @@ export default function Vault(props: VaultProps) {
     const steps: [string, string][] = pre ? [['preordered', 'Pre-ordered'], ['production', 'In production'], ['shipped', 'Shipped'], ['delivered', 'Delivered']] : [['placed', 'Ordered'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']]
     const at = steps.findIndex(([key]) => key === order.status)
     const canReview = order.productId && reviewableOrder(vault, orders, viewer.uid, order.productId)?.id === order.id
+    const address = order.shipTo ?? (saved ? shippingLines(saved) : null), sent = order.status === 'shipped' || order.status === 'delivered'
     return <div className="vault-order-detail">
       <div className="vault-order-head">{art(order)}<div className="min-w-0"><h1 className="vault-page-title">{order.itemLabel}</h1>
         <p>{[order.detail, order.qty ? `Qty ${order.qty}` : '', order.storefront && `${order.storefront} storefront`].filter(Boolean).join(' · ')}</p>
@@ -352,8 +353,8 @@ export default function Vault(props: VaultProps) {
       {(order.code || order.status === 'shipped') && <div className="vault-note"><strong>Tracking</strong><p>{order.code ? <>Tracking code <b className="vault-code">{order.code}</b></> : 'Shipped. The tracking code is coming soon.'}</p></div>}
       {order.status === 'placed' && <p className="text-sm text-muted">The Vault team packs it next. This page updates at each step.</p>}
       {pre && order.status === 'preordered' && <p className="text-sm text-muted">It ships once the X-Starter goal is reached. If the goal is missed, your X-Coins come back.</p>}
-      <div className="vault-note"><strong>{order.giftUid ? 'Gift' : 'Ships to'}</strong>{order.giftUid ? <p>For {data.people.find(p => p.uid === order.giftUid)?.displayName}. We ask them for their address in their Inbox.</p>
-        : saved ? <p className="vault-address">{shippingLines(saved).map(line => <span key={line}>{line}</span>)}</p> : <p>No address saved.</p>}</div>
+      {(order.giftUid || address || !sent) && <div className="vault-note"><strong>{order.giftUid ? 'Gift' : 'Ships to'}</strong>{order.giftUid ? <p>For {data.people.find(p => p.uid === order.giftUid)?.displayName}. We ask them for their address in their Inbox.</p>
+        : address ? <p className="vault-address">{address.map(line => <span key={line}>{line}</span>)}</p> : <p>No address saved.</p>}</div>}
       {canReview && <div className="vault-review-invite"><div><strong>How is it?</strong><p>{reward > 0 ? `Review it and get ${reward} X-Coins.` : 'Leave a review for the next person.'}</p></div><button type="button" className="vault-btn primary" onClick={() => reviewFromOrder(order.productId!)}>Write a review</button></div>}
     </div>
   })()

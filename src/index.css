@@ -3997,6 +3997,7 @@ img.ob-photo-upload, .xcard img.ph0, img.xmini-photo { object-fit:cover; }
 .vault-hero.vault-campaign .vault-hero-copy h1 {font-size:36px}
 .vault-hero.vault-campaign.secondary {min-height:200px;margin-top:28px}
 .vault-starter-strip {display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:10px 16px 10px 10px;border:1px solid var(--color-line);border-radius:14px;background:linear-gradient(90deg,#24123F,var(--color-card) 60%);text-align:left;color:var(--color-ink)}
+:root[data-theme='light'] .vault-starter-strip {background:linear-gradient(90deg,#EDE4FC,var(--color-card) 60%)}
 .vault-starter-strip:hover {border-color:var(--color-accent)}
 .vault-starter-strip img {width:52px;height:52px;border-radius:10px;object-fit:cover;background:#E9EAEE;flex-shrink:0}
 .vault-strip-copy {display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}

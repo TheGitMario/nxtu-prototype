@@ -128,8 +128,8 @@ const initialPreviewState = (): SocialState => ({
   orders: [
     { id:'demo-welcome-kit', uid:'demo-lucia', spaceId:'vault', itemLabel:'Welcome kit', price:0, status:'delivered', placedAt:'2021-03-15T12:00:00Z', openingInventory:true },
     { id:'demo-xforest-tree', uid:'demo-lucia', spaceId:'xforest', itemLabel:'A tree in XForest', price:200, status:'planted', placedAt:'2026-12-03T11:30:00Z', openingInventory:true },
-    { id:'demo-order-mat', uid:'demo-lucia', spaceId:'vault', itemLabel:'KMF desk mat', price:400, status:'placed', placedAt:'2026-12-02T10:00:00Z', statusLabel:'Ordered · ships next week' },
-    { id:'demo-order-cap', uid:'demo-lucia', spaceId:'vault', productId:'field', itemLabel:'Field Notes Cap', price:300, status:'delivered', placedAt:'2026-11-18T14:00:00Z', storefront:'Global', art:'field-cap', detail:'One size' },
+    { id:'demo-order-mat', uid:'demo-lucia', spaceId:'vault', itemLabel:'KMF desk mat', price:400, status:'placed', placedAt:'2026-12-02T10:00:00Z', statusLabel:'Ordered · ships next week', shipTo:['Lucía Martín', 'Calle Ejemplo, 12', 'Madrid', '28000', 'Spain'] },
+    { id:'demo-order-cap', uid:'demo-lucia', spaceId:'vault', productId:'field', itemLabel:'Field Notes Cap', price:300, status:'delivered', placedAt:'2026-11-18T14:00:00Z', storefront:'Global', art:'field-cap', detail:'One size', shipTo:['Lucía Martín', 'Calle Ejemplo, 12', 'Madrid', '28000', 'Spain'] },
   ],
 })
 
