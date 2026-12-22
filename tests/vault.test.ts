@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mockData } from '../src/mock/mockData.ts'
 import { closeVaultStarter, emptySocial, inboxFor, ordersFor, requestVaultCheckout, saveShipping, setVaultOrderStatus, xcoinBalance, canManageVault, type SocialState, type SocialWorld } from '../src/services/socialState.ts'
-import { addToBag, allSizesFor, defaultPick, setLineQty, sizesFor, restoreLine, removeFromBag, lineProblem, missingChoice, preorderCount, saveFeature, saveProduct, saveStarter, saveStore, updateVault, vaultOf, findStyle, VAULT_SEED_ORDERS } from '../src/services/vault.ts'
+import { addToBag, allSizesFor, defaultPick, featureOpens, orderPriceLine, starterNote, starterTotals, setLineQty, sizesFor, restoreLine, removeFromBag, lineProblem, missingChoice, preorderCount, saveFeature, saveProduct, saveStarter, saveStore, updateVault, vaultOf, findStyle, VAULT_SEED_ORDERS } from '../src/services/vault.ts'
 
 // The Vault, adapted from Creative Services' wireframe v14. Fictional data only.
 const world: SocialWorld = { ...mockData }
@@ -173,4 +173,55 @@ test('round 3: orders sort newest first, and a delivered item can be reviewed on
   assert.equal(reviewableOrder(vault, [{ ...delivered, status: 'shipped' }], 'u', 'field'), undefined)
   assert.equal(reviewableOrder({ ...vault, reviews: [{ id: 'r', uid: 'u', productId: 'field', key: 'cap', rating: 5, quote: '', at: '' }] }, [delivered], 'u', 'field'), undefined)
   assert.equal(REVIEW_REWARD, 5)
+})
+
+// Vale's Vault admin report, December 22.
+test('admin QA: an X-Starter is only made once its goal is reached, and the totals count every pre-order', () => {
+  const start = emptySocial(), vault = vaultOf(start)
+  assert.deepEqual(starterTotals(vault, [], 'sun'), { count: 18, missing: 7, refund: 9000 })
+  const early = closeVaultStarter(world, start, admin, 'sun', 'made')
+  assert.ok(!early.ok && early.error.message === '7 more pre-orders to reach the goal before you can make it.')
+  const lowered = updateVault(start, v => saveStarter(v, 'sun', { ...v.starter.sun, goal: 18 }).vault)
+  const made = closeVaultStarter(world, lowered, admin, 'sun', 'made')
+  assert.ok(made.ok); if (!made.ok) return
+  assert.equal(made.data.count, 18)
+  assert.equal(vaultOf(made.state).starter.sun.status, 'made')
+  const off = closeVaultStarter(world, start, admin, 'sun', 'cancelled')
+  assert.ok(off.ok); if (!off.ok) return
+  assert.deepEqual([off.data.count, off.data.refund, off.data.refunded], [18, 9000, 0])
+})
+
+test('admin QA: a new X-Starter needs a closing date after today; an open one can keep its date', () => {
+  const vault = vaultOf(emptySocial()), now = new Date(2026, 11, 22, 21, 30)
+  const campaign = { goal: 25, startCount: 0, endsAt: '2026-12-01T23:59:00Z', status: 'open' as const, pitch: '' }
+  assert.equal(saveStarter(vault, 'sleeve', campaign, now).error, 'Pick a closing date after today.')
+  assert.equal(saveStarter(vault, 'sleeve', { ...campaign, endsAt: '2026-12-22T23:59:00Z' }, now).error, 'Pick a closing date after today.')
+  assert.equal(saveStarter(vault, 'sun', { ...vault.starter.sun, endsAt: '2026-12-01T23:59:00Z' }, now).error, 'Pick a closing date after today.', 'editing an open one is checked too')
+  const saved = saveStarter(vault, 'sleeve', { ...campaign, endsAt: '2026-12-23T23:59:00Z' }, now)
+  assert.equal(saved.error, '')
+  assert.equal(saveStarter(saved.vault, 'sleeve', { ...saved.vault.starter.sleeve, goal: 10 }, new Date(2027, 0, 5)).error, '')
+})
+
+test('admin QA: a pre-order row follows its X-Starter, so a refunded one stops saying it ships', () => {
+  const { state } = add(withAddress(), { productId: 'sun', style: 'Sunglasses' })
+  const r = requestVaultCheckout(world, state, { viewer: lucia, storefront: 'Global', requestId: 'p9', confirmed: true })
+  assert.ok(r.ok); if (!r.ok) return
+  const order = r.state.orders.at(-1)!
+  assert.equal(order.detail, '')
+  assert.equal(starterNote(order), 'Ships if the goal is reached')
+  const off = closeVaultStarter(world, r.state, admin, 'sun', 'cancelled')
+  assert.ok(off.ok); if (!off.ok) return
+  const refunded = { ...order, status: vaultOf(off.state).orderStatus[order.id].status }
+  assert.deepEqual([starterNote(refunded), orderPriceLine(refunded)], ['Called off · 500 X-Coins returned', ''])
+  assert.equal(starterNote({ ...order, status: 'production' }), 'Goal reached')
+})
+
+test('admin QA: the banner list says where the button goes, and an empty Ships to keeps the last text', () => {
+  const vault = vaultOf(emptySocial()), base = { id: 'x', eyebrow: 'New in', title: 'QA', line: '', image: 'xlbl' }
+  assert.equal(featureOpens({ ...base, collection: '', target: 'starter' }), 'Opens X-Starter pre-orders')
+  assert.equal(featureOpens({ ...base, collection: 'Sale', target: 'collection' }), 'Opens Sale')
+  assert.equal(featureOpens({ ...base, collection: '', target: 'none' }), 'No button')
+  assert.equal(featureOpens({ ...base, collection: 'XLBL' }), 'Opens XLBL')
+  assert.equal(saveStore(vault, 'Brazil', { ...vault.stores.Brazil, shipsTo: '  ' }).stores.Brazil.shipsTo, 'Brazil only')
+  assert.equal(saveStore(vault, 'Brazil', { ...vault.stores.Brazil, shipsTo: 'São Paulo' }).stores.Brazil.shipsTo, 'São Paulo')
 })

@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { DemoData } from '../mock/mockData'
 import type { Person } from '../types'
 import { vaultOrders, type SocialState, type SocialWorld } from '../services/socialState'
 import { productImages } from '../services/releaseItems'
 import ReleaseImage from './ReleaseImage'
-import { CATEGORIES, COLLECTIONS, REVIEW_REWARD, reviewRewardOf, moveFeature, newProduct, ORDER_STEPS, orderStatusLabel, preorderCount, removeFeature, saveFeature, saveProduct, saveStarter, saveStore, STOREFRONTS, vaultOf,
+import { CATEGORIES, COLLECTIONS, featureOpens, localDay, MAX_REVIEW_REWARD, REVIEW_REWARD, reviewRewardOf, starterNote, starterTotals, moveFeature, newProduct, ORDER_STEPS, orderStatusLabel, removeFeature, saveFeature, saveProduct, saveStarter, saveStore, STOREFRONTS, vaultOf,
   type Storefront, type VaultFeature, type VaultProduct, type VaultStarter, type VaultState, type VaultStyle } from '../services/vault'
-import { Chips, coins, StarterProgress, VaultImg } from './VaultParts'
+import { Chips, coins, DiscardBar, LimitField, StarterProgress, VaultImg } from './VaultParts'
 import Sheet from './Sheet'
 import VaultBannerEditor from './VaultBannerEditor'
+import { useDiscardGuard } from './useDiscardGuard'
 import { SearchIcon } from './icons'
 
 type Tab = 'Orders' | 'Products' | 'Banners' | 'X-Starter' | 'Storefronts'
@@ -17,20 +18,20 @@ interface Props {
   onVault(change: (vault: VaultState) => VaultState): void
   onOrderStatus(orderId: string, status: string, tracking: string): string | null
   onCloseStarter(productId: string, outcome: 'made' | 'cancelled'): { ok: true; message: string } | { ok: false; message: string }
+  /** The Vault's own toast, so a confirmation shows wherever the page is scrolled. */
+  say(line: string): void
 }
+const plural = (n: number) => `${coins(n)} ${n === 1 ? 'pre-order' : 'pre-orders'}`
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const allPhotos = (vault: VaultState) => [...new Set([...vault.products.flatMap(p => p.styles.flatMap(s => [...s.photos.map(ph => ph.src), ...(s.fits ?? []).flatMap(f => f.colors.flatMap(c => c.photos.map(ph => ph.src)))]))])]
 
 /** Manage the Vault: what Creative Services' wireframe left out. Admins and the Vault team see it inside the Space. */
-export default function VaultManage({ data, world, state, viewer, onVault, onOrderStatus, onCloseStarter, initialTab = 'Orders' }: Props & { initialTab?: Tab }) {
+export default function VaultManage({ data, world, state, viewer, onVault, onOrderStatus, onCloseStarter, say, initialTab = 'Orders' }: Props & { initialTab?: Tab }) {
   const vault = vaultOf(state)
   const [tab, setTab] = useState<Tab>(initialTab)
-  const [notice, setNotice] = useState('')
-  const say = (line: string) => setNotice(line)
   return <section className="vault-manage" aria-label="Manage the Vault">
     <div className="vault-manage-head"><h1 className="vault-page-title">Manage the Vault</h1><p className="text-sm text-muted">{viewer.displayName} · changes show to everyone right away in this demo.</p></div>
-    <Chips label="Manage" values={['Orders', 'Products', 'Banners', 'X-Starter', 'Storefronts'] as const} value={tab} onPick={value => { setTab(value); setNotice('') }} />
-    {notice && <p role="status" className="vault-notice">{notice}</p>}
+    <Chips label="Manage" values={['Orders', 'Products', 'Banners', 'X-Starter', 'Storefronts'] as const} value={tab} onPick={setTab} />
     {tab === 'Orders' && <Orders data={data} world={world} state={state} vault={vault} onOrderStatus={onOrderStatus} say={say} />}
     {tab === 'Products' && <Products vault={vault} onVault={onVault} say={say} />}
     {tab === 'Banners' && <Banners vault={vault} onVault={onVault} say={say} />}
@@ -58,7 +59,7 @@ function Orders({ data, world, state, vault, onOrderStatus, say }: { data: DemoD
     <p className="text-xs text-muted mt-2">Addresses stay in each person’s private details. Pre-orders wait here until their X-Starter closes.</p>
     {rows.length ? <ul className="vault-admin-list">{rows.map(order => <li key={order.id}>
       {order.art ? <VaultImg src={order.art} className="vault-line-art" /> : productImages[order.itemLabel] ? <ReleaseImage {...productImages[order.itemLabel]} alt="" className="vault-line-art release" /> : <span className="vault-line-art placeholder" aria-hidden="true" />}
-      <div className="min-w-0"><strong>{order.itemLabel}</strong><span>{[order.detail, `${name(order.uid)}${order.giftUid ? ` → gift for ${name(order.giftUid)}` : ''}`, order.storefront ?? 'Global', day(order.placedAt)].filter(Boolean).join(' · ')}</span>
+      <div className="min-w-0"><strong>{order.itemLabel}</strong><span>{[order.detail, starterNote(order), `${name(order.uid)}${order.giftUid ? ` → gift for ${name(order.giftUid)}` : ''}`, order.storefront ?? 'Global', day(order.placedAt)].filter(Boolean).join(' · ')}</span>
         <span className={`vault-status s-${order.status}`}>{orderStatusLabel(order.status)}{order.code ? ` · ${order.code}` : ''}</span></div>
       <div className="vault-admin-actions">
         {['placed', 'packed', 'shipped'].includes(order.status) ? <>
@@ -92,14 +93,16 @@ function Products({ vault, onVault, say }: { vault: VaultState; onVault: Props['
 }
 
 function ProductSheet({ vault, start, isNew, opener, onClose, onSave }: { vault: VaultState; start: VaultProduct; isNew: boolean; opener: HTMLElement; onClose(): void; onSave(product: VaultProduct): string }) {
-  const [p, setP] = useState(start), [error, setError] = useState(''), [photoFor, setPhotoFor] = useState<number | null>(null)
+  const guard = useDiscardGuard(start, onClose)
+  const [p, setProduct] = useState(start), [error, setError] = useState(''), [photoFor, setPhotoFor] = useState<number | null>(null)
+  const setP = (next: VaultProduct) => { setProduct(next); guard.track(next) }
   const photos = useMemo(() => allPhotos(vault), [vault])
   const setStyle = (i: number, patch: Partial<VaultStyle>) => setP({ ...p, styles: p.styles.map((s, j) => j === i ? { ...s, ...patch } : s) })
   const num = (value: string) => value.trim() === '' ? null : Number(value)
-  return <Sheet title={isNew ? 'Add product' : `Edit ${start.name}`} returnFocus={opener} onClose={onClose} className="vault-edit-sheet" wide>
+  return <Sheet title={isNew ? 'Add product' : `Edit ${start.name}`} returnFocus={opener} onClose={guard.close} className="vault-edit-sheet" wide>
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); setError(onSave(p)) }}>
-      <label className="space-field">Name<input required maxLength={60} value={p.name} onChange={e => setP({ ...p, name: e.target.value })} /></label>
-      <label className="space-field">One line about it<input maxLength={140} value={p.description} onChange={e => setP({ ...p, description: e.target.value })} /></label>
+      <LimitField label="Name" required max={60} value={p.name} onChange={name => setP({ ...p, name })} />
+      <LimitField label="One line about it" max={140} value={p.description} onChange={description => setP({ ...p, description })} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-field">Collection<select value={p.collection} onChange={e => setP({ ...p, collection: e.target.value })}><option value="">None</option>{COLLECTIONS.map(c => <option key={c}>{c}</option>)}</select></label>
         <fieldset className="space-field"><legend>Storefronts</legend><div className="vault-checks">{STOREFRONTS.map(s => <label key={s}><input type="checkbox" checked={p.storefronts.includes(s)} onChange={e => setP({ ...p, storefronts: e.target.checked ? [...p.storefronts, s] : p.storefronts.filter(x => x !== s) })} /> {s}</label>)}</div></fieldset>
@@ -117,8 +120,9 @@ function ProductSheet({ vault, start, isNew, opener, onClose, onSave }: { vault:
         {(s.sizes ?? s.fits) && <div className="vault-checks"><span className="text-xs text-muted">Sizes on sale</span>{[...new Set(s.sizes ?? ['S', 'M', 'L', 'XL'])].filter(size => size !== 'One size').map(size => <label key={size}><input type="checkbox" checked={!s.offSizes.includes(size)} onChange={e => setStyle(i, { offSizes: e.target.checked ? s.offSizes.filter(x => x !== size) : [...s.offSizes, size] })} /> {size}</label>)}</div>}
       </fieldset>)}
       {error && <p role="alert" className="vault-error">{error}</p>}
-      <div className="banner-save-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary-button">Save product</button></div>
+      <div className="banner-save-actions"><button type="button" onClick={guard.close}>Cancel</button><button className="primary-button">Save product</button></div>
     </form>
+    <DiscardBar guard={guard} />
   </Sheet>
 }
 
@@ -132,7 +136,7 @@ function Banners({ vault, onVault, say }: { vault: VaultState; onVault: Props['o
       <button type="button" className="vault-btn primary" disabled={list.length >= 3} onClick={e => setEdit({ feature: { id: `f-${Date.now().toString(36)}`, collection: '', eyebrow: 'New in', title: '', line: '', image: 'xstarter-hero', target: 'starter', buttonText: 'See pre-orders', buttonColor: 'white' }, opener: e.currentTarget })}>+ Add banner</button></div>
     <p className="text-xs text-muted mt-2">They take turns in the banner at the top of Shop, in this order, 5 seconds each. Up to 3.</p>
     <ul className="vault-admin-list">{list.map((f, i) => <li key={f.id}><VaultImg src={f.image} className="vault-line-art wide" />
-      <div className="min-w-0"><strong>{f.title}{i === 0 && <span className="vault-status s-placed">Shows first</span>}</strong><span>{f.eyebrow} · {f.line}</span><span>{f.collection ? `Opens ${f.collection}` : 'No button'}</span></div>
+      <div className="min-w-0"><strong>{f.title}{i === 0 && <span className="vault-status s-placed">Shows first</span>}</strong><span>{[f.eyebrow, f.line].filter(Boolean).join(' · ')}</span><span>{featureOpens(f)}</span></div>
       <div className="vault-admin-actions">
         {confirm === f.id ? <span className="scheduled-actions"><button type="button" className="sched-btn sched-danger" onClick={() => { onVault(v => removeFeature(v, store, f.id)); setConfirm(''); say('Banner removed.') }}>Remove</button><button type="button" className="sched-btn sched-secondary" onClick={() => setConfirm('')}>Keep it</button></span> : <>
           <button type="button" className="vault-icon-btn" aria-label={`Move ${f.title} up`} disabled={i === 0} onClick={() => onVault(v => moveFeature(v, store, f.id, -1))}>↑</button>
@@ -151,8 +155,10 @@ function Banners({ vault, onVault, say }: { vault: VaultState; onVault: Props['o
 
 function BannerSheet({ vault, store, start, opener, onClose, onSave }: { vault: VaultState; store: Storefront; start: VaultFeature; opener: HTMLElement; onClose(): void; onSave(feature: VaultFeature): string }) {
   const create = !vault.featured[store].some(row => row.id === start.id)
-  return <Sheet title={create ? 'Add banner' : `Edit ${start.title}`} returnFocus={opener} onClose={onClose} className="vault-edit-sheet" wide>
-    <VaultBannerEditor vault={vault} start={start} create={create} storefront={store} onSave={onSave} onCancel={onClose} />
+  const guard = useDiscardGuard(start, onClose)
+  return <Sheet title={create ? 'Add banner' : `Edit ${start.title}`} returnFocus={opener} onClose={guard.close} className="vault-edit-sheet" wide>
+    <VaultBannerEditor vault={vault} start={start} create={create} storefront={store} onChange={guard.track} onSave={onSave} onCancel={guard.close} />
+    <DiscardBar guard={guard} />
   </Sheet>
 }
 
@@ -160,25 +166,35 @@ function Starters({ world, state, vault, onVault, onCloseStarter, say }: { world
   const orders = [...(world.orders ?? []), ...state.orders]
   const [edit, setEdit] = useState<{ productId: string; campaign: VaultStarter; opener: HTMLElement } | null>(null)
   const [closing, setClosing] = useState<{ id: string; outcome: 'made' | 'cancelled' } | null>(null)
+  // The confirm buttons appear where the first one was, so a double click must not reach them.
+  const askedAt = useRef(0)
+  const ask = (id: string, outcome: 'made' | 'cancelled') => { askedAt.current = performance.now(); setClosing({ id, outcome }) }
+  const confirm = (id: string, outcome: 'made' | 'cancelled') => {
+    if (performance.now() - askedAt.current < 600) return
+    const result = onCloseStarter(id, outcome); setClosing(null); say(result.message)
+  }
   const ids = Object.keys(vault.starter)
   const free = vault.products.filter(p => !vault.starter[p.id])
   return <div className="vault-manage-panel">
-    <div className="vault-manage-row"><p className="text-sm text-muted">Pre-orders count toward the goal. Close it when the date comes: make it, or call it off and everyone gets their X-Coins back.</p>
+    <div className="vault-manage-row"><p className="text-sm text-muted">Pre-orders count toward the goal. When the goal is reached you can make it. Call it off and everyone gets their X-Coins back.</p>
       <button type="button" className="vault-btn primary" onClick={e => setEdit({ productId: free[0]?.id ?? '', campaign: { goal: 25, startCount: 0, endsAt: new Date(Date.now() + 30 * 864e5).toISOString(), status: 'open', pitch: 'Help this first run reach its minimum. If it misses, everyone gets their X-Coins back.' }, opener: e.currentTarget })}>+ Start an X-Starter</button></div>
     <ul className="vault-admin-list">{ids.map(id => { const p = vault.products.find(row => row.id === id), c = vault.starter[id]
       if (!p) return null
-      const waiting = state.orders.filter(o => o.preorderOf === id && (vault.orderStatus[o.id]?.status ?? o.status) === 'preordered')
+      const { count, missing, refund } = starterTotals(vault, orders, id)
       return <li key={id} className="tall"><VaultImg src={p.styles[0].photos[0]?.src ?? 'xlbl'} className="vault-line-art" />
         <div className="min-w-0"><strong>{p.name}<span className={`vault-status s-${c.status}`}>{c.status === 'open' ? 'Open' : c.status === 'made' ? 'Made' : 'Called off'}</span></strong>
           <StarterProgress vault={vault} orders={orders} productId={id} compact />
-          <span>{waiting.length} pre-order{waiting.length === 1 ? '' : 's'} from people in this demo · {preorderCount(vault, orders, id) - waiting.length} counted from before</span></div>
+          {c.startCount > 0 && <span>{plural(c.startCount)} came with the demo · {coins(count - c.startCount)} since</span>}
+          {c.status === 'open' && missing > 0 && <span id={`starter-missing-${id}`}>You can make it after {missing === 1 ? '1 more pre-order' : `${coins(missing)} more pre-orders`}.</span>}</div>
         <div className="vault-admin-actions">{c.status === 'open' && (closing?.id === id
-          ? <div className="vault-confirm scheduled-actions"><span className="text-xs">{closing.outcome === 'made' ? `Moves ${waiting.length} pre-order${waiting.length === 1 ? '' : 's'} to production.` : `Refunds ${coins(waiting.reduce((s, o) => s + o.price, 0))} X-Coins to ${new Set(waiting.map(o => o.uid)).size === 1 ? '1 person' : `${new Set(waiting.map(o => o.uid)).size} people`}.`}</span>
-            <button type="button" className={`sched-btn ${closing.outcome === 'made' ? 'sched-primary' : 'sched-danger'}`} onClick={() => { const r = onCloseStarter(id, closing.outcome); setClosing(null); say(r.message) }}>{closing.outcome === 'made' ? 'Make it' : 'Call it off'}</button>
-            <button type="button" className="sched-btn sched-secondary" onClick={() => setClosing(null)}>Not yet</button></div>
+          ? <div className="vault-confirm scheduled-actions"><span className="text-xs">{closing.outcome === 'made' ? `Moves ${plural(count)} to production.` : count ? `Refunds ${coins(refund)} X-Coins for ${plural(count)}.` : 'No pre-orders to refund.'}</span>
+            {/* "Not yet" sits where the first button was: Make it is in the middle of its row, Call it off at the end. */}
+            {closing.outcome === 'cancelled' && <button type="button" className="sched-btn sched-danger" onClick={() => confirm(id, 'cancelled')}>Call it off</button>}
+            <button type="button" className="sched-btn sched-secondary" onClick={() => setClosing(null)}>Not yet</button>
+            {closing.outcome === 'made' && <button type="button" className="sched-btn sched-primary" onClick={() => confirm(id, 'made')}>Make it</button>}</div>
           : <><button type="button" className="vault-btn secondary small" onClick={e => setEdit({ productId: id, campaign: { ...c }, opener: e.currentTarget })}>Edit</button>
-            <button type="button" className="vault-btn primary small" onClick={() => setClosing({ id, outcome: 'made' })}>Make it</button>
-            <button type="button" className="admin-text-action text-red" onClick={() => setClosing({ id, outcome: 'cancelled' })}>Call it off</button></>)}</div></li> })}</ul>
+            <button type="button" className="vault-btn primary small" disabled={missing > 0} aria-describedby={missing > 0 ? `starter-missing-${id}` : undefined} onClick={() => ask(id, 'made')}>Make it</button>
+            <button type="button" className="admin-text-action text-red" onClick={() => ask(id, 'cancelled')}>Call it off</button></>)}</div></li> })}</ul>
     {edit && <StarterSheet vault={vault} free={free} start={edit} onClose={() => setEdit(null)} onSave={(productId, campaign) => {
       let error = ''
       onVault(current => { const result = saveStarter(current, productId, campaign); error = result.error; return result.vault })
@@ -190,32 +206,55 @@ function Starters({ world, state, vault, onVault, onCloseStarter, say }: { world
 
 function StarterSheet({ vault, free, start, onClose, onSave }: { vault: VaultState; free: VaultProduct[]; start: { productId: string; campaign: VaultStarter; opener: HTMLElement }; onClose(): void; onSave(productId: string, campaign: VaultStarter): string }) {
   const isNew = !vault.starter[start.productId]
-  const [productId, setProductId] = useState(start.productId), [c, setC] = useState(start.campaign), [error, setError] = useState('')
-  return <Sheet title={isNew ? 'Start an X-Starter' : `Edit ${vault.products.find(p => p.id === productId)?.name} X-Starter`} returnFocus={start.opener} onClose={onClose} className="vault-edit-sheet">
-    <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (!productId) { setError('Pick a product.'); return } setError(onSave(productId, c)) }}>
-      {isNew && <label className="space-field">Product<select value={productId} onChange={e => setProductId(e.target.value)}>{free.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+  const guard = useDiscardGuard({ productId: start.productId, c: start.campaign }, onClose)
+  const [productId, setProductId] = useState(start.productId), [c, setCampaign] = useState(start.campaign), [error, setError] = useState('')
+  const setC = (next: VaultStarter) => { setCampaign(next); setError(''); guard.track({ productId, c: next }) }
+  const tomorrow = localDay(new Date(Date.now() + 864e5))
+  return <Sheet title={isNew ? 'Start an X-Starter' : `Edit ${vault.products.find(p => p.id === productId)?.name} X-Starter`} returnFocus={start.opener} onClose={guard.close} className="vault-edit-sheet">
+    <form className="space-y-4" noValidate onSubmit={e => { e.preventDefault(); if (!productId) { setError('Pick a product.'); return } setError(onSave(productId, c)) }}>
+      {isNew && <label className="space-field">Product<select value={productId} onChange={e => { setProductId(e.target.value); guard.track({ productId: e.target.value, c }) }}>{free.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
       <div className="grid gap-4 sm:grid-cols-2"><label className="space-field">Goal, in pre-orders<input inputMode="numeric" value={c.goal || ''} onChange={e => setC({ ...c, goal: Number(e.target.value.replace(/\D/g, '')) })} /></label>
-        <label className="space-field">Pre-orders close<input type="date" value={c.endsAt?.slice(0, 10) ?? ''} onChange={e => setC({ ...c, endsAt: e.target.value ? `${e.target.value}T23:59:00Z` : null })} /></label></div>
-      <label className="space-field">Why pre-order it<input maxLength={160} value={c.pitch} onChange={e => setC({ ...c, pitch: e.target.value })} /></label>
+        <label className="space-field">Pre-orders close<input type="date" min={tomorrow} value={c.endsAt?.slice(0, 10) ?? ''} onChange={e => setC({ ...c, endsAt: e.target.value ? `${e.target.value}T23:59:00Z` : null })} /></label></div>
+      <LimitField label="Why pre-order it" max={160} value={c.pitch} onChange={pitch => setC({ ...c, pitch })} />
       <p className="text-xs text-muted">Members pay when they pre-order. If you call it off, NXTU refunds each one and it shows in their history.</p>
       {error && <p role="alert" className="vault-error">{error}</p>}
-      <div className="banner-save-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary-button">{isNew ? 'Start it' : 'Save'}</button></div>
+      <div className="banner-save-actions"><button type="button" onClick={guard.close}>Cancel</button><button className="primary-button">{isNew ? 'Start it' : 'Save'}</button></div>
     </form>
+    <DiscardBar guard={guard} />
   </Sheet>
 }
 
 function Stores({ vault, onVault, say }: { vault: VaultState; onVault: Props['onVault']; say(line: string): void }) {
   return <div className="vault-manage-panel"><ul className="vault-store-list">{STOREFRONTS.map(name => { const s = vault.stores[name], count = vault.products.filter(p => !p.hidden && p.storefronts.includes(name)).length
-    return <li key={name}><div className="vault-store-head"><strong>{name}</strong><span className="text-xs text-muted">{count} items · ships to {s.shipsTo.toLowerCase()}</span>
+    return <li key={name}><div className="vault-store-head"><strong>{name}</strong><span className="text-xs text-muted">{count} items · Ships to: {s.shipsTo}</span>
       <label className="vault-switch"><input type="checkbox" checked={s.open} onChange={e => { onVault(v => saveStore(v, name, { ...s, open: e.target.checked })); say(`${name} is ${e.target.checked ? 'open' : 'closed'}. ${e.target.checked ? '' : 'People can look around but can’t check out.'}`) }} /> Open for orders</label></div>
-      <div className="grid gap-3 sm:grid-cols-2"><label className="space-field">Ships to<input maxLength={60} value={s.shipsTo} onChange={e => onVault(v => saveStore(v, name, { ...s, shipsTo: e.target.value }))} /></label>
+      <div className="grid gap-3 sm:grid-cols-2"><ShipsToField value={s.shipsTo} onSave={shipsTo => onVault(v => saveStore(v, name, { ...s, shipsTo }))} />
         <label className="space-field">Size guides start in<select value={s.unit} onChange={e => onVault(v => saveStore(v, name, { ...s, unit: e.target.value as 'in' | 'cm' }))}><option value="in">Inches</option><option value="cm">Centimeters</option></select></label></div>
       {!s.open && <label className="space-field mt-3">What people see while it’s closed<input maxLength={120} placeholder="You can look around. Checkout opens again soon." value={s.closedNote} onChange={e => onVault(v => saveStore(v, name, { ...s, closedNote: e.target.value }))} /></label>}
     </li> })}</ul>
     <section className="vault-review-setting"><div className="vault-store-head"><strong>Reviews</strong><span className="text-xs text-muted">People can review an item once it’s delivered. {reviewRewardOf(vault) > 0 ? `Their first review of each item pays ${reviewRewardOf(vault)} X-Coins.` : 'Reviews don’t pay X-Coins right now.'}</span>
       <label className="vault-switch"><input type="checkbox" checked={reviewRewardOf(vault) > 0} onChange={e => { onVault(v => ({ ...v, reviewReward: e.target.checked ? REVIEW_REWARD : 0 })); say(e.target.checked ? `Reviews pay ${REVIEW_REWARD} X-Coins again.` : 'Reviews no longer pay X-Coins.') }} /> Pay X-Coins for reviews</label></div>
-      {reviewRewardOf(vault) > 0 && <label className="space-field mt-3 max-w-[220px]">X-Coins per first review<input inputMode="numeric" value={reviewRewardOf(vault)} onChange={e => { const n = Math.min(100, Number(e.target.value.replace(/\D/g, '')) || 0); onVault(v => ({ ...v, reviewReward: n })) }} /></label>}
+      {reviewRewardOf(vault) > 0 && <RewardField value={reviewRewardOf(vault)} onSave={reviewReward => onVault(v => ({ ...v, reviewReward }))} />}
       <p className="text-xs text-muted mt-2">{(vault.reviews ?? []).length} {(vault.reviews ?? []).length === 1 ? 'review' : 'reviews'} written in this demo.</p></section>
   </div>
 }
 
+/** Saves as you type. An empty field asks for a value and keeps the last one, because the Shop menu shows this text. */
+function ShipsToField({ value, onSave }: { value: string; onSave(value: string): void }) {
+  const [text, setText] = useState(value), empty = !text.trim()
+  return <div><LimitField label="Ships to" max={60} value={text} aria-invalid={empty} onChange={next => { setText(next); if (next.trim()) onSave(next) }} onBlur={() => { if (empty) setText(value) }} />
+    {empty ? <p role="alert" className="vault-error">Say where it ships. Until you do, people still see “{value}”.</p> : <p className="text-xs text-muted">People see this in the Ships to menu at the top of the Vault.</p>}</div>
+}
+
+/** The amount can be empty while you type a new one. Only the checkbox turns paid reviews off. */
+function RewardField({ value, onSave }: { value: number; onSave(value: number): void }) {
+  const [text, setText] = useState(String(value)), [capped, setCapped] = useState(false)
+  const change = (typed: string) => {
+    const digits = typed.replace(/\D/g, ''), n = Number(digits), over = n > MAX_REVIEW_REWARD
+    setCapped(over); setText(over ? String(MAX_REVIEW_REWARD) : digits)
+    if (n > 0) onSave(Math.min(n, MAX_REVIEW_REWARD))
+  }
+  const missing = !Number(text)
+  return <div className="mt-3 max-w-[320px]"><label className="space-field">X-Coins per first review<input inputMode="numeric" value={text} aria-invalid={missing} aria-describedby="review-reward-note" onChange={e => change(e.target.value)} onBlur={() => { if (missing) setText(String(value)) }} /></label>
+    <p id="review-reward-note" role="status" className={missing || capped ? 'vault-error' : 'mt-2 text-xs text-muted'}>{missing ? `Type a number from 1 to ${MAX_REVIEW_REWARD}. It stays at ${value} until you do.` : capped ? `${MAX_REVIEW_REWARD} is the most a review can pay.` : `From 1 to ${MAX_REVIEW_REWARD}. Untick the box above to stop paying.`}</p></div>
+}

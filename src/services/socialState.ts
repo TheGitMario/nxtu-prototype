@@ -6,7 +6,7 @@ import { itemTypes as seedItems, santaShippingAssignment } from '../mock/mockDat
 import type { ItemDefinition } from '../types.ts'
 import { canSeeEvent, isClosed } from './community.ts'
 import { validateShipping } from './shippingDetails.ts'
-import { bagKey, isPreorder, lineInfo, lineProblem, qtyOf, reviewableOrder, reviewKeyOf, reviewRewardOf, vaultOf, VAULT_SEED_ORDERS, type Storefront, type VaultState, type VaultUserReview } from './vault.ts'
+import { bagKey, isPreorder, lineInfo, lineProblem, qtyOf, reviewableOrder, reviewKeyOf, reviewRewardOf, starterTotals, vaultOf, VAULT_SEED_ORDERS, type Storefront, type VaultState, type VaultUserReview } from './vault.ts'
 import { canFulfillVaultOrders } from './permissions.ts'
 import { shippingCountryCode, taxIdLabel } from "./shippingCountries.ts"
 import { DEMO_NOW, firstName, formatDay, formatUtc } from './feedLogic.ts'
@@ -1105,7 +1105,7 @@ export function requestVaultCheckout(world: SocialWorld, state: SocialState, inp
   const publishedAt = new Date(Math.max(Date.now(), DEMO_NOW + seq * 1000)).toISOString()
   const orders: SpaceOrder[] = lines.map((line, i) => {
     const info = infos[i], preorder = isPreorder(vault, line.productId)
-    return { id: `${ref}-${i + 1}`, uid: viewer.uid, spaceId: 'vault', productId: line.productId, itemLabel: info.label, price: info.total, qty: info.qty > 1 ? info.qty : undefined, placedAt: publishedAt, storefront, art: info.photo, detail: [info.detail, info.qty > 1 ? `Qty ${info.qty}` : '', preorder ? 'Ships if the goal is reached' : ''].filter(Boolean).join(' · '),
+    return { id: `${ref}-${i + 1}`, uid: viewer.uid, spaceId: 'vault', productId: line.productId, itemLabel: info.label, price: info.total, qty: info.qty > 1 ? info.qty : undefined, placedAt: publishedAt, storefront, art: info.photo, detail: [info.detail, info.qty > 1 ? `Qty ${info.qty}` : ''].filter(Boolean).join(' · '),
       status: preorder ? 'preordered' : 'placed', preorderOf: preorder ? line.productId : undefined, giftUid: line.giftUid }
   })
   const products = vault.products.map(product => ({ ...product, styles: product.styles.map(style => {
@@ -1149,11 +1149,14 @@ export function setVaultOrderStatus(world: SocialWorld, state: SocialState, view
   const vault = vaultOf(state), seq = state.seq + 1
   return done({ ...state, seq, vault: { ...vault, orderStatus: { ...vault.orderStatus, [orderId]: { status, tracking: tracking.trim() || vault.orderStatus[orderId]?.tracking, at: new Date(DEMO_NOW + seq * 1000).toISOString() } } } }, null)
 }
-/** Vault team: close an X-Starter. Made moves every pre-order to production. Called off refunds each one to the ledger. */
-export function closeVaultStarter(world: SocialWorld, state: SocialState, viewer: Viewer, productId: string, outcome: 'made' | 'cancelled'): Outcome<{ refunded: number; people: number }> {
+/** Vault team: close an X-Starter. Made moves every pre-order to production, and only once the goal is reached, because
+ * shoppers are told a missed goal gives their X-Coins back. Called off refunds each one to the ledger. */
+export function closeVaultStarter(world: SocialWorld, state: SocialState, viewer: Viewer, productId: string, outcome: 'made' | 'cancelled'): Outcome<{ refunded: number; people: number; count: number; refund: number }> {
   if (!canManageVault(viewer)) return fail('forbidden', 'Only admins and the Vault team can close an X-Starter.')
   const vault = vaultOf(state), campaign = vault.starter[productId]
   if (!campaign || campaign.status !== 'open') return fail('validation_failed', 'This X-Starter is already closed.')
+  const { count, missing, refund } = starterTotals(vault, [...(world.orders ?? []), ...state.orders], productId)
+  if (outcome === 'made' && missing > 0) return fail('validation_failed', `${missing} more ${missing === 1 ? 'pre-order' : 'pre-orders'} to reach the goal before you can make it.`)
   const preorders = state.orders.filter(order => order.preorderOf === productId && (vault.orderStatus[order.id]?.status ?? order.status) === 'preordered')
   const orderStatus = { ...vault.orderStatus }
   let next: SocialState = state, seq = state.seq
@@ -1167,5 +1170,5 @@ export function closeVaultStarter(world: SocialWorld, state: SocialState, viewer
       ledger: [...next.ledger, { id: `l-refund-${seq}`, uid: order.uid, itemTypeId: 'xcoin', delta: order.price, balanceAfter, why: 'vault_refund', title: 'Vault refund', reason: `${order.itemLabel} · X-Starter called off`, refType: 'space', refId: 'vault', otherUid: 'vault', publishedAt: new Date(DEMO_NOW + seq * 1000).toISOString(), orderId: order.id }] }
   }
   return done({ ...next, seq, vault: { ...vault, orderStatus, starter: { ...vault.starter, [productId]: { ...campaign, status: outcome } } } },
-    { refunded: outcome === 'cancelled' ? preorders.reduce((sum, order) => sum + order.price, 0) : 0, people: new Set(preorders.map(order => order.uid)).size })
+    { refunded: outcome === 'cancelled' ? preorders.reduce((sum, order) => sum + order.price, 0) : 0, people: new Set(preorders.map(order => order.uid)).size, count, refund: outcome === 'cancelled' ? refund : 0 })
 }

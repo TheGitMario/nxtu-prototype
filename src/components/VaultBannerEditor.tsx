@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { COLLECTIONS, featureFocal, featureTarget, VAULT_ART, type VaultFeature, type VaultFocal, type VaultState } from '../services/vault'
-import { VaultHero, VaultImg } from './VaultParts'
+import { LimitField, VaultHero, VaultImg } from './VaultParts'
 
 const clamp = (n: number) => Math.min(100, Math.max(0, n))
 const MAX_FILE = 5 * 1024 * 1024
@@ -50,15 +50,15 @@ export default function VaultBannerEditor({ vault, start, create, storefront, on
     </fieldset>
     <CropPreview feature={f} onSize={onPreviewSize} onFocal={(phone, focal) => set(phone ? { mobileFocal: focal } : { desktopFocal: focal })} />
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="space-field">Small line above<input maxLength={30} value={f.eyebrow} onChange={e => set({ eyebrow: e.target.value })} /></label>
-      <label className="space-field">Title<input required maxLength={40} value={f.title} onChange={e => set({ title: e.target.value })} /></label>
+      <LimitField label="Small line above" max={30} value={f.eyebrow} onChange={eyebrow => set({ eyebrow })} />
+      <LimitField label="Title" required max={40} value={f.title} onChange={title => set({ title })} />
     </div>
-    <label className="space-field">One line<input maxLength={90} value={f.line} onChange={e => set({ line: e.target.value })} /></label>
+    <LimitField label="One line" max={90} value={f.line} onChange={line => set({ line })} />
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="space-field">Button opens<select value={target === 'collection' ? `c:${f.collection}` : target} onChange={e => { const v = e.target.value; set(v.startsWith('c:') ? { target: 'collection', collection: v.slice(2), buttonText: f.buttonText || 'Explore the collection' } : v === 'starter' ? { target: 'starter', collection: '', buttonText: f.buttonText || 'See pre-orders' } : { target: 'none', collection: '' }) }}>
         {[...COLLECTIONS, 'Sale'].map(c => <option key={c} value={`c:${c}`}>{c === 'Sale' ? 'Sale items' : `The ${c} collection`}</option>)}
         <option value="starter">X-Starter pre-orders</option><option value="none">No button</option></select></label>
-      {target !== 'none' && <label className="space-field">Button text<input required maxLength={30} value={f.buttonText ?? ''} onChange={e => set({ buttonText: e.target.value })} /></label>}
+      {target !== 'none' && <LimitField label="Button text" required max={30} value={f.buttonText ?? ''} onChange={buttonText => set({ buttonText })} />}
     </div>
     {target !== 'none' && <fieldset className="banner-colours"><legend>Button colour</legend>{(['white', 'black', 'purple'] as const).map(v => <button type="button" key={v} aria-label={`${v} button`} aria-pressed={(f.buttonColor ?? 'white') === v} style={{ background: v === 'purple' ? '#6D24E5' : v === 'black' ? '#0B0B0C' : '#FFFFFF' }} onClick={() => set({ buttonColor: v })} />)}</fieldset>}
     <div className="grid gap-4 sm:grid-cols-2">

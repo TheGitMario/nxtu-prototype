@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref, type SyntheticEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref, type SyntheticEvent } from 'react'
 import { CoinIcon } from './icons'
 import Sheet from './Sheet'
 import { publicAssetUrl } from '../services/publicAssetUrl'
@@ -36,6 +36,24 @@ export function Chips<T extends string>({ label, values, value, onPick, render, 
       className={`shrink-0 border-2 ${value === item ? 'border-ink bg-action text-on-action' : 'border-line bg-card text-ink hover:border-ink'}`}>{render ? render(item) : item}</button>)}
   </div>
 }
+
+/** A text field that says how much room is left, and says so when it stops taking letters. */
+export function LimitField({ label, value, max, onChange, className = '', ...input }: { label: string; value: string; max: number; onChange(value: string): void; className?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'maxLength'>) {
+  const id = useId(), full = value.length >= max
+  return <div className={`vault-limit ${className}`}>
+    <label className="space-field">{label}<input {...input} maxLength={max} value={value} aria-describedby={id} onChange={e => onChange(e.target.value)} /></label>
+    <p id={id} className={`vault-limit-note ${full ? 'full' : ''}`}><span role="status">{full ? `That’s the limit: ${max} characters.` : ''}</span><span aria-label={`${value.length} of ${max} characters used`}>{value.length}/{max}</span></p>
+  </div>
+}
+
+/** Shown inside a sheet when someone closes it with changes in the form. */
+export function DiscardBar({ guard }: { guard: { asking: boolean; keep(): void; discard(): void } }) {
+  if (!guard.asking) return null
+  return <div className="vault-discard scheduled-actions" role="alertdialog" aria-label="Discard your changes?"><strong>Discard your changes?</strong>
+    <button type="button" className="sched-btn sched-danger" onClick={guard.discard}>Discard</button>
+    <button type="button" className="sched-btn sched-secondary" ref={focusOnce} onClick={guard.keep}>Keep editing</button></div>
+}
+const focusOnce = (node: HTMLButtonElement | null) => node?.focus({ preventScroll: true })
 
 /** New for three weeks after it lands in the Vault (demo clock: Dec 15). */
 export const isNew = (product: VaultProduct) => product.addedAt >= '2026-11-24'
@@ -187,9 +205,10 @@ export function Dropdown({ label, value, placeholder, options, onPick, className
   useEffect(() => {
     if (!open) return
     const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); button.current?.focus() } }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); button.current?.focus({ preventScroll: true }) } }
     document.addEventListener('pointerdown', outside); document.addEventListener('keydown', key)
-    wrap.current?.querySelector<HTMLElement>('[aria-checked=true], [role=menuitemradio]')?.focus()
+    // Without preventScroll the browser scrolls the app frame to reach the sheet while it is still below the screen, and the page stays shifted.
+    wrap.current?.querySelector<HTMLElement>('[aria-checked=true], [role=menuitemradio]')?.focus({ preventScroll: true })
     return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', key) }
   }, [open])
   const current = options.find(option => option.value === value)
@@ -199,7 +218,7 @@ export function Dropdown({ label, value, placeholder, options, onPick, className
     {open && <><div className="vault-dropdown-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
       <div role="menu" aria-label={label} className="vault-dropdown-menu"><p className="vault-dropdown-title">{label}</p>
         {options.map(option => <button key={option.value} type="button" role="menuitemradio" aria-checked={option.value === value}
-          onClick={() => { onPick(option.value); setOpen(false); button.current?.focus() }}><span className="vault-dropdown-text"><span>{option.label}</span>{option.hint && <small>{option.hint}</small>}</span>{option.count !== undefined && <span className="vault-dropdown-count">{option.count}</span>}</button>)}
+          onClick={() => { onPick(option.value); setOpen(false); button.current?.focus({ preventScroll: true }) }}><span className="vault-dropdown-text"><span>{option.label}</span>{option.hint && <small>{option.hint}</small>}</span>{option.count !== undefined && <span className="vault-dropdown-count">{option.count}</span>}</button>)}
       </div></>}
   </div>
 }

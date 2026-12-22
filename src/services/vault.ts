@@ -30,6 +30,8 @@ export interface VaultFeature {
   startsAt?: string | null; endsAt?: string | null
 }
 export const featureTarget = (f: VaultFeature) => f.target ?? (f.collection ? 'collection' : 'none')
+/** Where a banner's button goes, in the words of the admin list. */
+export const featureOpens = (f: VaultFeature) => ({ none: 'No button', starter: 'Opens X-Starter pre-orders', collection: `Opens ${f.collection}` })[featureTarget(f)]
 export const featureFocal = (f: VaultFeature, phone: boolean): VaultFocal => (phone ? f.mobileFocal : f.desktopFocal) ?? (phone ? { x: 50, y: 30 } : { x: 50, y: 35 })
 export const liveFeatures = (list: VaultFeature[], now: number) => list.filter(f => (!f.startsAt || Date.parse(f.startsAt) <= now) && (!f.endsAt || Date.parse(f.endsAt) > now))
 export interface VaultStarter { goal: number; startCount: number; endsAt: string | null; status: 'open' | 'made' | 'cancelled'; pitch: string }
@@ -52,6 +54,8 @@ export interface VaultState {
 }
 export interface VaultUserReview { id: string; uid: string; productId: string; key: string; rating: number; fit?: -1 | 0 | 1; size?: string; quote: string; at: string }
 export const REVIEW_REWARD = 5
+/** The most an admin can pay for a review. */
+export const MAX_REVIEW_REWARD = 100
 export const reviewRewardOf = (vault: VaultState) => vault.reviewReward ?? REVIEW_REWARD
 /** Reviews are grouped by size guide when an item has one, so every tee in the same fit shares its fit notes. */
 export const reviewKeyOf = (vault: VaultState, productId: string, styleName?: string, fit?: string) => {
@@ -237,6 +241,16 @@ export function preorderCount(vault: VaultState, orders: readonly { preorderOf?:
   return campaign.startCount + orders.filter(order => order.preorderOf === productId && (vault.orderStatus[order.id]?.status ?? order.status) !== 'refunded').reduce((sum, order) => sum + qtyOf(order), 0)
 }
 
+/** What closing an X-Starter touches: every pre-order on its counter, including the sample ones the demo starts with. */
+export function starterTotals(vault: VaultState, orders: readonly { preorderOf?: string; id: string; status: string; qty?: number; price: number }[], productId: string) {
+  const campaign = vault.starter[productId]
+  if (!campaign) return { count: 0, missing: 0, refund: 0 }
+  const count = preorderCount(vault, orders, productId)
+  const waiting = orders.filter(order => order.preorderOf === productId && (vault.orderStatus[order.id]?.status ?? order.status) === 'preordered')
+  const price = vault.products.find(row => row.id === productId)?.styles[0]?.price ?? 0
+  return { count, missing: Math.max(0, campaign.goal - count), refund: campaign.startCount * price + waiting.reduce((sum, order) => sum + order.price, 0) }
+}
+
 export interface LineInfo { product: VaultProduct; style: VaultStyle; price: number; qty: number; total: number; photo: string; label: string; detail: string; preorder: boolean }
 export function lineInfo(vault: VaultState, line: VaultLine): LineInfo | null {
   const product = vault.products.find(product => product.id === line.productId)
@@ -339,16 +353,28 @@ export function moveFeature(vault: VaultState, storefront: Storefront, id: strin
 }
 export const removeFeature = (vault: VaultState, storefront: Storefront, id: string): VaultState =>
   ({ ...vault, featured: { ...vault.featured, [storefront]: vault.featured[storefront].filter(row => row.id !== id) } })
-export function saveStarter(vault: VaultState, productId: string, campaign: VaultStarter): { vault: VaultState; error: string } {
+/** The calendar day where the admin is, as YYYY-MM-DD, to compare with a date field. */
+export const localDay = (at: Date) => at.toLocaleDateString('en-CA')
+export function saveStarter(vault: VaultState, productId: string, campaign: VaultStarter, now = new Date()): { vault: VaultState; error: string } {
   if (!Number.isSafeInteger(campaign.goal) || campaign.goal < 1) return { vault, error: 'The goal is a whole number of pre-orders, 1 or more.' }
   if (campaign.goal > 10000) return { vault, error: 'Keep the goal under 10,000.' }
+  // An open campaign can keep the date it already has, so its goal and copy stay editable after it passes.
+  if (campaign.endsAt && campaign.endsAt !== vault.starter[productId]?.endsAt && campaign.endsAt.slice(0, 10) <= localDay(now)) return { vault, error: 'Pick a closing date after today.' }
   return { vault: { ...vault, starter: { ...vault.starter, [productId]: campaign } }, error: '' }
 }
-export const saveStore = (vault: VaultState, storefront: Storefront, store: VaultStore): VaultState => ({ ...vault, stores: { ...vault.stores, [storefront]: store } })
+/** "Ships to" shows in the Shop menu, so an empty one is never saved: the last text stays. */
+export const saveStore = (vault: VaultState, storefront: Storefront, store: VaultStore): VaultState =>
+  ({ ...vault, stores: { ...vault.stores, [storefront]: store.shipsTo.trim() ? store : { ...store, shipsTo: vault.stores[storefront].shipsTo } } })
 export const ORDER_STEPS = ['placed', 'packed', 'shipped', 'delivered'] as const
 /** Newest first, for every order list. */
 export const newestFirst = <O extends { placedAt: string }>(orders: readonly O[]) => [...orders].sort((a, b) => b.placedAt.localeCompare(a.placedAt))
 export const orderStatusLabel = (status: string) => ({ placed: 'Ordered', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', refunded: 'Refunded', preordered: 'Pre-ordered', production: 'In production', planted: 'Planted' } as Record<string, string>)[status] ?? status.charAt(0).toUpperCase() + status.slice(1)
+
+/** What a pre-order's row says about its X-Starter, by where the order is now. The status changes after checkout, so this is never saved on the order. */
+export const starterNote = (order: { preorderOf?: string; status: string; price: number }) => !order.preorderOf ? '' : order.status === 'preordered' ? 'Ships if the goal is reached'
+  : order.status === 'refunded' ? `Called off · ${order.price.toLocaleString('en-US')} X-Coins returned` : order.status === 'production' ? 'Goal reached' : ''
+/** The price for the same row, or '' when the note above already gives it as a refund. */
+export const orderPriceLine = (order: { preorderOf?: string; status: string; price: number }) => order.preorderOf && order.status === 'refunded' ? '' : `${order.price.toLocaleString('en-US')} X-Coins`
 
 /** A few orders from other fictional X-Teamers so the Vault team has a queue to work on. */
 export const VAULT_SEED_ORDERS = [

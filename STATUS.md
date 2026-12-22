@@ -19,6 +19,23 @@
 - December 11: Vale re-ran the acceptance checks (same results, all 192 axe runs). Desktop onboarding designed (7 boards) with a fix prompt ready to run. See Design and QA follow-up.
 - GitHub Pages deployed commit `bbf4460`. [Live NXTU prototype](https://thegitmario.github.io/nxtu-prototype/) · [Deployment run](https://github.com/TheGitMario/nxtu-prototype/actions/runs/48309252472)
 
+## Vault admin QA fixes (December 22, 2026, on `main`)
+
+Vale tested Manage the Vault on desktop and in the Mobile preview and sent three reports (19 issues: 1 high, 7 medium, 11 low). All 19 were reproduced on `dae41b2` and are fixed. Mario approved publishing on December 22. Built by Claude at Mario's request.
+
+- **X-Starter:** Make it is off until the goal is reached, on the button and in `closeVaultStarter`, and the card says how many pre-orders are missing (#1). A double click can't confirm: Not yet sits where the first button was, and the confirm button ignores clicks for 0.6s (#2). Messages count every pre-order, including the 18 the demo starts with (#4). A new closing date has to be after today; an open X-Starter keeps the date it already has (#11).
+- **Banners:** the list says where the button goes, including X-Starter pre-orders (#3), and drops the loose dot (#9).
+- **Text limits:** fields with a limit show a counter and say when it's reached (#7), in the banner, product and X-Starter forms.
+- **Storefronts:** Ships to can't be saved empty (#5), keeps its capitals (#8) and is the text people see in the Ships to menu (#6). It replaces the two fixed lines the menu had. The review amount can be empty while typing, only the checkbox turns payment off (#15), and it says 100 is the most (#16).
+- **All of Manage:** closing a form with changes asks first, from the X, Cancel, Escape or the backdrop (#12). Confirmations use the Vault's toast (#13). Section keys, Edit, arrows and checkboxes are 44px tall on phones (#14).
+- **Phone menus:** the Vault's pick-one menus no longer scroll the app frame when they open (#10). It only happened on short pages like Manage in windows under about 700px tall.
+- **Cart, bar and orders (last run):** the X-Starter pre-order label is white on purple, 6.9:1 in both themes (#17). Under 390px the Vault bar shows Orders as an icon, so every tab can be seen and tapped at 317px (#18). A pre-order's row follows its X-Starter: Ships if the goal is reached, Goal reached, or Called off with the X-Coins returned. The text is worked out from the status, not saved on the order (#19).
+- **Found while testing:** the shipping form opened off the left edge in the Mobile preview on a wide window. It now follows the app's width.
+- **Files:** `Space.tsx`, `VaultManage.tsx`, `VaultParts.tsx`, `VaultBannerEditor.tsx`, `Vault.tsx`, new `useDiscardGuard.ts`, `App.tsx`, `services/vault.ts`, `services/socialState.ts`, `index.css`, `tests/vault.test.ts`.
+- **Checks run (cloud Chromium 158, built app):** `npm run build`, `npm run lint` (warnings only, one new: `Date.now` in render), `npm test` (234 pass, 4 new). Each issue checked before and after at 1440px, in the Mobile preview and at 390px, Dark and Light, as Admin; Member checked for no Manage tab. The `tests/browser-*.mjs` suite was not run: its driver isn't on this machine.
+- **Rules set in this pass:** a missed X-Starter can't be made (an admin can lower the goal in Edit); all 18 pre-orders count in the messages; the admin's Ships to text shows in the menu; 100 X-Coins is the most for a review.
+- **Open, not in the reports:** an X-Starter on a product sold in both storefronts shares one goal. The goal should be local to each storefront.
+
 ## Favorite Spaces and Feed space fixes (December 11, 2026, branch `favorite-spaces`, waiting for Mario's review)
 
 Proposed by Vale after the Home + Hub design-vs-prototype review. Not on `main` until Mario approves.
