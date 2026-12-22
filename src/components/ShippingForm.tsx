@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { ShippingDetails } from '../types'
-import { hasTaxId, neighborhoodLabel, phonePrefix, postalLabel, regionLabel, requiresNeighborhood, requiresPostalCode, requiresTaxId, taxIdLabel } from '../services/shippingCountries'
+import { hasTaxId, neighborhoodLabel, phonePrefix, postalLabel, regionLabel, regionOptions, requiresNeighborhood, requiresPostalCode, requiresTaxId, showsNeighborhood, taxIdLabel, usesHouseNumber } from '../services/shippingCountries'
 import { requiresRegion, shippingDraft, formatTaxId, splitStreetNumber, validateShipping } from '../services/shippingDetails'
 import ShippingCountryField from './ShippingCountryField'
 import { applyPostalMatch, brazilianSampleCeps, formatPostalCode, lookupPostalCode, postalFields, postalLookupKey, type EditedAddress, type PostalMatch } from '../services/shippingLookup'
 
 const fields = {
-  name: { name:'name', autoComplete:'shipping name' },
   country: { name:'country', autoComplete:'shipping country' },
+  name: { name:'name', autoComplete:'shipping name' },
   postalCode: { name:'postal-code', autoComplete:'shipping postal-code' },
   addressLines: { name:'street', autoComplete:'shipping address-line1' },
   number: { name:'house-number', autoComplete:'off' },
@@ -76,7 +76,7 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
       setLookup(null)
       next = applyPostalMatch(next,edited.current,{})
     }
-    if (split && !next.number.trim()) {
+    if (split && usesHouseNumber(next.country) && !next.number.trim()) {
       const address = splitStreetNumber(next.country,next.addressLines)
       if (address) {
         next = { ...next, ...address }
@@ -169,6 +169,21 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
       {message && <small id={`${inputId}-error`} className="text-red">{message}</small>}
     </div>
   }
+  const regionSelect = (label: string) => {
+    const options = regionOptions(country)!, key = 'region' as const
+    const message = fieldError(key), selectId = `${id}-${fields[key].name}`
+    return <div className="space-field shipping-field">
+      <label htmlFor={selectId}>{label}</label>
+      <select key={`region-${country}`} id={selectId} {...fields[key]} required defaultValue={options.some(([code]) => code === details.region) ? details.region : ''}
+        aria-invalid={message ? true : undefined} aria-describedby={message ? `${selectId}-error` : undefined}
+        onBlur={event => { setTouched(previous => ({ ...previous, region:true })); if (event.currentTarget.form) synchronize(event.currentTarget.form) }}>
+        <option value="" disabled>Pick one</option>
+        {options.map(([code,name]) => <option key={code} value={code}>{name}</option>)}
+      </select>
+      {message && <small id={`${selectId}-error`} className="text-red">{message}</small>}
+    </div>
+  }
+  const separateNumber = usesHouseNumber(country)
   const postalRequired = requiresPostalCode(country)
   const taxRequired = requiresTaxId(country)
 
@@ -179,7 +194,7 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
       <div className="shipping-postal">
         {input('postalCode', country && !postalRequired ? `${postalLabel(country)} (Optional)` : postalLabel(country), {
           required:postalRequired, inputMode:country === 'BR' ? 'numeric' : 'text',
-          helper:country && !postalRequired ? 'You can leave this blank.' : undefined,
+          helper:country && !postalRequired ? 'You can leave this blank.' : country === 'US' ? 'Fills in the city and state.' : undefined,
         })}
         {lookupKey && !visibleLookup && <p className="shipping-lookup-note" role="status">Looking up postal code…</p>}
         {visibleLookup?.matches.length === 0 && <p className="shipping-lookup-note" role="status">
@@ -206,17 +221,17 @@ export default function ShippingForm({ saved, santa = false, onSave, onCancel }:
         </label>}
       </div>
       <div className="shipping-full">{input('name','Full name',{required:true})}</div>
-      {input('addressLines','Street',{required:true})}
-      <div className="shipping-number">
+      {input('addressLines',separateNumber ? 'Street' : 'Address line 1',{required:true,helper:separateNumber ? undefined : 'Street and number'})}
+      <div className="shipping-number" hidden={!separateNumber}>
         {input('number','House / building number',{required:true,readOnly:noNumber})}
         <label><input type="checkbox" checked={noNumber} onChange={event => {
           if (event.currentTarget.form) toggleNumber(event.currentTarget.form,event.currentTarget.checked)
         }} /> No number</label>
       </div>
-      {input('extras','Apartment, floor or extras (Optional)')}
-      {input('neighborhood',requiresNeighborhood(country) ? neighborhoodLabel(country) : `${neighborhoodLabel(country)} (Optional)`,{required:requiresNeighborhood(country)})}
+      {input('extras',separateNumber ? 'Apartment, floor or extras (Optional)' : 'Address line 2 (Optional)')}
+      <div className="shipping-field-wrap" hidden={!showsNeighborhood(country)}>{input('neighborhood',requiresNeighborhood(country) ? neighborhoodLabel(country) : `${neighborhoodLabel(country)} (Optional)`,{required:requiresNeighborhood(country)})}</div>
       {input('city',country === 'BR' || country === 'MX' ? 'City / municipality' : 'City',{required:true})}
-      {input('region',requiresRegion(country) ? regionLabel(country) : `${regionLabel(country)} (Optional)`, {required:requiresRegion(country)})}
+      {regionOptions(country) ? regionSelect(regionLabel(country)) : input('region',requiresRegion(country) ? regionLabel(country) : `${regionLabel(country)} (Optional)`, {required:requiresRegion(country)})}
       {input('phone','Courier phone',{required:true,inputMode:'tel'})}
       <div hidden={!hasTaxId(country)}>{input('taxId',`${taxIdLabel(country)}${taxRequired ? '' : ' (Optional)'}`,{
         required:taxRequired,inputMode:country === 'BR' || country === 'AR' ? 'numeric' : 'text',

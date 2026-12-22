@@ -4094,3 +4094,80 @@ img.ob-photo-upload, .xcard img.ph0, img.xmini-photo { object-fit:cover; }
 .vault-phone-stage {container:app / inline-size;width:100%;max-width:358px;margin-inline:auto}
 .vault-phone-stage-note {margin:0 0 8px;text-align:center;font:600 12px/1.4 var(--font-body);color:var(--color-muted)}
 @container app (max-width:639px) { .vault-phone-stage-note {display:none} }
+
+/* Vault round 3: Valeria's member QA and Jorge's banner notes. */
+/* Bigger collection banners on wide screens. */
+.vault-carousel .vault-hero.vault-campaign {min-height:420px}
+.vault-carousel .vault-hero.vault-campaign .vault-hero-copy {max-width:420px}
+.vault-carousel .vault-hero.vault-campaign .vault-hero-copy h1,.vault-carousel .vault-hero.vault-campaign .vault-hero-copy h2 {font-size:52px}
+@container app (max-width:1023px) { .vault-carousel .vault-hero.vault-campaign {min-height:360px} .vault-carousel .vault-hero.vault-campaign .vault-hero-copy h1,.vault-carousel .vault-hero.vault-campaign .vault-hero-copy h2 {font-size:44px} }
+/* Phones: the banner fills the screen under the bars, edge to edge. The height comes from Vault.tsx. */
+@container app (max-width:639px) {
+  .view-home .vault-carousel {margin-inline:-16px;border-radius:0;border-inline:0;border-top:0}
+  .vault-carousel .vault-hero.vault-campaign {min-height:0;height:var(--vault-hero-h,560px);padding:20px 20px 64px}
+  .vault-carousel .vault-hero.vault-campaign .vault-hero-copy h1,.vault-carousel .vault-hero.vault-campaign .vault-hero-copy h2 {font-size:44px}
+  .vault-carousel .vault-hero.vault-campaign .vault-hero-copy>p:not(.vault-eyebrow) {font-size:15px;max-width:300px}
+  .view-home .vault-subbar {margin-bottom:0}
+  .vault-phone-stage .vault-carousel {margin-inline:0;border-radius:18px;border:1px solid var(--color-line)}
+  .vault-phone-stage .vault-carousel .vault-hero.vault-campaign {height:520px}
+}
+.inline-banner-editor ~ * .vault-carousel, .vault-phone-stage .vault-hero.vault-campaign {--vault-hero-h:520px}
+
+/* Price ranges and style prices. */
+.vault-price .vault-to {font-weight:500;color:var(--color-muted)}
+.vault-chip-price {margin-left:6px;font:600 12px var(--font-body);opacity:.75}
+
+/* Checkout shows what you're buying. */
+.vault-checkout-lines {margin-bottom:12px}
+.vault-checkout-lines li {grid-template-columns:56px minmax(0,1fr) auto;padding:10px}
+.vault-checkout-lines .vault-line-art {width:56px;height:56px}
+
+/* Order rows open the order. */
+.vault-order-list li {padding:0;display:block}
+.vault-order-row {display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:12px;border-radius:14px;text-align:left;color:inherit}
+.vault-order-row:hover {background:var(--color-line-soft)}
+.vault-order-row:focus-visible {outline:3px solid var(--color-accent);outline-offset:2px}
+.vault-order-copy {display:flex;flex-direction:column;gap:3px}
+.vault-order-row .vault-line-end {display:flex;align-items:center;gap:10px}
+.vault-row-go {font:400 22px/1 var(--font-body);color:var(--color-muted)}
+.vault-order-detail {display:grid;gap:14px;max-width:720px}
+.vault-order-head {display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:16px;align-items:start}
+.vault-order-head .vault-line-art {width:88px;height:88px}
+.vault-order-head .vault-page-title {margin:0 0 6px;font-size:32px}
+.vault-order-head p {font:500 14px/1.45 var(--font-body);color:var(--color-muted)}
+.vault-order-steps {display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-card);counter-reset:step}
+.vault-order-steps li {position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font:600 12px/1.3 var(--font-body);color:var(--color-muted)}
+.vault-order-steps li:not(:first-child):before {content:'';position:absolute;top:7px;right:50%;width:100%;height:2px;background:var(--color-line)}
+.vault-order-steps li.done:not(:first-child):before,.vault-order-steps li.now:not(:first-child):before {background:var(--color-accent)}
+.vault-step-dot {position:relative;z-index:1;width:16px;height:16px;border-radius:99px;border:2px solid var(--color-line);background:var(--color-card)}
+.vault-order-steps li.done .vault-step-dot {background:var(--color-accent);border-color:var(--color-accent)}
+.vault-order-steps li.now .vault-step-dot {border-color:var(--color-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent) 30%,transparent);background:var(--color-accent)}
+.vault-order-steps li.done,.vault-order-steps li.now {color:var(--color-ink)}
+.vault-address {display:flex;flex-direction:column}
+.vault-code {font:700 13px var(--font-label,monospace);letter-spacing:.04em;color:var(--color-ink)}
+@container app (max-width:639px) { .vault-order-head {grid-template-columns:64px minmax(0,1fr)} .vault-order-head .vault-line-art {width:64px;height:64px} .vault-order-head>.vault-status {grid-column:2} .vault-order-head .vault-page-title {font-size:26px} .vault-order-row {grid-template-columns:56px minmax(0,1fr) auto;gap:10px} .vault-order-row .vault-line-art {width:56px;height:56px} }
+
+/* Reviews: stars, an invite once it's delivered, and the form. */
+.vault-reviews-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.vault-rating {display:inline-flex;align-items:center;gap:8px;font:600 13px var(--font-body);color:var(--color-muted)}
+.vault-stars {display:inline-flex;gap:1px;color:var(--color-line);font-size:14px;line-height:1}
+.vault-stars .on {color:var(--color-gold)}
+.vault-reviews li .vault-stars {margin-top:2px}
+.vault-review-invite {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px 16px;border:2px solid var(--color-accent);border-radius:14px;background:color-mix(in srgb,var(--color-accent) 10%,var(--color-card))}
+.vault-review-invite p {margin-top:2px;font:500 13px/1.45 var(--font-body);color:var(--color-muted)}
+.vault-review-form {display:grid;gap:14px;margin:12px 0;padding:16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-card)}
+.vault-review-form h3 {font:700 13px var(--font-body);margin-bottom:8px}
+.vault-review-form textarea {width:100%;resize:vertical}
+.vault-star-pick {display:flex;gap:4px;border:0;padding:0;margin:0}
+.vault-star-pick legend {font:700 13px var(--font-body);margin-bottom:8px;padding:0}
+.vault-star-pick label {position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--color-line);font-size:24px;line-height:1;color:var(--color-line);cursor:pointer}
+.vault-star-pick label.on {color:var(--color-gold);border-color:var(--color-gold)}
+.vault-star-pick input {position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.vault-star-pick label:has(input:focus-visible) {outline:3px solid var(--color-accent);outline-offset:2px}
+.vault-review-setting {margin-top:16px;padding:16px;border:1px solid var(--color-line);border-radius:14px;background:var(--color-card)}
+
+/* The shipping sheet keeps its top edge still when errors appear. */
+@media (min-width:640px) { .vault-ship-sheet.sheet-panel {top:max(24px,8vh);translate:-50% 0} }
+.vault-order-row .vault-line-end {flex-direction:row;align-items:center}
+.vault-order-copy strong {font:700 15px/1.35 var(--font-body);color:var(--color-ink)}
+.vault-order-head>.vault-status {justify-self:start}

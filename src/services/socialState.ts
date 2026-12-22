@@ -6,7 +6,7 @@ import { itemTypes as seedItems, santaShippingAssignment } from '../mock/mockDat
 import type { ItemDefinition } from '../types.ts'
 import { canSeeEvent, isClosed } from './community.ts'
 import { validateShipping } from './shippingDetails.ts'
-import { bagKey, isPreorder, lineInfo, lineProblem, qtyOf, vaultOf, VAULT_SEED_ORDERS, type Storefront, type VaultState } from './vault.ts'
+import { bagKey, isPreorder, lineInfo, lineProblem, qtyOf, reviewableOrder, reviewKeyOf, reviewRewardOf, vaultOf, VAULT_SEED_ORDERS, type Storefront, type VaultState, type VaultUserReview } from './vault.ts'
 import { canFulfillVaultOrders } from './permissions.ts'
 import { shippingCountryCode, taxIdLabel } from "./shippingCountries.ts"
 import { DEMO_NOW, firstName, formatDay, formatUtc } from './feedLogic.ts'
@@ -1101,10 +1101,11 @@ export function requestVaultCheckout(world: SocialWorld, state: SocialState, inp
   const held = xcoinBalance(world, state, viewer.uid)
   if (held < total) return fail('insufficient_balance', `You need ${total - held} more X-Coins.`)
   const seq = state.seq + 1, ref = `vault-${seq}`, ledgerEntryId = `l-vault-${seq}`, balanceAfter = held - total
-  const publishedAt = new Date(DEMO_NOW + seq * 1000).toISOString()
+  // Orders carry the real time they were placed, so Your orders shows today's date and sorts them correctly.
+  const publishedAt = new Date(Math.max(Date.now(), DEMO_NOW + seq * 1000)).toISOString()
   const orders: SpaceOrder[] = lines.map((line, i) => {
     const info = infos[i], preorder = isPreorder(vault, line.productId)
-    return { id: `${ref}-${i + 1}`, uid: viewer.uid, spaceId: 'vault', itemLabel: info.label, price: info.total, qty: info.qty > 1 ? info.qty : undefined, placedAt: publishedAt, storefront, art: info.photo, detail: [info.detail, info.qty > 1 ? `Qty ${info.qty}` : '', preorder ? 'Ships if the goal is reached' : ''].filter(Boolean).join(' · '),
+    return { id: `${ref}-${i + 1}`, uid: viewer.uid, spaceId: 'vault', productId: line.productId, itemLabel: info.label, price: info.total, qty: info.qty > 1 ? info.qty : undefined, placedAt: publishedAt, storefront, art: info.photo, detail: [info.detail, info.qty > 1 ? `Qty ${info.qty}` : '', preorder ? 'Ships if the goal is reached' : ''].filter(Boolean).join(' · '),
       status: preorder ? 'preordered' : 'placed', preorderOf: preorder ? line.productId : undefined, giftUid: line.giftUid }
   })
   const products = vault.products.map(product => ({ ...product, styles: product.styles.map(style => {
@@ -1117,6 +1118,26 @@ export function requestVaultCheckout(world: SocialWorld, state: SocialState, inp
   return done({ ...state, seq, vault: nextVault, coinDelta: { ...state.coinDelta, [viewer.uid]: (state.coinDelta[viewer.uid] ?? 0) - total }, ledger: [...state.ledger, entry],
     receipts: record(state, requestId, ref), spaceReceipts: { ...state.spaceReceipts, [requestId]: { ref, ledgerEntryId, balanceAfter, fingerprint } }, orders: [...state.orders, ...orders],
   }, { ref, orderIds: orders.map(order => order.id), balanceAfter, preorderOnly: orders.every(order => order.preorderOf) })
+}
+/** A review after a delivered order. The first review of each item pays the Vault's review reward, once. */
+export function submitVaultReview(world: SocialWorld, state: SocialState, viewer: Viewer, input: { productId: string; rating: number; fit?: -1 | 0 | 1; size?: string; quote: string }): Outcome<{ reward: number }> {
+  if (!spaceAllowed(world, viewer, 'vault', 'items')) return fail('forbidden', 'This Space cannot use your items.')
+  const vault = vaultOf(state)
+  const product = vault.products.find(row => row.id === input.productId)
+  if (!product) return fail('validation_failed', 'That item isn’t in the Vault anymore.')
+  const order = reviewableOrder(vault, vaultOrders(world, state), viewer.uid, product.id)
+  if (!order) return fail('validation_failed', 'You can review an item once it’s delivered to you.')
+  if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) return fail('validation_failed', 'Pick 1 to 5 stars.')
+  const quote = input.quote.trim()
+  if (quote.length > 600) return fail('validation_failed', 'Keep it under 600 characters.')
+  const seq = state.seq + 1, at = new Date(Math.max(Date.now(), DEMO_NOW + seq * 1000)).toISOString()
+  const review: VaultUserReview = { id: `review-${seq}`, uid: viewer.uid, productId: product.id, key: reviewKeyOf(vault, product.id), rating: input.rating, fit: input.fit, size: input.size, quote, at }
+  const nextVault: VaultState = { ...vault, reviews: [...(vault.reviews ?? []), review] }
+  const reward = reviewRewardOf(vault)
+  if (reward <= 0) return done({ ...state, seq, vault: nextVault }, { reward: 0 })
+  const balanceAfter = xcoinBalance(world, state, viewer.uid) + reward
+  const entry: LedgerEntry = { id: `l-review-${seq}`, uid: viewer.uid, itemTypeId: 'xcoin', delta: reward, balanceAfter, why: 'vault_review', title: 'Review reward', reason: `Your review of ${product.name}`, refType: 'space', refId: 'vault', otherUid: 'vault', publishedAt: at, orderId: order.id }
+  return done({ ...state, seq, vault: nextVault, coinDelta: { ...state.coinDelta, [viewer.uid]: (state.coinDelta[viewer.uid] ?? 0) + reward }, ledger: [...state.ledger, entry] }, { reward })
 }
 /** Vault team: move an order along. Shipped needs a tracking code. */
 export function setVaultOrderStatus(world: SocialWorld, state: SocialState, viewer: Viewer, orderId: string, status: string, tracking = ''): Outcome<null> {

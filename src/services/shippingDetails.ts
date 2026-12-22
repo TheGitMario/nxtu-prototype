@@ -1,5 +1,5 @@
 import type { ShippingDetails } from '../types.ts'
-import { phonePrefix, requiresPostalCode, requiresTaxId, shippingCountryCode, shippingCountryName, taxIdLabel, requiresNeighborhood } from './shippingCountries.ts'
+import { phonePrefix, regionOptions, requiresPostalCode, requiresTaxId, shippingCountryCode, shippingCountryName, taxIdLabel, requiresNeighborhood, showsNeighborhood, usesHouseNumber } from './shippingCountries.ts'
 import { formatPostalCode, validPostalFormat } from './shippingLookup.ts'
 
 export type ShippingErrors = Partial<Record<keyof ShippingDetails, string>>
@@ -59,9 +59,17 @@ export function validateShipping(details: ShippingDetails) {
   if (!clean.name) errors.name = 'Enter the recipient’s name.'
   if (requiresPostalCode(country) && !clean.postalCode) errors.postalCode = 'Enter the postal code.'
   else if (requiresPostalCode(country) && !validPostalFormat(country, clean.postalCode)) errors.postalCode = country === 'BR' ? 'Enter an 8-digit CEP.' : 'Enter a valid postal code for this country.'
-  if (requiresRegion(country) && !clean.region) errors.region = 'Enter the state, province or region.'
-  if (!clean.addressLines) errors.addressLines = 'Enter the street.'
-  if (!clean.number) errors.number = 'Enter a number or choose No number.'
+  // Where the number isn't its own field, anything left in it from another country joins Address line 1.
+  if (country && !usesHouseNumber(country)) {
+    if (clean.number && clean.number !== 'S/N') clean.addressLines = `${clean.number} ${clean.addressLines}`.trim()
+    clean.number = ''
+  }
+  if (country && !showsNeighborhood(country)) clean.neighborhood = ''
+  const regions = regionOptions(country)
+  if (requiresRegion(country) && !clean.region) errors.region = regions ? 'Pick the state.' : 'Enter the state, province or region.'
+  else if (regions && clean.region && !regions.some(([code]) => code === clean.region)) errors.region = 'Pick the state from the list.'
+  if (!clean.addressLines) errors.addressLines = usesHouseNumber(country) || !country ? 'Enter the street.' : 'Enter the street address.'
+  if (usesHouseNumber(country) && !clean.number) errors.number = 'Enter a number or choose No number.'
   if (!clean.city) errors.city = 'Enter a city or municipality.'
   if (requiresNeighborhood(country) && !clean.neighborhood) errors.neighborhood = country === 'MX' ? 'Enter the colonia.' : 'Enter the bairro.'
   const phoneDigits = clean.phone.replace(/\D/g,'')

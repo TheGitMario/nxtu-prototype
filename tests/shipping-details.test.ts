@@ -76,7 +76,9 @@ test('other supported lookups fill the appropriate locality, and unsupported loc
   const details = shippingFor(saved.state,lucia,lucia.uid)!
   assert.equal(details.postalCode,'')
   assert.equal(details.taxId,'')
-  assert.match(shippingLines(details).join('\n'),/Demo street, S\/N/)
+  // Hong Kong has no separate house-number field, so a leftover S/N is dropped and Address line 1 stays as typed.
+  assert.match(shippingLines(details).join('\n'),/^Demo street$/m)
+  assert.equal(details.number,'')
 })
 
 test('Vault save validates CPF check digits and formats a valid CPF', () => {

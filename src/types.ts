@@ -108,7 +108,7 @@ export interface Reply {
   entry?: boolean
 }
 export interface ThanksJoin { postId: string; uid: string; line: string; coins: number; publishedAt?: string; gif?: GifItem }
-export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction' | 'season_end' | 'vault_order' | 'vault_refund'
+export type LedgerWhy = 'thanks_sent' | 'thanks_received' | 'reward' | 'space_spend' | 'space_give' | 'admin_correction' | 'season_end' | 'vault_order' | 'vault_refund' | 'vault_review'
 export interface LedgerEntry { id: string; uid: string; itemTypeId: ItemTypeId; delta: number; balanceAfter: number; why: LedgerWhy; reason?: string; title?: string; historical?: boolean; refType: 'post' | 'space' | 'admin'; refId: string; otherUid: string; publishedAt?: string; orderId?: string }
 
 export interface InboxItem {
@@ -130,7 +130,9 @@ export interface ShippingDetails {
 export interface StoreItem { id: string; name: string; price: number; ships: boolean }
 export interface SpaceOrder { id: string; uid: string; spaceId: string; itemLabel: string; price: number; status: string; placedAt: string; openingInventory?: boolean; statusLabel?: string
   /** Vault only: storefront, photo slug, chosen options, the X-Starter product it pre-orders, and who it is a gift for. */
-  storefront?: string; art?: string; detail?: string; preorderOf?: string; giftUid?: string; qty?: number }
+  storefront?: string; art?: string; detail?: string; preorderOf?: string; giftUid?: string; qty?: number
+  /** Vault only: the catalog item, so a delivered order can be reviewed. */
+  productId?: string }
 export interface SpaceSubmission {
   id: string; uid: string; name: string; link: string; picture: string; opensWith: 'bars_on' | 'bars_off'; endsAt: string | null
   permissions: SpaceDefinition['permissions']; givePerPersonMax: number; status: 'pending_review'

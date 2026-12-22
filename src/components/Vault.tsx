@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { DemoData } from '../mock/mockData'
 import type { Person, Post, ShippingDetails } from '../types'
 import type { SocialState, SocialWorld } from '../services/socialState'
 import { ordersFor, shippingFor } from '../services/socialState'
-import { addToBag, allSizesFor, bagKey, CATEGORIES, defaultPick, findStyle, guideFor, isPreorder, lineInfo, lineProblem, MAX_QTY, missingChoice, orderStatusLabel, photosFor, qtyOf, removeFromBag, restoreLine, setLineQty, shelf, sizesFor, starterFor, vaultOf, type Storefront, type VaultLine, type VaultProduct, type VaultState, type VaultFeature, featureTarget, liveFeatures, saveFeature, removeFeature } from '../services/vault'
-import { Chips, coins, Dropdown, Gallery, lowestPrice, Price, Reviews, Shortfall, SizeGuideSheet, StarterProgress, Tile, VaultCarousel, VaultHero, VaultImg } from './VaultParts'
+import { addToBag, allSizesFor, bagKey, CATEGORIES, defaultPick, findStyle, guideFor, isPreorder, lineInfo, lineProblem, MAX_QTY, missingChoice, newestFirst, orderStatusLabel, photosFor, reviewableOrder, reviewRewardOf, qtyOf, removeFromBag, restoreLine, setLineQty, shelf, sizesFor, starterFor, vaultOf, type Storefront, type VaultLine, type VaultProduct, type VaultState, type VaultFeature, featureTarget, liveFeatures, saveFeature, removeFeature } from '../services/vault'
+import { Chips, coins, Dropdown, Gallery, lowestPrice, Price, ReviewForm, Reviews, Shortfall, type ReviewInput, SizeGuideSheet, StarterProgress, Tile, VaultCarousel, VaultHero, VaultImg } from './VaultParts'
 import VaultManage from './VaultManage'
 import BannerLike from './BannerLike'
 import Sheet from './Sheet'
@@ -16,8 +16,10 @@ import { productImages } from '../services/releaseItems'
 import { BoxIcon, DotsIcon, GiftIcon, SettingsIcon } from './icons'
 import VaultBannerEditor from './VaultBannerEditor'
 import { DEMO_NOW } from '../services/feedLogic'
+import { regionName, shippingCountryName } from '../services/shippingCountries'
+import { shippingLines } from '../services/shippingDetails'
 
-type View = 'home' | 'browse' | 'product' | 'cart' | 'checkout' | 'done' | 'starter' | 'orders' | 'manage'
+type View = 'home' | 'browse' | 'product' | 'cart' | 'checkout' | 'done' | 'starter' | 'orders' | 'order' | 'manage'
 type Origin = 'home' | 'browse' | 'starter'
 type Pick = { productId: string; style: string; fit: string; color: string; size: string; giftUid: string }
 export interface VaultProps {
@@ -28,6 +30,7 @@ export interface VaultProps {
   onLedger(opener: HTMLElement): void; onOrders(opener: HTMLElement): void; onPost(postId: string, opener: HTMLElement): void
   onOrderStatus(orderId: string, status: string, tracking: string): string | null
   onCloseStarter(productId: string, outcome: 'made' | 'cancelled'): { ok: true; message: string } | { ok: false; message: string }
+  onReview(productId: string, input: ReviewInput): { ok: true; reward: number } | { ok: false; message: string }
 }
 
 const toTop = () => document.querySelector('.app-scroll')?.scrollTo({ top: 0 })
@@ -35,6 +38,9 @@ const SORTS = { featured: 'Featured', newest: 'Newest', low: 'Price low to high'
 const ORIGIN_LABEL: Record<Origin, string> = { home: 'Shop', browse: 'Shop', starter: 'X-Starter' }
 const STORE_OPTIONS = [{ value: 'Global', label: 'Global', hint: 'Ships to every country we ship to' }, { value: 'Brazil', label: 'Brazil', hint: 'Made and shipped inside Brazil' }]
 const isBrazil = (country?: string) => !!country && /^(BR|Brazil|Brasil)$/i.test(country.trim())
+/** One line for a saved address: name, city and state, country. */
+const shortAddress = (saved: ShippingDetails) => [saved.name, [saved.city, regionName(saved.country, saved.region)].filter(Boolean).join(', '), shippingCountryName(saved.country)].filter(Boolean).join(' · ')
+const placedDay = (at: string) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(at).getUTCFullYear() === new Date().getUTCFullYear() ? undefined : 'numeric', timeZone: 'UTC' })
 
 /** The Vault as a Space: Creative Services' storefront ideas in NXTU's look, plus Manage for admins and the Vault team. */
 export default function Vault(props: VaultProps) {
@@ -56,8 +62,23 @@ export default function Vault(props: VaultProps) {
   const [editPhone, setEditPhone] = useState(true), [bannerMenuOpen, setBannerMenuOpen] = useState(false), [activeBanner, setActiveBanner] = useState(0), [manageTab, setManageTab] = useState<'Orders' | 'Banners'>('Orders')
   const [slot, setSlot] = useState<HTMLElement | null>(null)
   useEffect(() => { setSlot(document.getElementById('space-bar-slot')) }, [])
+  // On phones the banner fills the screen under the NXTU and Vault bars, down to the bottom bar (Jorge's ask). Measured, because the bars change height.
+  useLayoutEffect(() => {
+    if (view !== 'home') return
+    const scroller = document.querySelector<HTMLElement>('.app-scroll')
+    const fit = () => {
+      const carousel = document.querySelector<HTMLElement>('.vault-space .vault-carousel'); if (!carousel || !scroller) return
+      const nav = [...document.querySelectorAll<HTMLElement>('.mobile-bottom-nav')].find(el => el.getClientRects().length)
+      const bottom = nav ? nav.getBoundingClientRect().top : scroller.getBoundingClientRect().bottom
+      const top = carousel.getBoundingClientRect().top + scroller.scrollTop
+      carousel.style.setProperty('--vault-hero-h', `${Math.max(420, Math.round(bottom - top - 12))}px`)
+    }
+    fit()
+    const observer = new ResizeObserver(fit); if (scroller) observer.observe(scroller)
+    return () => observer.disconnect()
+  }, [view, storefront])
   const [toast, setToast] = useState<{ id: number; text: string; action?: { label: string; onClick(): void } } | null>(null)
-  const [tracking, setTracking] = useState<string | null>(null)
+  const [orderId, setOrderId] = useState(''), [reviewOpen, setReviewOpen] = useState(false)
   const [placed, setPlaced] = useState<{ ids: string[]; preorderOnly: boolean } | null>(null)
   const request = useRef(''), busy = useRef(false)
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 4000); return () => clearTimeout(timer) }, [toast])
@@ -75,7 +96,7 @@ export default function Vault(props: VaultProps) {
   const shownUnit = unit ?? store.unit
   const say = (text: string, action?: { label: string; onClick(): void }) => setToast({ id: Date.now(), text, action })
 
-  const go = (to: View) => { const next: View = to === 'browse' ? 'home' : to; setView(next); setError(''); setNotice(''); setLineError({}); setTracking(null); toTop(); if (next === 'checkout') { request.current = crypto.randomUUID(); busy.current = false } }
+  const go = (to: View) => { const next: View = to === 'browse' ? 'home' : to; setView(next); setError(''); setNotice(''); setLineError({}); setReviewOpen(false); toTop(); if (next === 'checkout') { request.current = crypto.randomUUID(); busy.current = false } }
   const choose = (next: VaultProduct, target: 'product' | 'quick', opener?: HTMLElement) => {
     const first = next.styles.find(s => filters.category !== 'All' && s.category === filters.category) ?? next.styles[0]
     setPick({ productId: next.id, style: first.name, ...defaultPick(first), giftUid: '' }); setGiftOn(false); setError('')
@@ -216,7 +237,8 @@ export default function Vault(props: VaultProps) {
         <Price amount={style.price} was={style.was} size={18} />
         {campaign && <><span className="vault-badge starter inline">X-Starter · Pre-order</span><p className="text-sm">{campaign.pitch}</p><StarterProgress vault={vault} orders={orders} productId={product.id} /></>}
         {product.description && <p className="vault-description">{product.description}</p>}
-        {product.styles.length > 1 && <div className="vault-choice"><h2>Style</h2><Chips label="Style" values={product.styles.map(s => s.name)} value={pick.style} onPick={name => { const next = findStyle(product, name); setPick({ ...pick, style: name, ...defaultPick(next) }); setError('') }} /></div>}
+        {product.styles.length > 1 && <div className="vault-choice"><h2>Style</h2><Chips label="Style" values={product.styles.map(s => s.name)} value={pick.style} onPick={name => { const next = findStyle(product, name); setPick({ ...pick, style: name, ...defaultPick(next) }); setError('') }}
+          render={new Set(product.styles.map(s => s.price)).size > 1 ? name => <>{name}<span className="vault-chip-price">{coins(findStyle(product, name)?.price ?? 0)}</span></> : undefined} /></div>}
         {style.fits && <div className="vault-choice"><h2>Fit</h2><Chips label="Fit" values={style.fits.map(f => f.name)} value={pick.fit} onPick={pickFit} /></div>}
         {style.fits && <div className="vault-choice"><h2>Colour<span className="vault-choice-value"> · {pick.color}</span></h2><Chips label="Colour" values={colours.map(c => c.name)} value={pick.color} onPick={pickColor}
           disabled={name => !fit?.colors.some(c => c.name === name)}
@@ -227,13 +249,15 @@ export default function Vault(props: VaultProps) {
         {!inQuick && !preorder && <div className="vault-gift"><label><input type="checkbox" checked={giftOn} onChange={e => setGiftOn(e.target.checked)} /> <GiftIcon size={16} /> Send it to an X-Teamer</label>
           {giftOn && <label className="space-field mt-2">Who gets it<select value={pick.giftUid} onChange={e => setPick({ ...pick, giftUid: e.target.value })}><option value="">Pick someone</option>{people.map(person => <option key={person.uid} value={person.uid}>{person.displayName}</option>)}</select></label>}
           {giftOn && pick.giftUid && <p className="text-xs text-muted mt-2">They get an Inbox note to add their address. You don’t see it.</p>}</div>}
-        <Shortfall need={style.price + total - held} challenges={challenges} onPost={props.onPost} />
+        <Shortfall need={style.price + total - held} challenges={challenges} onPost={props.onPost} canLower={count > 0} />
         {error && <p role="alert" className="vault-error">{error}</p>}
         <div className="vault-actions vault-pdp-actions">{button}
           {inQuick && <button type="button" className="vault-btn secondary" onClick={() => { setQuick(null); go('product') }}>See full details</button>}</div>
         {preorder && !inQuick && <p className="vault-terms">You pay now. If the goal is reached, it ships when it’s made. If not, your X-Coins come back.</p>}
       </div>
-      {!inQuick && <div className="vault-pdp-below"><Reviews guideKey={g?.key} productId={product.id} people={data.people} sizes={!!g} />
+      {!inQuick && <div className="vault-pdp-below"><Reviews guideKey={g?.key} productId={product.id} people={data.people} sizes={!!g}
+          mine={(vault.reviews ?? []).filter(review => review.key === (g?.key ?? product.id))}
+          write={reviewBox(product, sizes, !!g)} />
         {(() => { const related = items.filter(p => p.id !== product.id && (product.collection ? p.collection === product.collection : p.styles[0].category === style.category)).slice(0, 3)
           return related.length ? <section className="vault-section"><h2 className="vault-h2">{product.collection ? `More ${product.collection}` : 'More like this'}</h2><div className="vault-grid">{related.map(tile)}</div></section> : null })()}</div>}
       {!inQuick && <div className="vault-buybar"><Price amount={style.price} was={style.was} size={16} />{button}</div>}
@@ -249,7 +273,7 @@ export default function Vault(props: VaultProps) {
       <div className="vault-line-end"><Price amount={info!.total} /><button type="button" className="vault-link danger" onClick={() => remove(index, line, info!.label)}>Remove</button></div></li>)}</ul>
     <dl className="vault-total"><div><dt>Total</dt><dd><Price amount={total} size={16} /></dd></div><div><dt>You have</dt><dd>{coins(held)}</dd></div>{after >= 0 && <div><dt>Left after</dt><dd>{coins(after)}</dd></div>}</dl>
     {closed}
-    <Shortfall need={-after} challenges={challenges} onPost={props.onPost} />
+    <Shortfall need={-after} challenges={challenges} onPost={props.onPost} canLower={count > 1} />
     <div className="vault-actions stack">{after >= 0 && store.open && <button type="button" className="vault-btn primary wide" onClick={() => go('checkout')}>Continue to checkout</button>}<button type="button" className="vault-btn secondary" onClick={() => go('browse')}>Keep shopping</button></div>
   </>
 
@@ -257,10 +281,13 @@ export default function Vault(props: VaultProps) {
   const preorders = lines.filter(row => row.info!.preorder)
   const brazilAddress = storefront === 'Global' && needsAddress && isBrazil(saved?.country)
   const checkoutView = !lines.length || after < 0 ? cartView : <>
+    <ul className="vault-lines vault-checkout-lines" aria-label="What you’re getting">{lines.map(({ line, index, info }) => <li key={index}><VaultImg src={info!.photo} className="vault-line-art" />
+      <div className="min-w-0"><strong>{info!.label}</strong><span>{[info!.detail, `Qty ${info!.qty}`].filter(Boolean).join(' · ')}</span>{info!.preorder && <span className="vault-badge starter inline">X-Starter pre-order</span>}{line.giftUid && <span className="vault-gift-line"><GiftIcon size={13} /> Gift for {data.people.find(person => person.uid === line.giftUid)?.displayName}</span>}</div>
+      <div className="vault-line-end"><Price amount={info!.total} /></div></li>)}</ul>
     <dl className="vault-total"><div><dt>{storefront} order</dt><dd><Price amount={total} size={16} /></dd></div><div><dt>Left after</dt><dd>{coins(after)}</dd></div></dl>
     {brazilAddress && <div className="vault-note brazil"><strong>Your address is in Brazil</strong><p>This is the Global cart. The Brazil storefront makes and ships gear inside Brazil.</p><button type="button" className="vault-btn secondary" onClick={moveToBrazil}>Switch to Brazil</button></div>}
     {preorders.length > 0 && <div className="vault-note"><strong>Includes {preorders.length === 1 ? 'an X-Starter pre-order' : `${preorders.length} X-Starter pre-orders`}</strong><p>It counts toward the goal. If the goal isn’t reached, your X-Coins come back.</p></div>}
-    {needsAddress && <div className="vault-note"><strong>Shipping</strong>{saved ? <p>{saved.name} · {saved.city}, {saved.country}</p> : <p>Add where to ship your first Vault order. Only you and the Vault team see it.</p>}
+    {needsAddress && <div className="vault-note"><strong>Shipping</strong>{saved ? <p>{shortAddress(saved)}</p> : <p>Add where to ship your first Vault order. Only you and the Vault team see it.</p>}
       <button type="button" className="vault-btn secondary" onClick={e => setShipping(e.currentTarget)}>{saved ? 'Change address' : 'Add shipping details'}</button></div>}
     {lines.some(row => row.line.giftUid) && <div className="vault-note"><strong>Gifts</strong><p>We ask each person for their address in their Inbox.</p></div>}
     {error && <p role="alert" className="vault-error">{error}</p>}
@@ -274,20 +301,62 @@ export default function Vault(props: VaultProps) {
     <ul className="vault-lines">{done.map(order => <li key={order.id}>{order.art && <VaultImg src={order.art} className="vault-line-art" />}<div className="min-w-0"><strong>{order.itemLabel}</strong>{order.detail && <span>{order.detail}</span>}{order.giftUid && <span className="vault-gift-line"><GiftIcon size={13} /> Gift for {data.people.find(p => p.uid === order.giftUid)?.displayName}</span>}</div><div className="vault-line-end"><Price amount={order.price} /></div></li>)}</ul>
     <div className="vault-actions"><button type="button" className="vault-btn primary" onClick={() => go('orders')}>See your orders</button><button type="button" className="vault-btn secondary" onClick={() => go('home')}>Back to the Vault</button></div></div>
 
-  const mine = ordersFor(world, state, viewer, viewer.uid).filter(order => order.spaceId === 'vault').map(order => ({ ...order, status: vault.orderStatus[order.id]?.status ?? order.status, code: vault.orderStatus[order.id]?.tracking }))
+  const mine = newestFirst(ordersFor(world, state, viewer, viewer.uid).filter(order => order.spaceId === 'vault').map(order => ({ ...order, status: vault.orderStatus[order.id]?.status ?? order.status, code: vault.orderStatus[order.id]?.tracking })))
+  const art = (order: (typeof mine)[number]) => order.art ? <VaultImg src={order.art} className="vault-line-art" /> : productImages[order.itemLabel] ? <ReleaseImage {...productImages[order.itemLabel]} alt="" className="vault-line-art release" /> : <span className="vault-line-art placeholder" aria-hidden="true" />
+  const statusChip = (order: (typeof mine)[number]) => <span className={`vault-status s-${order.status}`}>{order.statusLabel && order.status === 'placed' ? order.statusLabel : orderStatusLabel(order.status)}</span>
+  const openOrder = (id: string) => { setOrderId(id); go('order') }
   const ordersView = <>
     <h1 className="vault-page-title">Your orders</h1>
     {mine.length ? <ul className="vault-lines vault-order-list">{mine.map(order => <li key={order.id}>
-      {order.art ? <VaultImg src={order.art} className="vault-line-art" /> : productImages[order.itemLabel] ? <ReleaseImage {...productImages[order.itemLabel]} alt="" className="vault-line-art release" /> : <span className="vault-line-art placeholder" aria-hidden="true" />}
-      <div className="min-w-0"><strong>{order.itemLabel}</strong>
-        <span>{[order.detail, order.giftUid ? `Gift for ${data.people.find(p => p.uid === order.giftUid)?.displayName}` : '', `${coins(order.price)} X-Coins`, new Date(order.placedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })].filter(Boolean).join(' · ')}</span>
-        {tracking === order.id && <span className="vault-track-line" role="status">{order.code ? `Tracking ${order.code}` : 'No tracking code yet. The Vault team adds it when it ships.'}</span>}</div>
-      <div className="vault-line-end"><span className={`vault-status s-${order.status}`}>{order.statusLabel && order.status === 'placed' ? order.statusLabel : orderStatusLabel(order.status)}</span>
-        {order.status === 'shipped' && <button type="button" className="vault-link" aria-expanded={tracking === order.id} onClick={() => setTracking(tracking === order.id ? null : order.id)}>Track</button>}</div></li>)}</ul>
+      <button type="button" className="vault-order-row" onClick={() => openOrder(order.id)} aria-label={`${order.itemLabel}, ${orderStatusLabel(order.status)}. Open the order.`}>
+        {art(order)}
+        <span className="min-w-0 vault-order-copy"><strong>{order.itemLabel}</strong>
+          <span>{[order.detail, order.giftUid ? `Gift for ${data.people.find(p => p.uid === order.giftUid)?.displayName}` : '', `${coins(order.price)} X-Coins`, placedDay(order.placedAt)].filter(Boolean).join(' · ')}</span></span>
+        <span className="vault-line-end">{statusChip(order)}<span className="vault-row-go" aria-hidden="true">›</span></span></button></li>)}</ul>
       : <div className="vault-empty"><p>No Vault orders yet.</p><button type="button" className="vault-btn primary" onClick={() => browse({})}>Browse the Vault</button></div>}
-    <div className="vault-note"><strong>Shipping address</strong>{saved ? <p>{saved.name} · {saved.city}, {saved.country}</p> : <p>Not saved yet. You add it at your first checkout.</p>}
+    <div className="vault-note"><strong>Shipping address</strong>{saved ? <p>{shortAddress(saved)}</p> : <p>Not saved yet. You add it at your first checkout.</p>}
       <button type="button" className="vault-btn secondary" onClick={e => setShipping(e.currentTarget)}>{saved ? 'Change address' : 'Add address'}</button></div>
   </>
+
+  const reward = reviewRewardOf(vault)
+  /** Opens the item's page at its reviews with the form open. */
+  const reviewFromOrder = (productId: string) => {
+    const next = vault.products.find(row => row.id === productId); if (!next) return
+    choose(next, 'product'); setReviewOpen(true)
+    requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById('vault-reviews'); el?.scrollIntoView({ block: 'start' }); el?.focus({ preventScroll: true }) }))
+  }
+  function reviewBox(item: VaultProduct, sizeList: string[], sized: boolean) {
+    const order = reviewableOrder(vault, orders, viewer.uid, item.id)
+    if (!order) return null
+    if (!reviewOpen) return <div className="vault-review-invite"><div><strong>You got this one.</strong><p>{reward > 0 ? `Tell people how it is and get ${reward} X-Coins for your first review.` : 'Tell people how it is.'}</p></div>
+      <button type="button" className="vault-btn primary" onClick={() => setReviewOpen(true)}>Write a review</button></div>
+    return <ReviewForm sized={sized} sizes={sizeList} reward={reward} onCancel={() => setReviewOpen(false)} onSubmit={input => {
+      const result = props.onReview(item.id, input)
+      if (!result.ok) return result.message
+      setReviewOpen(false); say(result.reward > 0 ? `Review published · +${result.reward} X-Coins` : 'Review published'); return null
+    }} />
+  }
+
+  const shown = mine.find(order => order.id === orderId)
+  const orderView = !shown ? <div className="vault-empty"><p>That order isn’t here anymore.</p><button type="button" className="vault-btn secondary" onClick={() => go('orders')}>Your orders</button></div> : (() => {
+    const order = shown, pre = !!order.preorderOf
+    const steps: [string, string][] = pre ? [['preordered', 'Pre-ordered'], ['production', 'In production'], ['shipped', 'Shipped'], ['delivered', 'Delivered']] : [['placed', 'Ordered'], ['packed', 'Packed'], ['shipped', 'Shipped'], ['delivered', 'Delivered']]
+    const at = steps.findIndex(([key]) => key === order.status)
+    const canReview = order.productId && reviewableOrder(vault, orders, viewer.uid, order.productId)?.id === order.id
+    return <div className="vault-order-detail">
+      <div className="vault-order-head">{art(order)}<div className="min-w-0"><h1 className="vault-page-title">{order.itemLabel}</h1>
+        <p>{[order.detail, order.qty ? `Qty ${order.qty}` : '', order.storefront && `${order.storefront} storefront`].filter(Boolean).join(' · ')}</p>
+        <p className="text-sm text-muted">Placed {placedDay(order.placedAt)} · <Price amount={order.price} /></p></div>{statusChip(order)}</div>
+      {order.status === 'refunded' ? <div className="vault-note"><strong>Refunded</strong><p>Your X-Coins are back in your balance.</p></div>
+        : <ol className="vault-order-steps" aria-label="Order progress">{steps.map(([key, label], i) => <li key={key} className={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}><span className="vault-step-dot" aria-hidden="true" /><span>{label}</span></li>)}</ol>}
+      {(order.code || order.status === 'shipped') && <div className="vault-note"><strong>Tracking</strong><p>{order.code ? <>Tracking code <b className="vault-code">{order.code}</b></> : 'Shipped. The tracking code is coming soon.'}</p></div>}
+      {order.status === 'placed' && <p className="text-sm text-muted">The Vault team packs it next. This page updates at each step.</p>}
+      {pre && order.status === 'preordered' && <p className="text-sm text-muted">It ships once the X-Starter goal is reached. If the goal is missed, your X-Coins come back.</p>}
+      <div className="vault-note"><strong>{order.giftUid ? 'Gift' : 'Ships to'}</strong>{order.giftUid ? <p>For {data.people.find(p => p.uid === order.giftUid)?.displayName}. We ask them for their address in their Inbox.</p>
+        : saved ? <p className="vault-address">{shippingLines(saved).map(line => <span key={line}>{line}</span>)}</p> : <p>No address saved.</p>}</div>
+      {canReview && <div className="vault-review-invite"><div><strong>How is it?</strong><p>{reward > 0 ? `Review it and get ${reward} X-Coins.` : 'Leave a review for the next person.'}</p></div><button type="button" className="vault-btn primary" onClick={() => reviewFromOrder(order.productId!)}>Write a review</button></div>}
+    </div>
+  })()
 
   const starters = items.filter(p => vault.starter[p.id])
   const starterView = <>{starterCard(true)}
@@ -299,11 +368,11 @@ export default function Vault(props: VaultProps) {
 
   const tabs: [View, string][] = [['home', 'Shop'], ['starter', 'X-Starter'], ...(canManage ? [['manage', 'Manage'] as [View, string]] : [])]
   const tabOf = (v: View): View => v === 'product' ? (origin === 'browse' ? 'home' : origin) : v === 'browse' ? 'home' : v === 'cart' || v === 'checkout' || v === 'done' ? 'cart' : v
-  const back: Partial<Record<View, [View, string]>> = { product: [origin, ORIGIN_LABEL[origin]], checkout: ['cart', 'Cart'] }
+  const back: Partial<Record<View, [View, string]>> = { product: [origin, ORIGIN_LABEL[origin]], checkout: ['cart', 'Cart'], order: ['orders', 'Your orders'] }
 
   const tabRow = tabs.map(([id, label]) => <button key={id} role="tab" type="button" className={id === 'manage' ? 'vault-manage-tab' : ''} aria-label={id === 'manage' ? 'Manage the Vault' : undefined} aria-selected={tabOf(view) === id} onClick={() => { if (id === 'manage') setManageTab('Orders'); go(id) }}>{id === 'manage' ? <><SettingsIcon size={17} /><span>{label}</span></> : label}</button>)
   const shipsTo = (cls: string) => <Dropdown className={`vault-ships ${cls}`} label="Ships to" value={storefront} options={STORE_OPTIONS} onPick={value => switchStore(value as Storefront)} />
-  const ordersButton = (cls: string) => <button type="button" className={`vault-tool ${cls}`} aria-pressed={view === 'orders'} onClick={() => go('orders')}><BoxIcon size={18} /><span>Orders</span></button>
+  const ordersButton = (cls: string) => <button type="button" className={`vault-tool ${cls}`} aria-pressed={view === 'orders' || view === 'order'} onClick={() => go('orders')}><BoxIcon size={18} /><span>Orders</span></button>
   const cartButton = <button type="button" className="vault-tool cart" aria-pressed={tabOf(view) === 'cart'} onClick={() => go('cart')} aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}><span>Cart</span><b>{count}</b></button>
   return <div className={`space-content vault-experience vault-space mx-auto w-full max-w-[1040px] view-${view}`}>
     {slot && createPortal(<div className="vault-slot">
@@ -326,12 +395,13 @@ export default function Vault(props: VaultProps) {
       {view === 'checkout' && <><h1 className="vault-page-title">Checkout <span>· {storefront}</span></h1>{checkoutView}</>}
       {view === 'done' && doneView}
       {view === 'orders' && ordersView}
+      {view === 'order' && orderView}
       {view === 'starter' && starterView}
       {view === 'manage' && canManage && <VaultManage key={manageTab} initialTab={manageTab} data={data} world={world} state={state} viewer={viewer} onVault={onVault} onOrderStatus={props.onOrderStatus} onCloseStarter={props.onCloseStarter} />}
     </div>
     {quick && product && <Sheet title={product.name} returnFocus={quick} onClose={() => setQuick(null)} className="vault-quick-sheet" wide>{detail(true)}</Sheet>}
     {guide && style && guideFor(style, pick.fit) && <SizeGuideSheet title={[pick.fit, style.name].filter(Boolean).join(' ')} guide={guideFor(style, pick.fit)!.guide} unit={shownUnit} onUnit={setUnit} opener={guide} onClose={() => setGuide(null)} />}
-    {shipping && <Sheet title="Where should we ship it?" returnFocus={shipping} onClose={() => setShipping(null)}><ShippingForm saved={saved ?? undefined} onCancel={() => setShipping(null)} onSave={details => { const result = props.onSave(details); if (!result) setShipping(null); return result }} /></Sheet>}
+    {shipping && <Sheet title="Where should we ship it?" className="vault-ship-sheet" returnFocus={shipping} onClose={() => setShipping(null)}><ShippingForm saved={saved ?? undefined} onCancel={() => setShipping(null)} onSave={details => { const result = props.onSave(details); if (!result) setShipping(null); return result }} /></Sheet>}
     {toast && <Toast key={toast.id} message={toast.text} action={toast.action} />}
   </div>
 }

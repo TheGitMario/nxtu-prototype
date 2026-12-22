@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { CoinIcon } from './icons'
 import Sheet from './Sheet'
 import { publicAssetUrl } from '../services/publicAssetUrl'
-import { artUrl, featureFocal, featureTarget, FIT_LABELS, type VaultFeature, isPreorder, preorderCount, shelf, starterFor, VAULT_REVIEWS, type Storefront, type VaultGuide, type VaultPhoto, type VaultProduct, type VaultState } from '../services/vault'
+import { artUrl, featureFocal, featureTarget, FIT_LABELS, type VaultFeature, isPreorder, preorderCount, shelf, starterFor, VAULT_REVIEWS, type Storefront, type VaultGuide, type VaultPhoto, type VaultProduct, type VaultState, type VaultUserReview } from '../services/vault'
 import type { Person, Post, SpaceOrder } from '../types'
 
 export const coins = (n: number) => n.toLocaleString('en-US')
@@ -23,9 +23,10 @@ export function VaultHero({ feature, heading = false, onButton }: { feature: Vau
   </header>
 }
 
-export const Price = ({ amount, was, from = false, size = 14 }: { amount: number; was?: number | null; from?: boolean; size?: number }) =>
-  <span className="vault-price" aria-label={`${from ? 'From ' : ''}${coins(amount)} X-Coins${was ? `, was ${coins(was)}` : ''}`}>
-    <CoinIcon size={size} />{from && <span className="vault-from">From</span>}<span>{coins(amount)}</span>{was ? <s>{coins(was)}</s> : null}
+/** A price in X-Coins. With `to`, a range: an item whose styles cost different amounts shows both ends. */
+export const Price = ({ amount, was, from = false, to, size = 14 }: { amount: number; was?: number | null; from?: boolean; to?: number; size?: number }) =>
+  <span className="vault-price" aria-label={`${from ? 'From ' : ''}${coins(amount)}${to ? ` to ${coins(to)}` : ''} X-Coins${was ? `, was ${coins(was)}` : ''}`}>
+    <CoinIcon size={size} />{from && <span className="vault-from">From</span>}<span>{coins(amount)}{to ? <><span className="vault-to"> to </span>{coins(to)}</> : null}</span>{was ? <s>{coins(was)}</s> : null}
   </span>
 
 /** Choice chips look exactly like the feed filters. */
@@ -39,6 +40,7 @@ export function Chips<T extends string>({ label, values, value, onPick, render, 
 /** New for three weeks after it lands in the Vault (demo clock: Dec 15). */
 export const isNew = (product: VaultProduct) => product.addedAt >= '2026-11-24'
 export function lowestPrice(product: VaultProduct) { return Math.min(...product.styles.map(style => style.price)) }
+export function highestPrice(product: VaultProduct) { return Math.max(...product.styles.map(style => style.price)) }
 export function stockLine(product: VaultProduct) {
   const stocks = product.styles.map(style => style.stock)
   if (stocks.every(stock => stock === 0)) return 'Sold out'
@@ -50,11 +52,11 @@ export function Tile({ product, vault, orders, onOpen, onQuick }: { product: Vau
   const style = product.styles[0], campaign = starterFor(vault, product.id), stock = stockLine(product)
   const many = product.styles.length > 1 && new Set(product.styles.map(s => s.price)).size > 1
   return <article className="vault-tile">
-    <button type="button" className="vault-tile-link" onClick={e => onOpen(e.currentTarget)} aria-label={`${product.name}, ${many ? 'from ' : ''}${coins(lowestPrice(product))} X-Coins`}>
+    <button type="button" className="vault-tile-link" onClick={e => onOpen(e.currentTarget)} aria-label={`${product.name}, ${coins(lowestPrice(product))}${many ? ` to ${coins(highestPrice(product))}` : ''} X-Coins`}>
       <span className="vault-photo"><VaultImg src={style.photos[0]?.src ?? 'xlbl'} />
         <span className="vault-badges">{isNew(product) && <span className="vault-badge new">New</span>}{campaign && <span className="vault-badge starter">X-Starter</span>}{product.styles.some(s => s.was) && <span className="vault-badge sale">Sale</span>}{stock && <span className={`vault-badge ${stock === 'Sold out' ? 'out' : ''}`}>{stock}</span>}</span>
       </span>
-      <span className="vault-tile-copy"><strong>{product.name}</strong><Price amount={lowestPrice(product)} was={product.styles.length === 1 ? style.was : null} from={many} />
+      <span className="vault-tile-copy"><strong>{product.name}</strong><Price amount={lowestPrice(product)} was={product.styles.length === 1 ? style.was : null} to={many ? highestPrice(product) : undefined} />
         {campaign && campaign.status === 'open' && <span className="vault-tile-goal">{preorderCount(vault, orders, product.id)} / {campaign.goal} pre-orders</span>}
       </span>
     </button>
@@ -76,12 +78,22 @@ export function StarterProgress({ vault, orders, productId, compact = false }: {
   </section>
 }
 
-/** When someone is short, show the exact amount and the open challenges that pay X-Coins. The cart stays as it is. */
-export function Shortfall({ need, challenges, onPost }: { need: number; challenges: Post[]; onPost(postId: string, opener: HTMLElement): void }) {
+/** When someone is short: the exact amount, and the fewest open challenges that cover it.
+ * When the open challenges can't cover it, say so and point at the cart instead. The cart stays as it is. */
+export function Shortfall({ need, challenges, onPost, canLower = false }: { need: number; challenges: Post[]; onPost(postId: string, opener: HTMLElement): void; canLower?: boolean }) {
   if (need <= 0) return null
+  const paying = [...challenges].filter(post => (post.reward?.amountEach ?? 0) > 0).sort((a, b) => (b.reward?.amountEach ?? 0) - (a.reward?.amountEach ?? 0))
+  const all = paying.reduce((sum, post) => sum + (post.reward?.amountEach ?? 0), 0)
+  const pick: Post[] = []
+  for (let sum = 0; sum < need && pick.length < paying.length;) { const next = paying[pick.length]; pick.push(next); sum += next.reward?.amountEach ?? 0 }
+  const covers = all >= need, shown = (covers ? pick : paying).slice(0, 4), more = (covers ? pick : paying).length - shown.length
+  const fallback = canLower ? 'Lower a quantity or remove an item to check out now.' : 'Pick a smaller item, or check back when new challenges go up.'
   return <div className="vault-shortfall" role="status"><strong>You’re {coins(need)} X-Coins short.</strong>
-    {challenges.length ? <><p>These challenges pay X-Coins. Your cart stays here.</p><ul>{challenges.slice(0, 2).map(post => <li key={post.id}><button type="button" onClick={e => onPost(post.id, e.currentTarget)}><span>{post.body.split('\n')[0]}</span><span className="vault-earn"><CoinIcon size={13} />+{post.reward?.amountEach}</span></button></li>)}</ul></>
-      : <p>Take part in challenges in the Feed to earn more. Your cart stays here.</p>}
+    {!paying.length ? <p>No challenges pay X-Coins right now. {fallback}</p> : <>
+      <p>{covers ? (pick.length === 1 ? 'This challenge covers it. Your cart stays here.' : `These ${pick.length} challenges cover it. Your cart stays here.`)
+        : `Open challenges pay ${coins(all)} X-Coins in all, so they won’t cover it yet. ${fallback}`}</p>
+      <ul>{shown.map(post => <li key={post.id}><button type="button" onClick={e => onPost(post.id, e.currentTarget)}><span>{post.body.split('\n')[0]}</span><span className="vault-earn"><CoinIcon size={13} />+{post.reward?.amountEach}</span></button></li>)}</ul>
+      {more > 0 && <p className="text-xs text-muted">And {more} more in the Feed.</p>}</>}
   </div>
 }
 
@@ -118,20 +130,50 @@ export function SizeGuideSheet({ title, guide, unit, onUnit, opener, onClose }: 
   </Sheet>
 }
 
-export function Reviews({ guideKey, productId, people, sizes }: { guideKey?: string; productId: string; people: readonly Person[]; sizes: boolean }) {
-  const reviews = VAULT_REVIEWS[guideKey ?? ''] ?? VAULT_REVIEWS[productId] ?? []
+const Stars = ({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'lg' }) =>
+  <span className={`vault-stars ${size}`} role="img" aria-label={`${rating} out of 5 stars`}>{[1, 2, 3, 4, 5].map(n => <span key={n} aria-hidden="true" className={n <= Math.round(rating) ? 'on' : ''}>★</span>)}</span>
+
+export interface ReviewInput { rating: number; fit?: -1 | 0 | 1; size?: string; quote: string }
+/** Write a review: stars, how it fits for sized items, and an optional comment. */
+export function ReviewForm({ sized, sizes, reward, onSubmit, onCancel }: { sized: boolean; sizes: string[]; reward: number; onSubmit(input: ReviewInput): string | null; onCancel(): void }) {
+  const [rating, setRating] = useState(0), [fit, setFit] = useState<string>(''), [size, setSize] = useState(''), [quote, setQuote] = useState(''), [error, setError] = useState('')
+  const submit = () => {
+    if (!rating) { setError('Pick 1 to 5 stars.'); return }
+    const fitValue = fit ? (FIT_LABELS.indexOf(fit as typeof FIT_LABELS[number]) - 1) as -1 | 0 | 1 : undefined
+    setError(onSubmit({ rating, fit: fitValue, size: size || undefined, quote }) ?? '')
+  }
+  return <form className="vault-review-form" onSubmit={e => { e.preventDefault(); submit() }} aria-label="Write a review">
+    <fieldset className="vault-star-pick"><legend>Your rating</legend>
+      {[1, 2, 3, 4, 5].map(n => <label key={n} className={n <= rating ? 'on' : ''}><input type="radio" name="rating" value={n} checked={rating === n} onChange={() => { setRating(n); setError('') }} /><span aria-hidden="true">★</span><span className="sr-only">{n} {n === 1 ? 'star' : 'stars'}</span></label>)}
+    </fieldset>
+    {sized && <div className="vault-choice"><h3>How did it fit? (Optional)</h3><Chips label="How it fits" values={FIT_LABELS} value={fit as typeof FIT_LABELS[number] | ''} onPick={value => setFit(value === fit ? '' : value)} /></div>}
+    {sized && sizes.length > 1 && <div className="vault-choice"><h3>Size you got (Optional)</h3><Chips label="Size you got" values={sizes} value={size} onPick={value => setSize(value === size ? '' : value)} /></div>}
+    <label className="space-field">Comment (Optional)<textarea rows={3} maxLength={600} value={quote} onChange={e => setQuote(e.target.value)} placeholder="What should the next person know?" /></label>
+    {error && <p role="alert" className="vault-error">{error}</p>}
+    <div className="vault-actions"><button type="submit" className="vault-btn primary">{reward > 0 ? <>Publish review · <CoinIcon size={14} /> +{reward}</> : 'Publish review'}</button><button type="button" className="vault-btn secondary" onClick={onCancel}>Cancel</button></div>
+  </form>
+}
+
+export function Reviews({ guideKey, productId, people, sizes, mine = [], write }: { guideKey?: string; productId: string; people: readonly Person[]; sizes: boolean; mine?: VaultUserReview[]; write?: ReactNode }) {
+  const seeded = VAULT_REVIEWS[guideKey ?? ''] ?? VAULT_REVIEWS[productId] ?? []
+  const reviews: { uid: string; size?: string; fit?: -1 | 0 | 1; quote: string; rating?: number; at?: string }[] = [...[...mine].reverse(), ...seeded]
   const name = (uid: string) => people.find(person => person.uid === uid)?.displayName ?? 'An X-Teamer'
-  if (!reviews.length) return <section className="vault-reviews"><h2>X-Teamer reviews</h2><p className="text-sm text-muted">No reviews yet.</p></section>
+  const ratings = reviews.filter(review => review.rating).map(review => review.rating!)
+  const average = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0
   const counts = [0, 0, 0]; reviews.forEach(review => { if (review.fit !== undefined) counts[review.fit + 1]++ })
   const rated = counts.reduce((a, b) => a + b, 0)
   const majority = counts.findIndex(count => count > rated / 2)
   const position = rated ? ((counts[2] - counts[0]) / rated) * 50 + 50 : 50
-  return <section className="vault-reviews">
+  return <section id="vault-reviews" className="vault-reviews" tabIndex={-1}>
     {sizes && rated > 0 && <div className="vault-fit"><h2>How it fits</h2><p className="text-sm"><strong>{['Leans small', 'Most say true to size', 'Leans big'][majority] ?? 'Mixed'}</strong> · from {rated} review{rated === 1 ? '' : 's'}</p>
       <div className="vault-fit-line" role="img" aria-label={counts.map((n, i) => `${n} say ${FIT_LABELS[i].toLowerCase()}`).join(', ')}><span style={{ left: `${position}%` }} /></div>
       <div className="vault-fit-labels" aria-hidden="true">{FIT_LABELS.map((label, i) => <span key={label}>{label} · {counts[i]}</span>)}</div></div>}
-    <h2>X-Teamer reviews · {reviews.length}</h2>
-    <ul>{reviews.map(review => <li key={review.uid + review.quote}><strong>{name(review.uid)}</strong>{review.size && <span className="text-xs text-muted">Size {review.size}{review.fit !== undefined ? ` · ${FIT_LABELS[review.fit + 1]}` : ''}</span>}<p>“{review.quote}”</p></li>)}</ul>
+    <div className="vault-reviews-head"><h2>X-Teamer reviews · {reviews.length}</h2>{ratings.length > 0 && <span className="vault-rating"><Stars rating={average} /><span>{average.toFixed(1)} · {ratings.length} {ratings.length === 1 ? 'rating' : 'ratings'}</span></span>}</div>
+    {write}
+    {reviews.length ? <ul>{reviews.map((review, i) => <li key={review.uid + review.quote + i}><strong>{name(review.uid)}</strong>
+      {review.rating && <Stars rating={review.rating} />}
+      {((review.size && review.size !== 'One size') || review.fit !== undefined) && <span className="text-xs text-muted">{[review.size && review.size !== 'One size' && `Size ${review.size}`, review.fit !== undefined && FIT_LABELS[review.fit + 1]].filter(Boolean).join(' · ')}</span>}
+      {review.quote && <p>“{review.quote}”</p>}</li>)}</ul> : <p className="text-sm text-muted">No reviews yet.</p>}
   </section>
 }
 

@@ -45,6 +45,25 @@ export interface VaultState {
   stores: Record<Storefront, VaultStore>
   bags: Record<string, VaultLine[]>
   orderStatus: Record<string, VaultOrderStatus>
+  /** Reviews people wrote after a delivered order. Older saved states have none. */
+  reviews?: VaultUserReview[]
+  /** X-Coins for someone's first review of an item. 0 turns the reward off. */
+  reviewReward?: number
+}
+export interface VaultUserReview { id: string; uid: string; productId: string; key: string; rating: number; fit?: -1 | 0 | 1; size?: string; quote: string; at: string }
+export const REVIEW_REWARD = 5
+export const reviewRewardOf = (vault: VaultState) => vault.reviewReward ?? REVIEW_REWARD
+/** Reviews are grouped by size guide when an item has one, so every tee in the same fit shares its fit notes. */
+export const reviewKeyOf = (vault: VaultState, productId: string, styleName?: string, fit?: string) => {
+  const product = vault.products.find(row => row.id === productId)
+  const style = findStyle(product, styleName ?? product?.styles[0]?.name ?? '') ?? product?.styles[0]
+  return guideFor(style, fit ?? style?.fits?.[0]?.name)?.key ?? productId
+}
+/** A delivered, non pre-order Vault order of this item that the person hasn't reviewed yet. */
+export function reviewableOrder<O extends { id: string; uid: string; spaceId: string; status: string; productId?: string; preorderOf?: string; placedAt: string }>(vault: VaultState, orders: readonly O[], uid: string, productId: string): O | undefined {
+  if ((vault.reviews ?? []).some(review => review.uid === uid && review.productId === productId)) return undefined
+  return orders.filter(order => order.uid === uid && order.spaceId === 'vault' && order.productId === productId && !order.preorderOf && (vault.orderStatus[order.id]?.status ?? order.status) === 'delivered')
+    .sort((a, b) => b.placedAt.localeCompare(a.placedAt))[0]
 }
 
 export interface VaultGuide { fit: string; instruction: string; columns: string[]; sizes: string[]; measurements: (number | [number, number])[][] }
@@ -152,7 +171,9 @@ export function vaultSeed(): VaultState {
       Brazil: { open: true, unit: 'cm', shipsTo: 'Brazil only', closedNote: '' },
     },
     bags: {},
-    orderStatus: {},
+    orderStatus: { 'demo-order-tee': { status: 'shipped', tracking: 'XT 4821 9937 US', at: '2026-12-03T09:00:00Z' } },
+    reviews: [],
+    reviewReward: REVIEW_REWARD,
   }
 }
 
@@ -325,6 +346,8 @@ export function saveStarter(vault: VaultState, productId: string, campaign: Vaul
 }
 export const saveStore = (vault: VaultState, storefront: Storefront, store: VaultStore): VaultState => ({ ...vault, stores: { ...vault.stores, [storefront]: store } })
 export const ORDER_STEPS = ['placed', 'packed', 'shipped', 'delivered'] as const
+/** Newest first, for every order list. */
+export const newestFirst = <O extends { placedAt: string }>(orders: readonly O[]) => [...orders].sort((a, b) => b.placedAt.localeCompare(a.placedAt))
 export const orderStatusLabel = (status: string) => ({ placed: 'Ordered', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', refunded: 'Refunded', preordered: 'Pre-ordered', production: 'In production', planted: 'Planted' } as Record<string, string>)[status] ?? status.charAt(0).toUpperCase() + status.slice(1)
 
 /** A few orders from other fictional X-Teamers so the Vault team has a queue to work on. */

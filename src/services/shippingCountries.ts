@@ -82,3 +82,17 @@ export function findShippingCountries(value: string) {
     return []
   }).sort((a,b) => a.rank-b.rank).map(({country}) => country)
 }
+
+/** Countries where couriers expect the house number in its own field, after the street. Everywhere else it goes in Address line 1. */
+const separateNumber = new Set(['AR','AT','BE','BO','BR','CH','CL','CO','CR','DE','EC','ES','IT','MX','NL','PE','PL','PT','PY','UY','VE'])
+export const usesHouseNumber = (code: string) => separateNumber.has(code)
+/** Bairro and colonia only exist in Brazil and Mexico, so other countries never see the field. */
+export const showsNeighborhood = (code: string) => requiresNeighborhood(code)
+
+const US_STATES: [string, string][] = [['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],['DC','District of Columbia'],['FL','Florida'],['GA','Georgia'],['HI','Hawaii'],['ID','Idaho'],['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],['OR','Oregon'],['PA','Pennsylvania'],['PR','Puerto Rico'],['RI','Rhode Island'],['SC','South Carolina'],['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],['WI','Wisconsin'],['WY','Wyoming'],['AA','Armed Forces Americas'],['AE','Armed Forces Europe'],['AP','Armed Forces Pacific']]
+const CA_PROVINCES: [string, string][] = [['AB','Alberta'],['BC','British Columbia'],['MB','Manitoba'],['NB','New Brunswick'],['NL','Newfoundland and Labrador'],['NS','Nova Scotia'],['NT','Northwest Territories'],['NU','Nunavut'],['ON','Ontario'],['PE','Prince Edward Island'],['QC','Quebec'],['SK','Saskatchewan'],['YT','Yukon']]
+const AU_STATES: [string, string][] = [['ACT','Australian Capital Territory'],['NSW','New South Wales'],['NT','Northern Territory'],['QLD','Queensland'],['SA','South Australia'],['TAS','Tasmania'],['VIC','Victoria'],['WA','Western Australia']]
+const regionLists: Record<string, [string, string][]> = { US: US_STATES, CA: CA_PROVINCES, AU: AU_STATES }
+/** Countries with a fixed list of states or provinces get a dropdown instead of free text. Values are the postal codes couriers use. */
+export const regionOptions = (code: string) => regionLists[code]
+export const regionName = (code: string, value: string) => regionLists[code]?.find(([short]) => short === value)?.[1] ?? value

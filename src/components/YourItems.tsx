@@ -11,7 +11,7 @@ import { LockIcon } from './icons'
 
 const reasons: Record<LedgerWhy, string> = {
   thanks_received: 'Thanks received', thanks_sent: 'Thanks sent', reward: 'Challenge reward',
-  space_spend: 'Space purchase', space_give: 'Space gift', admin_correction: 'Balance adjustment', vault_refund: 'Vault refund',
+  space_spend: 'Space purchase', space_give: 'Space gift', admin_correction: 'Balance adjustment', vault_refund: 'Vault refund', vault_review: 'Review reward',
   season_end: 'Season items expired', vault_order: 'Vault item received',
 }
 const categories = Object.keys(itemCategories) as ItemCategory[]

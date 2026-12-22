@@ -4,7 +4,7 @@ import type { Person } from '../types'
 import { vaultOrders, type SocialState, type SocialWorld } from '../services/socialState'
 import { productImages } from '../services/releaseItems'
 import ReleaseImage from './ReleaseImage'
-import { CATEGORIES, COLLECTIONS, moveFeature, newProduct, ORDER_STEPS, orderStatusLabel, preorderCount, removeFeature, saveFeature, saveProduct, saveStarter, saveStore, STOREFRONTS, vaultOf,
+import { CATEGORIES, COLLECTIONS, REVIEW_REWARD, reviewRewardOf, moveFeature, newProduct, ORDER_STEPS, orderStatusLabel, preorderCount, removeFeature, saveFeature, saveProduct, saveStarter, saveStore, STOREFRONTS, vaultOf,
   type Storefront, type VaultFeature, type VaultProduct, type VaultStarter, type VaultState, type VaultStyle } from '../services/vault'
 import { Chips, coins, StarterProgress, VaultImg } from './VaultParts'
 import Sheet from './Sheet'
@@ -211,6 +211,11 @@ function Stores({ vault, onVault, say }: { vault: VaultState; onVault: Props['on
       <div className="grid gap-3 sm:grid-cols-2"><label className="space-field">Ships to<input maxLength={60} value={s.shipsTo} onChange={e => onVault(v => saveStore(v, name, { ...s, shipsTo: e.target.value }))} /></label>
         <label className="space-field">Size guides start in<select value={s.unit} onChange={e => onVault(v => saveStore(v, name, { ...s, unit: e.target.value as 'in' | 'cm' }))}><option value="in">Inches</option><option value="cm">Centimeters</option></select></label></div>
       {!s.open && <label className="space-field mt-3">What people see while it’s closed<input maxLength={120} placeholder="You can look around. Checkout opens again soon." value={s.closedNote} onChange={e => onVault(v => saveStore(v, name, { ...s, closedNote: e.target.value }))} /></label>}
-    </li> })}</ul></div>
+    </li> })}</ul>
+    <section className="vault-review-setting"><div className="vault-store-head"><strong>Reviews</strong><span className="text-xs text-muted">People can review an item once it’s delivered. {reviewRewardOf(vault) > 0 ? `Their first review of each item pays ${reviewRewardOf(vault)} X-Coins.` : 'Reviews don’t pay X-Coins right now.'}</span>
+      <label className="vault-switch"><input type="checkbox" checked={reviewRewardOf(vault) > 0} onChange={e => { onVault(v => ({ ...v, reviewReward: e.target.checked ? REVIEW_REWARD : 0 })); say(e.target.checked ? `Reviews pay ${REVIEW_REWARD} X-Coins again.` : 'Reviews no longer pay X-Coins.') }} /> Pay X-Coins for reviews</label></div>
+      {reviewRewardOf(vault) > 0 && <label className="space-field mt-3 max-w-[220px]">X-Coins per first review<input inputMode="numeric" value={reviewRewardOf(vault)} onChange={e => { const n = Math.min(100, Number(e.target.value.replace(/\D/g, '')) || 0); onVault(v => ({ ...v, reviewReward: n })) }} /></label>}
+      <p className="text-xs text-muted mt-2">{(vault.reviews ?? []).length} {(vault.reviews ?? []).length === 1 ? 'review' : 'reviews'} written in this demo.</p></section>
+  </div>
 }
 

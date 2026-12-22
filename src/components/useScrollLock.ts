@@ -15,7 +15,9 @@ export function useScrollLock(active = true) {
     let lock = locks.get(scroller)
     if (!lock) {
       lock = { count: 0, overflow: scroller.style.overflowY, padding: scroller.style.paddingRight, anchor: originalScrollAnchor(scroller) }
-      const gutter = scroller.offsetWidth - scroller.clientWidth
+      // A scroller that already reserves its scrollbar gutter keeps the same width when it stops scrolling, so it needs no padding.
+      const reserved = getComputedStyle(scroller).scrollbarGutter.includes('stable')
+      const gutter = reserved ? 0 : scroller.offsetWidth - scroller.clientWidth
       if (gutter > 0) scroller.style.paddingRight = `${parseFloat(getComputedStyle(scroller).paddingRight) + gutter}px`
       scroller.style.overflowAnchor = 'none'
       scroller.style.overflowY = 'hidden'

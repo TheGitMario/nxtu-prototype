@@ -37,7 +37,7 @@ import { postSocial, canSubmitChallenge } from './services/socialState'
 import Hub from './components/Hub'
 import SantaShippingSheet from './components/SantaShippingSheet'
 import Space, { OrdersPage } from './components/Space'
-import { requestSpaceSpend, saveShipping, returnedSubmissions, submissionsFor, submitSpace, requestVaultCheckout, setVaultOrderStatus, closeVaultStarter, canManageVault } from './services/socialState'
+import { requestSpaceSpend, saveShipping, returnedSubmissions, submissionsFor, submitSpace, requestVaultCheckout, setVaultOrderStatus, closeVaultStarter, canManageVault, submitVaultReview } from './services/socialState'
 import Vault from './components/Vault'
 import { updateVault } from './services/vault'
 import { coins } from './components/VaultParts'
@@ -129,6 +129,7 @@ const initialPreviewState = (): SocialState => ({
     { id:'demo-welcome-kit', uid:'demo-lucia', spaceId:'vault', itemLabel:'Welcome kit', price:0, status:'delivered', placedAt:'2021-03-15T12:00:00Z', openingInventory:true },
     { id:'demo-xforest-tree', uid:'demo-lucia', spaceId:'xforest', itemLabel:'A tree in XForest', price:200, status:'planted', placedAt:'2026-12-03T11:30:00Z', openingInventory:true },
     { id:'demo-order-mat', uid:'demo-lucia', spaceId:'vault', itemLabel:'KMF desk mat', price:400, status:'placed', placedAt:'2026-12-02T10:00:00Z', statusLabel:'Ordered · ships next week' },
+    { id:'demo-order-cap', uid:'demo-lucia', spaceId:'vault', productId:'field', itemLabel:'Field Notes Cap', price:300, status:'delivered', placedAt:'2026-11-18T14:00:00Z', storefront:'Global', art:'field-cap', detail:'One size' },
   ],
 })
 
@@ -1129,7 +1130,8 @@ export default function App() {
             onVault={change => commit(updateVault(socialRef.current, change))} onSave={saveDetails} onLedger={openLedger} onOrders={openOrders} onPost={detailPost}
             onCheckout={(storefront, requestId) => { const result = requestVaultCheckout(world, socialRef.current, { viewer, storefront, requestId, confirmed: true }); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, orderIds: result.data.orderIds, preorderOnly: result.data.preorderOnly } }}
             onOrderStatus={(orderId, status, tracking) => { const result = setVaultOrderStatus(world, socialRef.current, viewer, orderId, status, tracking); if (!result.ok) return result.error.message; commit(result.state); return null }}
-            onCloseStarter={(productId, outcome) => { const result = closeVaultStarter(world, socialRef.current, viewer, productId, outcome); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, message: outcome === 'made' ? `Made it. ${result.data.people === 1 ? '1 person gets' : `${result.data.people} people get`} an Inbox note.` : `Called off. ${coins(result.data.refunded)} X-Coins went back to ${result.data.people === 1 ? '1 person' : `${result.data.people} people`}.` } }} />}
+            onCloseStarter={(productId, outcome) => { const result = closeVaultStarter(world, socialRef.current, viewer, productId, outcome); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, message: outcome === 'made' ? `Made it. ${result.data.people === 1 ? '1 person gets' : `${result.data.people} people get`} an Inbox note.` : `Called off. ${coins(result.data.refunded)} X-Coins went back to ${result.data.people === 1 ? '1 person' : `${result.data.people} people`}.` } }}
+            onReview={(productId, input) => { const result = submitVaultReview(world, socialRef.current, viewer, { productId, ...input }); if (!result.ok) return { ok: false, message: result.error.message }; commit(result.state); return { ok: true, reward: result.data.reward } }} />}
           {activeSpace && activeSpace.id !== 'vault' && <Space key={`${activeSpace.id}-${uid}-${resetKey}`} id={activeSpace.id} data={data} world={world} state={social} viewer={viewer} held={balance.xcoin} onSave={saveDetails} onLedger={openLedger} onOrders={openOrders} onSpend={(itemId, requestId) => {
             const result = requestSpaceSpend(world, socialRef.current, { viewer, spaceId: activeSpace.id, itemId, requestId, confirmed: true })
             if (!result.ok) return { ok: false, message: result.error.message }

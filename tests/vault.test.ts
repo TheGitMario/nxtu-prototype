@@ -153,3 +153,24 @@ test('banners check their button and dates, and only live ones show', async () =
   const later = { ...base, id: 'later', startsAt: '2027-01-10T00:00:00Z' }
   assert.deepEqual(liveFeatures([base, later], Date.parse('2026-12-15T00:00:00Z')).map(f => f.id), [base.id])
 })
+
+test('round 3: US addresses use a state list and no separate house number', async () => {
+  const { validateShipping } = await import('../src/services/shippingDetails.ts')
+  const base = { name: 'Demo Person', country: 'US', postalCode: '90210', addressLines: '123 Demo Ave', number: '', extras: '', neighborhood: '', city: 'Beverly Hills', region: 'CA', phone: '+1 310 555 0100', taxId: '' }
+  assert.deepEqual(validateShipping(base).errors, {})
+  assert.equal(validateShipping({ ...base, region: 'Cordoba' }).errors.region, 'Pick the state from the list.')
+  assert.equal(validateShipping({ ...base, neighborhood: 'Leftover' }).details.neighborhood, '')
+  assert.equal(validateShipping({ ...base, country: '' }).errors.country, 'Choose a country.')
+})
+
+test('round 3: orders sort newest first, and a delivered item can be reviewed once for X-Coins', async () => {
+  const { newestFirst, reviewableOrder, vaultSeed, REVIEW_REWARD } = await import('../src/services/vault.ts')
+  const list = newestFirst([{ placedAt: '2026-12-02T10:00:00Z' }, { placedAt: '2026-12-21T10:00:00Z' }, { placedAt: '2021-03-15T12:00:00Z' }])
+  assert.deepEqual(list.map(o => o.placedAt.slice(0, 10)), ['2026-12-21', '2026-12-02', '2021-03-15'])
+  const vault = vaultSeed()
+  const delivered = { id: 'o1', uid: 'u', spaceId: 'vault', status: 'delivered', productId: 'field', placedAt: '2026-11-18T00:00:00Z' }
+  assert.equal(reviewableOrder(vault, [delivered], 'u', 'field')?.id, 'o1')
+  assert.equal(reviewableOrder(vault, [{ ...delivered, status: 'shipped' }], 'u', 'field'), undefined)
+  assert.equal(reviewableOrder({ ...vault, reviews: [{ id: 'r', uid: 'u', productId: 'field', key: 'cap', rating: 5, quote: '', at: '' }] }, [delivered], 'u', 'field'), undefined)
+  assert.equal(REVIEW_REWARD, 5)
+})
