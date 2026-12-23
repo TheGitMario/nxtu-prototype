@@ -224,6 +224,38 @@
     ]
   },
   {
+    "file": "row-xmas-live.jpg",
+    "section": "Every day",
+    "w": 640,
+    "h": 360,
+    "focal_desktop": "50% 50%",
+    "focal_phone": "50% 50%",
+    "alt": "The X-MAS 2026 livestream, three hosts on screen",
+    "display_width_desktop": 440,
+    "web_files": [
+      "web/row-xmas-live@1x.webp",
+      "web/row-xmas-live@1x.avif",
+      "web/row-xmas-live@2x.webp",
+      "web/row-xmas-live@2x.avif"
+    ]
+  },
+  {
+    "file": "row-xmas-hangout.jpg",
+    "section": "Every day",
+    "w": 640,
+    "h": 360,
+    "focal_desktop": "50% 50%",
+    "focal_phone": "50% 50%",
+    "alt": "Two X-Teamers laughing together in the X-MAS livestream",
+    "display_width_desktop": 440,
+    "web_files": [
+      "web/row-xmas-hangout@1x.webp",
+      "web/row-xmas-hangout@1x.avif",
+      "web/row-xmas-hangout@2x.webp",
+      "web/row-xmas-hangout@2x.avif"
+    ]
+  },
+  {
     "file": "row-arena.jpg",
     "section": "Every day",
     "w": 876,

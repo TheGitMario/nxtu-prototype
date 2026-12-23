@@ -45,7 +45,7 @@ const features = [
     description: 'Community updates on XTV and XHQ Live, online events like Trivia Dungeon, competitions like the Arena and The Idol, challenges in the feed. Ask a question and someone answers. Thank the person who helped you, out loud.',
     mobile: 'Online events, competitions, talks and challenges.',
     chips: ['Community updates', 'Online events', 'Competitions', 'Talks', 'Challenges', 'Thanks'],
-    cover: 'row-arena.jpg', secondary: 'row-xhq-live.png',
+    cover: 'row-xmas-live.jpg', secondary: 'row-xmas-hangout.jpg',
     card: { icon: TrophyIcon, title: 'Thanked for a code review', caption: 'Out loud, with X-Coins if you want' },
   },
   {
